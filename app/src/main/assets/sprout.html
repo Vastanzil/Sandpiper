@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Sprout: private, on-device personal finance. Every seed holds a possibility.">
+<meta name="theme-color" content="#f4f6f9">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cg fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 50V34'/%3E%3Cpath d='M32 34c0-9-7-14-17-14 0 9 7 14 17 14z'/%3E%3Cpath d='M32 34c0-8 6-14 17-14 0 9-7 14-17 14z'/%3E%3C/g%3E%3C/svg%3E">
+<script src="sprout-bridge.js"></script>
+<title>Sprout</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --panel2:#f1f4f8; --input:#ffffff; --line:#e2e8f0;
+  --text:#0f172a; --muted:#64748b; --accent:#2563eb; --accent2:#2563eb; --onaccent:#ffffff;
+  --mint:#15803d; --rose:#b91c1c; --gold:#b45309; --blue:#1d4ed8; --tint:rgba(37,99,235,.09);
+  --navbg:#ffffff; --radius:14px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b0f17; --card:#131a26; --panel2:#1a2332; --input:#0f1622; --line:#243044;
+  --text:#e6ebf2; --muted:#93a1b5; --accent:#5b9bff; --accent2:#5b9bff; --onaccent:#08111f;
+  --mint:#4ade80; --rose:#f87171; --gold:#fbbf24; --blue:#8bb9ff; --tint:rgba(91,155,255,.14); --navbg:#101723;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.45;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px;padding-top:calc(20px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--onaccent);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.brand h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+.pill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.hero .l{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.hero .v{font-size:clamp(30px,8vw,38px);font-weight:700;margin-top:6px;letter-spacing:-.02em}
+.hero .sub{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hero .sub div{font-size:12px;color:var(--muted)}
+.hero .sub b{display:block;font-size:15px;font-weight:600;margin-top:3px;color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:650;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.card h3 small{font-size:12px;color:var(--muted);font-weight:400}
+.segmented{display:flex;gap:2px;background:var(--panel2);border-radius:10px;padding:3px;margin-bottom:14px;flex-wrap:wrap}
+.seg{flex:1;text-align:center;padding:7px 8px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg.active{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.14)}
+.stat{background:var(--panel2);border-radius:10px;padding:12px}
+.pos{color:var(--mint)} .neg{color:var(--rose)} .warn{color:var(--gold)}
+button{background:var(--accent);color:var(--onaccent);border:1px solid transparent;border-radius:10px;
+  padding:0 16px;min-height:38px;font-weight:600;cursor:pointer;font-size:13px}
+button:hover{filter:brightness(1.06)}
+button.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+button.ghost:hover{background:var(--panel2);filter:none}
+button.sm{min-height:30px;padding:0 12px;font-size:12px;border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=date],select{background:var(--input);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:0 12px;min-height:38px;font-size:14px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+.item{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;margin-top:0}
+.item:first-child{border-top:0;padding-top:4px}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.meta{font-size:12.5px;color:var(--muted)}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--panel2);color:var(--muted);font-weight:500}
+.tag.transfer{color:var(--blue);background:var(--tint)} .tag.dup{color:var(--gold)} .tag.stale{color:var(--rose)}
+.bar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:6px}
+.bar span{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.bar span.over{background:var(--rose)}
+.icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:12px;color:var(--accent);background:var(--tint)}
+textarea{width:100%;min-height:64px;background:var(--input);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:14px}
+/* navigation: a floating "assistive ball" that opens a pill OVER the content. It never reserves layout space; it stays on the edge chosen in Sandpiper settings. */
+.bottomnav{position:fixed;z-index:50;display:flex;justify-content:center;pointer-events:none;transition:opacity .25s ease;
+  left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
+.bottomnav .navball{pointer-events:auto;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--navbg);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px rgba(15,23,42,.24);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.bottomnav .navball svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bottomnav .inner{display:none;pointer-events:none;gap:2px;width:min(440px,calc(100vw - 24px));padding:6px;background:var(--navbg);
+  border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 30px rgba(15,23,42,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.bottomnav.open .inner{display:flex;pointer-events:auto;animation:navpop .18s ease}
+.bottomnav.open .navball{display:none}
+@keyframes navpop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.bottomnav.open .inner{animation:none}}
+body[data-nav=top] .bottomnav{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+body[data-nav=left] .bottomnav,body[data-nav=right] .bottomnav{top:50%;bottom:auto;left:auto;transform:translateY(-50%)}
+body[data-nav=left] .bottomnav{left:10px}
+body[data-nav=right] .bottomnav{right:10px}
+body[data-nav=left] .bottomnav .inner,body[data-nav=right] .bottomnav .inner{flex-direction:column;width:72px;padding:8px 6px;border-radius:34px;gap:4px}
+body[data-nav=left] .navbtn,body[data-nav=right] .navbtn{flex:none;padding:10px 2px;border-radius:22px}
+.nav-hidden .bottomnav:not(.open){opacity:0;pointer-events:none}
+.nav-hidden .bottomnav:not(.open) .navball{pointer-events:none}
+.navbtn{flex:1;text-align:center;padding:7px 4px;border-radius:999px;font-size:10.5px;font-weight:500;color:var(--muted);cursor:pointer}
+.navbtn.active{color:var(--accent);background:var(--tint);font-weight:600}
+.navbtn .ic{display:flex;justify-content:center;margin-bottom:2px}
+.navbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body[data-nav=top] .bottomnav{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto}
+body[data-nav=left] .bottomnav,body[data-nav=right] .bottomnav{top:0;bottom:0;width:auto;align-items:center}
+body[data-nav=left] .bottomnav{left:10px;right:auto}
+body[data-nav=right] .bottomnav{right:10px;left:auto}
+body[data-nav=left] .bottomnav .inner,body[data-nav=right] .bottomnav .inner{flex-direction:column;width:68px;padding:8px 6px;border-radius:34px;gap:4px}
+body[data-nav=left] .navbtn,body[data-nav=right] .navbtn{flex:none;padding:10px 2px;border-radius:22px}
+body.nav-hidden .bottomnav{opacity:0;pointer-events:none}
+body.nav-hidden .bottomnav .inner{pointer-events:none}
+body.nav-hidden:not([data-nav]) .bottomnav,body.nav-hidden[data-nav=bottom] .bottomnav{transform:translateY(calc(100% + 40px))}
+/* add button + sheet */
+.fab{position:fixed;z-index:55;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 22px rgba(37,99,235,.38);bottom:calc(20px + env(safe-area-inset-bottom,0px));transition:bottom .28s ease}
+#toastMsg{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(12px);max-width:calc(100% - 32px);padding:10px 14px;border-radius:12px;background:#1f2937;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+#toastMsg.show{opacity:1;transform:translateX(-50%)}
+.fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+body[data-fab=right] .fab{right:16px} body[data-fab=left] .fab{left:16px}
+body.sheet-open .fab,body:not([data-page=home]) .fab{display:none}
+.sheet-backdrop{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;margin:0 auto;max-width:560px;max-height:88vh;overflow:auto;background:var(--card);
+  border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));
+  transform:translateY(105%);transition:transform .25s ease;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.sheet-backdrop.open{opacity:1;pointer-events:auto}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sheet-head h3{margin:0;font-size:16px;font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.banner{display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:500}
+.banner.err{background:rgba(185,28,28,.1);border:1px solid rgba(185,28,28,.3);color:var(--rose)}
+.banner.warnb{background:rgba(180,83,9,.1);border:1px solid rgba(180,83,9,.3);color:var(--gold)}
+.page{display:none} .page.active{display:block}
+.syncbar{position:fixed;top:0;left:0;right:0;z-index:60;text-align:center;font-size:12px;font-weight:600;
+  color:var(--onaccent);background:var(--accent);padding:7px;transform:translateY(-100%);transition:.3s}
+.syncbar.show{transform:translateY(0)}
+.row>input[type=text],.row>input[type=date],.row>select{flex:1 1 130px;min-width:0}
+.row>input[type=checkbox]{min-height:0}
+#upLoan:empty{display:none}
+.stat{min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;min-height:32px;padding:0 12px;font-size:12.5px;font-weight:500}
+.chip:hover{background:var(--panel2);filter:none}
+.chip.on{background:var(--tint);color:var(--accent);border-color:var(--accent);font-weight:600}
+.chip.locked{opacity:.75;cursor:default}
+.logo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tagline{font-size:11.5px;color:var(--muted);margin-top:1px}
+</style>
+
+</head>
+<body data-page="home">
+<div class="syncbar" id="syncBar">Syncing — recalculating balances…</div>
+<div class="wrap" id="wrap">
+  <div class="topbar">
+    <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 13c0-3.5 2.5-6 7-6 0 4-3 6-7 6z"/></svg></div><div><h1>Sprout</h1><div class="tagline">Every seed holds a possibility.</div></div></div>
+  </div>
+
+  <div class="banner err" id="errBar" role="alert"></div>
+  <div class="banner warnb" id="storeWarn" role="status"></div>
+
+  <div class="hero">
+    <div class="l">Total balance (liquid)</div>
+    <div class="v" id="hLiquid">0</div>
+    <div class="sub">
+      <div>Net worth<b id="hNet">0</b></div>
+      <div>Safe to spend<b id="hSafe">0</b></div>
+      <div>Needs attention<b id="hAttn">0</b></div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="card" id="onboard" style="display:none"></div>
+    <div class="card">
+      <h3>This month <small id="monthLabel"></small></h3>
+      <div class="row" style="gap:10px">
+        <div class="stat" style="flex:1"><div class="meta">Income</div><div class="pos" style="font-weight:800;font-size:16px" id="hmIn">0</div></div>
+        <div class="stat" style="flex:1"><div class="meta">Expense</div><div class="neg" style="font-weight:800;font-size:16px" id="hmOut">0</div></div>
+        <div class="stat" style="flex:1"><div class="meta">Savings rate</div><div style="font-weight:800;font-size:16px" id="hmRate">—</div></div>
+      </div>
+      <div class="meta" style="margin-top:8px">Calendar month, fixed — doesn't change with Reports filters. Only salary/business income counts toward savings rate.</div>
+    </div>
+
+    <div class="card">
+      <h3>Recent transactions <small><button class="ghost sm" onclick="goPage('activity')">See all</button></small></h3>
+      <div id="homeRecent"></div>
+    </div>
+
+    <div class="card">
+      <h3>Safe to spend</h3>
+      <div class="row" style="margin-bottom:8px">
+        <input type="date" id="stsNextIncome" style="flex:1">
+        <input type="text" id="stsReserve" placeholder="Reserves to protect ¤" style="flex:1">
+        <button onclick="render()">Update</button>
+      </div>
+      <div id="stsBreakdown"></div>
+    </div>
+
+    <div class="card">
+      <h3>Needs attention <small id="attnCount"></small></h3>
+      <div id="attnList"></div>
+    </div>
+
+    <div class="card">
+      <h3>Next payments</h3>
+      <div id="homeUpcoming"></div>
+    </div>
+
+    <div class="card">
+      <h3>Goals</h3>
+      <div id="homeGoals"></div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="page" id="page-activity">
+    <div class="card">
+      <h3>Transactions <small id="filterStat"></small></h3>
+      <input type="text" id="searchBox" placeholder="Search payee, account, note…" style="width:100%;margin-bottom:10px" oninput="render()">
+      <div id="txList"></div>
+    </div>
+    <div class="card">
+      <h3>Review inbox <small id="reviewCount"></small></h3>
+      <div class="meta" style="margin-bottom:8px">Nothing posts silently. Resolve these to keep your ledger accurate.</div>
+      <div id="reviewList"></div>
+    </div>
+    <div class="card">
+      <h3>Shared expenses</h3>
+      <div class="meta" style="margin-bottom:8px">Expenses you paid that others owe you a share of.</div>
+      <div id="sharedList"></div>
+    </div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="page" id="page-plan">
+    <div class="card">
+      <h3>Category budgets <small id="budMonthLabel"></small></h3>
+      <div class="row" style="margin-bottom:8px">
+        <select id="budCat"></select>
+        <input type="text" id="budTarget" placeholder="Target ¤" style="flex:1">
+        <button onclick="setBudget()">Set</button>
+      </div>
+      <div id="budList"></div>
+      <div class="meta" id="budFree" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px"><button class="ghost sm" onclick="copyLastBudget()">Copy last month</button></div>
+    </div>
+    <div class="card">
+      <h3>Upcoming payments</h3>
+      <div class="meta" style="margin-bottom:8px">Bills, subscriptions, invoices and loan EMIs — one list.</div>
+      <div class="row" style="margin-bottom:8px">
+        <select id="upTpl" onchange="applyTpl()" aria-label="Bill template"></select>
+        <select id="upType"><option value="bill">Bill</option><option value="subscription">Subscription</option><option value="invoice">Invoice (I'll receive)</option><option value="emi">Loan EMI</option></select>
+        <select id="upLoan" aria-label="Loan account"></select>
+        <input type="text" id="upName" placeholder="Name / payee" style="flex:1;min-width:100px">
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <input type="text" id="upAmt" placeholder="¤ amount" style="width:100px">
+        <input type="date" id="upDue">
+        <select id="upRecur"><option value="none">One-time</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+        <button onclick="addUpcoming()">Add</button>
+      </div>
+      <div id="upList"></div>
+    </div>
+    <div class="card">
+      <h3>Goals</h3>
+      <div class="row" style="margin-bottom:8px">
+        <input type="text" id="goalName" placeholder="Goal name" style="flex:1">
+        <input type="text" id="goalTarget" placeholder="Target ¤" style="width:90px">
+        <input type="date" id="goalDue" aria-label="Deadline">
+        <input type="text" id="goalMonths" placeholder="Months (emergency)" style="width:100px">
+        <select id="goalType"><option value="virtual">Virtual (reservation)</option><option value="emergency">Emergency fund (months of expenses)</option><option value="real">Real (savings account)</option></select>
+      </div>
+      <div class="row" style="margin-bottom:10px"><button onclick="addGoal()">Add goal</button></div>
+      <div id="goalList"></div>
+    </div>
+    <div class="card">
+      <h3>Irregular income planner</h3>
+      <div class="meta" style="margin-bottom:8px">Based on your last 6 full months of income (refunds, reimbursements and loans excluded).</div>
+      <div id="irrPlan"></div>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS -->
+  <div class="page" id="page-accounts">
+    <div class="card">
+      <h3>Accounts</h3>
+      <div class="row" style="margin-bottom:10px">
+        <input type="text" id="accName" placeholder="Account name" style="flex:1;min-width:100px">
+        <select id="accType"><option value="cash">Cash</option><option value="mfs">Mobile wallet</option><option value="bank">Bank</option><option value="card">Card</option><option value="loan">Loan</option><option value="investment">Investment</option></select>
+        <input type="text" id="accOpen" placeholder="Opening balance ¤" style="width:120px">
+        <input type="text" id="accRate" placeholder="Loan rate %" style="width:90px">
+        <input type="text" id="accTenor" placeholder="Months" style="width:80px">
+        <button onclick="addAccount()">Add</button>
+      </div>
+      <div id="accList"></div>
+    </div>
+    <div class="card">
+      <h3>Move money</h3>
+      <div class="meta" style="margin-bottom:8px">Transfer between your own accounts, with an optional fee.</div>
+      <div class="row" style="margin-bottom:8px">
+        <select id="mmFrom"></select>
+        <select id="mmTo"></select>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <input type="text" id="mmAmt" placeholder="Amount ¤" style="flex:1">
+        <input type="text" id="mmFee" placeholder="Fee ¤ (optional)" style="width:110px">
+        <button onclick="doTransfer()">Move</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MORE -->
+  <div class="page" id="page-more">
+    <div class="card">
+      <div class="segmented">
+        <div class="seg active" data-m="reports" onclick="setMoreTab('reports')">Reports</div>
+        <div class="seg" data-m="calc" onclick="setMoreTab('calc')">Calculators</div>
+        <div class="seg" data-m="data" onclick="setMoreTab('data')">Import/Export</div>
+        <div class="seg" data-m="review" onclick="setMoreTab('review')">Review</div>
+        <div class="seg" data-m="settings" onclick="setMoreTab('settings')">Settings</div>
+      </div>
+
+      <div id="more-reports">
+        <div class="segmented">
+          <div class="tab-period seg active" data-p="month" onclick="setPeriod('month')">This month</div>
+          <div class="tab-period seg" data-p="last30" onclick="setPeriod('last30')">Last 30d</div>
+          <div class="tab-period seg" data-p="last6mo" onclick="setPeriod('last6mo')">Last 6mo</div>
+          <div class="tab-period seg" data-p="last12mo" onclick="setPeriod('last12mo')">Last 12mo</div>
+        </div>
+        <div class="meta" id="periodLabel" style="margin-bottom:10px"></div>
+        <h3 style="font-size:13px">By category</h3><div id="catList2"></div>
+        <h3 style="font-size:13px;margin-top:14px">By account</h3><div id="catList"></div>
+      </div>
+
+      <div id="more-review" style="display:none"></div>
+
+      <div id="more-calc" style="display:none">
+        <div class="segmented">
+          <div class="seg active" data-c="fdr" onclick="setCalcTab('fdr')">Fixed deposit</div>
+          <div class="seg" data-c="deposit" onclick="setCalcTab('deposit')">Term deposit</div>
+          <div class="seg" data-c="loan" onclick="setCalcTab('loan')">Loan &amp; penalty</div>
+        </div>
+        <div id="calc-fdr">
+          <div class="row" style="margin-bottom:8px"><input type="text" id="fdrP" placeholder="Principal ¤" style="flex:1"></div>
+          <div class="row" style="margin-bottom:8px">
+            <input type="text" id="fdrR" placeholder="Annual rate %" style="flex:1">
+            <input type="text" id="fdrM" placeholder="Tenor (months)" style="flex:1">
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <select id="fdrMethod"><option value="simple">Simple interest</option><option value="compound">Compound (quarterly)</option></select>
+            <button onclick="calcFDR()">Calculate</button>
+          </div>
+          <div class="row" style="margin-bottom:8px"><input type="text" id="fdrTax" placeholder="Source tax % (optional)" style="flex:1"><input type="text" id="fdrEx" placeholder="Excise duty ¤ (optional)" style="flex:1"></div>
+          <div id="fdrResult"></div>
+        </div>
+        <div id="calc-deposit" style="display:none">
+          <div class="row" style="margin-bottom:8px">
+            <select id="depFreq"><option value="monthly">Monthly</option><option value="weekly">Weekly</option></select>
+            <input type="text" id="depI" placeholder="Installment ¤" style="flex:1">
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <input type="text" id="depR" placeholder="Annual rate %" style="flex:1">
+            <input type="text" id="depN" placeholder="Number of installments" style="flex:1">
+            <button onclick="calcDeposit()">Calculate</button>
+          </div>
+          <div class="row" style="margin-bottom:8px"><input type="text" id="depTax" placeholder="Source tax % (optional)" style="flex:1"><input type="text" id="depEx" placeholder="Excise duty ¤ (optional)" style="flex:1"></div>
+          <div id="depResult"></div>
+        </div>
+        <div id="calc-loan" style="display:none">
+          <div class="row" style="margin-bottom:8px"><input type="text" id="loanP" placeholder="Loan amount ¤" style="flex:1"></div>
+          <div class="row" style="margin-bottom:10px">
+            <input type="text" id="loanR" placeholder="Annual interest %" style="flex:1">
+            <input type="text" id="loanM" placeholder="Tenor (months)" style="flex:1">
+            <button onclick="calcLoan()">Calculate</button>
+          </div>
+          <div class="row" style="margin-bottom:8px"><input type="text" id="loanFee" placeholder="Processing fee % (optional)" style="flex:1"><input type="text" id="loanVat" placeholder="VAT % on fee (optional)" style="flex:1"></div>
+          <div id="loanResult"></div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+            <div class="row" style="margin-bottom:8px"><input type="text" id="missedN" placeholder="Missed installments" style="flex:1"></div>
+            <div class="row" style="margin-bottom:10px">
+              <input type="text" id="penRate" placeholder="Penalty rate % p.a." style="flex:1">
+              <input type="text" id="penDays" placeholder="Days overdue" style="flex:1">
+              <button onclick="calcPenalty()">Calculate</button>
+            </div>
+            <div id="penResult"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="more-data" style="display:none">
+        <h3 style="font-size:13px">Export</h3>
+        <div class="row" style="margin-bottom:14px"><button class="ghost" onclick="exportCSV()">Export CSV</button><button class="ghost" onclick="backupJSON()">Backup JSON</button></div>
+        <h3 style="font-size:13px">Import</h3>
+        <div class="row" style="margin-bottom:8px"><button class="ghost" onclick="document.getElementById('restoreFile').click()">Restore JSON</button>
+          <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreJSON(event)"></div>
+        <div class="row" style="margin-bottom:8px"><button class="ghost" onclick="document.getElementById('csvFile').click()">Import CSV</button><input type="file" id="csvFile" accept=".csv" style="display:none" onchange="importCSV(event)"></div>
+        <textarea id="pasteSms" placeholder="Paste an SMS to parse manually…"></textarea>
+        <div class="row" style="margin-top:8px"><button class="ghost" onclick="pasteParse()">Parse pasted SMS</button></div>
+      </div>
+
+      <div id="more-settings" style="display:none">
+        <div class="card" style="margin:0 0 10px;padding:0;border:none;background:none">
+          <h3 style="font-size:13px">SMS access</h3>
+          <div class="meta" id="permDesc" style="margin-bottom:8px"></div>
+          <button id="permBtn" onclick="grantSmsPermission()">Grant access</button>
+        </div>
+        <div style="padding-bottom:10px;margin-bottom:10px;border-bottom:1px dashed var(--line)">
+          <h3 style="font-size:13px">Region &amp; currency</h3>
+          <div class="meta" style="margin-bottom:8px">Sets your currency and which SMS providers are shown first. Changing the currency only changes how amounts are displayed; it does not convert existing amounts.</div>
+          <div class="row"><select id="countrySel" onchange="setCountry(this.value)"></select><select id="currencySel" onchange="setCurrency(this.value)"></select></div>
+        </div>
+        <div style="padding-top:10px;margin-bottom:10px;border-top:1px dashed var(--line)">
+          <h3 style="font-size:13px">Navigation bar position</h3>
+          <div class="meta" style="margin-bottom:8px">Choose which edge of the screen the navigation bar sits on.</div>
+          <div class="segmented" style="margin-bottom:0">
+            <div class="seg" data-n="top" onclick="setNavPos('top')">Top</div>
+            <div class="seg" data-n="bottom" onclick="setNavPos('bottom')">Bottom</div>
+            <div class="seg" data-n="left" onclick="setNavPos('left')">Left</div>
+            <div class="seg" data-n="right" onclick="setNavPos('right')">Right</div>
+          </div>
+        </div>
+        <div style="padding-top:10px;margin-bottom:10px;border-top:1px dashed var(--line)">
+          <h3 style="font-size:13px">Auto-hide navigation bar</h3>
+          <div class="meta" style="margin-bottom:8px">Hides while you scroll down, returns when you scroll up.</div>
+          <label class="row"><input type="checkbox" id="navHideChk" onchange="setNavHide(this.checked)"> <span>Enable auto-hide</span></label>
+        </div>
+        <div style="padding-top:10px;margin-bottom:10px;border-top:1px dashed var(--line)">
+          <h3 style="font-size:13px">Add button corner</h3>
+          <div class="meta" style="margin-bottom:8px">Which bottom corner holds the + button for adding transactions.</div>
+          <div class="segmented" style="margin-bottom:0">
+            <div class="seg" data-f="left" onclick="setFabSide('left')">Left</div>
+            <div class="seg" data-f="right" onclick="setFabSide('right')">Right</div>
+          </div>
+        </div>
+        <div style="padding-top:10px;border-top:1px dashed var(--line)">
+          <h3 style="font-size:13px">Developer / demo mode</h3>
+          <div class="meta" style="margin-bottom:8px">Shows the "Simulate incoming SMS" tool. Never a real capture path — off by default.</div>
+          <label class="row"><input type="checkbox" id="demoModeChk" onchange="toggleDemoMode()"> <span>Enable demo mode</span></label>
+          <div class="row" id="simRow" style="display:none;margin-top:8px">
+            <button class="ghost" onclick="simulateIncoming()">Simulate incoming SMS</button>
+            <button class="ghost" onclick="reloadSprout(true)">Reload Sprout</button>
+          </div>
+        </div>
+        <div style="padding-top:10px;margin-top:10px;border-top:1px dashed var(--line)">
+          <h3 style="font-size:13px">Your data</h3>
+          <div class="meta" style="margin-bottom:8px">Everything is stored only on this device, in this browser. Back up regularly from Import/Export.</div>
+          <div class="row" style="margin-bottom:12px"><button class="ghost" onclick="resetAll()">Erase all data</button></div>
+          <h3 style="font-size:13px">Language</h3>
+          <select id="langSel" onchange="setLang(this.value)" style="margin-bottom:10px"><option value="en">English</option><option value="bn">বাংলা (partial)</option></select>
+          <h3 style="font-size:13px">SMS providers</h3>
+          <div class="meta" style="margin-bottom:8px">Tap to turn a provider on. Providers marked built in have a dedicated format; the rest use general matching that reads the amount, reference and balance from the message.</div>
+          <div class="row" style="margin-bottom:10px"><span class="meta">Show providers for</span><select id="provCountry" onchange="setProvCountry(this.value)"></select></div>
+          <div class="chips" id="provPicker"></div>
+          <div class="meta" style="margin-bottom:6px">Not listed? Add it manually:</div>
+          <div class="row" style="margin-bottom:8px">
+            <input type="text" id="provName" placeholder="Provider/sender" style="flex:1;min-width:100px">
+            <input type="text" id="provLabel" placeholder="Account label (optional)" style="flex:1;min-width:100px">
+            <button onclick="addProvider()">Add</button>
+          </div>
+          <div id="provList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="fab" onclick="openAdd()" aria-label="Add transaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="sheet-backdrop" id="addBackdrop" onclick="closeAdd()"></div>
+<div class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-label="Add transaction">
+  <div class="sheet-head"><h3>Add transaction</h3><button class="ghost sm" onclick="closeAdd()" aria-label="Close">Close</button></div>
+      <div class="row" style="margin-bottom:8px">
+        <input type="text" id="manAmt" placeholder="¤ amount" style="width:100px">
+        <select id="manDir"><option value="debit">Expense</option><option value="credit">Income</option></select>
+        <select id="manAcc" aria-label="Account"></select>
+        <input type="date" id="manDate" aria-label="Date">
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <select id="manCat"></select>
+        <select id="manIncType" style="display:none"></select>
+        <input type="text" id="manNote" placeholder="Note" style="flex:1;min-width:90px">
+        <button onclick="addManual()">Add</button></div>
+      <div class="row" style="margin-bottom:8px"><label class="meta"><input type="checkbox" id="manShared"> Shared</label><input type="text" id="manWith" placeholder="With whom" style="flex:1;min-width:90px"><input type="text" id="manTheirs" placeholder="Their share ¤" style="width:110px">
+      </div>
+</div>
+<div class="bottomnav" id="bottomnav">
+ <button type="button" class="navball" id="navball" aria-label="Open navigation" aria-expanded="false" onclick="navToggle()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg></button>
+ <div class="inner">
+  <div class="navbtn active" data-page="home" onclick="goPage('home')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9" rx="2"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="2"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="2"/><rect x="3" y="15" width="7.5" height="6" rx="2"/></svg></span>Dashboard</div>
+  <div class="navbtn" data-page="activity" onclick="goPage('activity')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></span>Ledger</div>
+  <div class="navbtn" data-page="plan" onclick="goPage('plan')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg></span>Plan</div>
+  <div class="navbtn" data-page="accounts" onclick="goPage('accounts')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg></span>Accounts</div>
+  <div class="navbtn" data-page="more" onclick="goPage('more')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></span>More</div>
+ </div>
+</div>
+
+<script>
+/* ============ helpers ============ */
+const num = s => (s===undefined||s===null||s==='') ? null : parseFloat(String(s).replace(/,/g,''));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let _toastT = null;
+function toast(m){   // small status message (used by Approve in the review inbox)
+  let t = document.getElementById('toastMsg');
+  if (!t){ t = document.createElement('div'); t.id = 'toastMsg'; t.setAttribute('role','status'); t.setAttribute('aria-live','polite'); document.body.appendChild(t); }
+  t.textContent = m; t.classList.add('show'); clearTimeout(_toastT); _toastT = setTimeout(()=>t.classList.remove('show'), 3500);
+}
+const _nf = {};
+const money = n => { const r = Math.round((n||0)*100)/100, key = currency+(Number.isInteger(r)?0:2);
+  try { const nf = _nf[key] || (_nf[key] = new Intl.NumberFormat('en-US',{style:'currency',currency,currencyDisplay:'narrowSymbol',minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2})); return nf.format(r); }
+  catch(e){ return currency+' '+r.toLocaleString('en-US'); } };
+function curSymbol(){ try { return new Intl.NumberFormat('en-US',{style:'currency',currency,currencyDisplay:'narrowSymbol'}).formatToParts(0).find(p=>p.type==='currency').value; } catch(e){ return currency; } }
+const pad = n => String(n).padStart(2,'0');
+const fmt = (y,m,d) => y+'-'+pad(m)+'-'+pad(d);
+const ymd = d => fmt(d.getFullYear(), d.getMonth()+1, d.getDate());
+const todayStr = () => ymd(new Date());
+const CATEGORIES = ['Uncategorized','Food','Transport','Bills','Shopping','Fees','Interest','Other'];
+const INCOME_TYPES = ['salary','business','reimbursement','loan','gift','refund','other'];
+const SAVINGS_ELIGIBLE = ['salary','business'];
+
+function addMonthClamped(s, anchor){
+  const [y,m,d] = s.split('-').map(Number);
+  const ny = m===12 ? y+1 : y, nm = m===12 ? 1 : m+1;
+  const last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  return fmt(ny, nm, Math.min(anchor||d, last));
+}
+function addDays(s, n){ const d = new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function advanceDue(s, recur, anchor){
+  if (recur==='weekly') return addDays(s, 7);
+  if (recur==='monthly') return addMonthClamped(s, anchor);
+  return s;
+}
+function occ(u, cutoff){ let n=0, d=u.due; const a=u.anchor||Number(d.slice(8,10)); while (d<=cutoff && n<60){ n++; if (u.recur==='none') break; d=advanceDue(d,u.recur,a); } return n; }
+// loan balances are debt (positive = owed), so money in reduces them
+function eff(acc, dir, amt){ acc.balance = Math.round((acc.balance + (dir==='credit'?1:-1) * (acc.type==='loan'?-1:1) * amt)*100)/100; }
+const refundedOf = id => ledger.filter(x=>!x.void && x.refundOf===id).reduce((a,x)=>a+x.amount,0);
+
+/* ============ state ============ */
+let accounts = []; // {id,name,type,opening,source,balance,asOf,rate,months,paidCount,expected}
+let nextAccId = 1;
+let ledger = []; // {id,accountId,amount,dir,ts,cat,note,incomeType,source,refId,transferGroupId,possibleDuplicate,refundOf,void}
+let nextTxId = 1;
+let reviewInbox = []; // {id,kind,...}
+let nextReviewId = 1;
+let upcoming = []; // {id,type,name,amount,dir,due,recur,status,payFromAccountId,linkedTrxId,loanAccountId}
+let nextUpId = 1;
+let budgets = {}; // category -> target
+let budgetHistory = {}; // 'YYYY-MM' -> budgets snapshot
+let shared = [], nextSharedId = 1, profile = null, lang = 'en';
+let country = 'GLOBAL', currency = 'USD', provCountry = 'GLOBAL';
+let txLimit = 100, storageOk = true, saveTimer = null;
+const APP_VERSION = '1.0.0', STORE_KEY = 'sprout:v1', LEGACY_KEY = 'finora:v1';
+const lsGet = (k, old) => { let v = null; try { v = localStorage.getItem(k); if (v===null && old) v = localStorage.getItem(old); } catch(e){} return v; };
+let goals = []; // {id,name,target,type,contributions:[{amount,ts}]}
+let nextGoalId = 1;
+let customProviders = [];
+let scannedCount = 0, blockedDuplicateCount = 0;
+let smsPermission = 'not_requested';
+let pendingSmsQueue = [];
+let lastSyncTs = null;
+let demoMode = false;
+let period = 'month';
+let lastFdrCalc=null, lastDepCalc=null, lastLoanCalc=null;
+
+function ensureAccount(name, type, source){
+  let a = accounts.find(x=>x.name===name);
+  if (a) return a;
+  a = { id:nextAccId++, name, type, opening:0, source, balance:0, asOf:null };
+  accounts.push(a);
+  return a;
+}
+// seed a Cash account so the app is usable immediately
+ensureAccount('Cash','cash','manual');
+
+function setAccountBalance(acc, newBalance, asOf, source){
+  if (newBalance === null || newBalance === undefined) return; // never zero out a balance that wasn't stated
+  if (acc.statedAsOf && asOf < acc.statedAsOf) return; // older message never overwrites a newer balance
+  acc.balance = newBalance; acc.asOf = asOf; acc.statedAsOf = asOf; acc.source = source || acc.source;
+}
+function isStale(acc){ const t = acc.statedAsOf || acc.asOf; return t && (Date.now() - t) > 7*86400000; }
+
+/* ============ SMS classification ============ */
+const BUILTIN = [
+  { name:'bKash', re:/bkash/i, patterns:[
+    { dir:'credit', cat:'Other', re:/received\s(?:Tk|TK)\s?([\d,]+\.?\d*)\sfrom.*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Uncategorized', re:/Payment of (?:Tk|TK)\s?([\d,]+\.?\d*).*?successful.*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', transfer:true, re:/Cash Out (?:Tk|TK)\s?([\d,]+\.?\d*).*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Other', re:/sent money Tk\s?([\d,]+\.?\d*) to.*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Bills', re:/Bill Payment Tk\s?([\d,]+\.?\d*).*?successful.*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Bills', re:/Recharge Tk\s?([\d,]+\.?\d*).*?successful.*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Fees', re:/Fee Tk\s?([\d,]+\.?\d*).*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+  ]},
+  { name:'Nagad', re:/nagad/i, patterns:[
+    { dir:'credit', cat:'Other', re:/received\s(?:Tk|TK)\s?([\d,]+\.?\d*)\sfrom.*?Ref\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Uncategorized', re:/Payment of (?:Tk|TK)\s?([\d,]+\.?\d*).*?Ref\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Bills', re:/Bill Payment Tk\s?([\d,]+\.?\d*).*?Ref\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+  ]},
+  { name:'Rocket', re:/rocket/i, patterns:[
+    { dir:'credit', cat:'Other', re:/credited.*?(?:Tk|TK)\s?([\d,]+\.?\d*).*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Uncategorized', re:/debited.*?(?:Tk|TK)\s?([\d,]+\.?\d*).*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', transfer:true, re:/Cash Out (?:Tk|TK)\s?([\d,]+\.?\d*).*?TrxID\s([A-Z0-9]+).*?Balance\s?(?:Tk|TK)?\s?([\d,]+\.?\d*)/is },
+  ]},
+  { name:'City Bank', type:'bank', re:/city bank/i, patterns:[
+    { dir:'credit', cat:'Other', re:/credited.*?(?:BDT|Tk)\s?([\d,]+\.?\d*).*?Trans ID:?\s*([A-Z0-9]+).*?(?:Avail Bal|Balance):?\s*(?:BDT|Tk)?\s?([\d,]+\.?\d*)/is },
+    { dir:'credit', cat:'Other', re:/(?:BDT|Tk)\s?([\d,]+\.?\d*)\s*(?:has been)?\s*credited.*?Trans ID:?\s*([A-Z0-9]+).*?(?:Avail Bal|Balance):?\s*(?:BDT|Tk)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Uncategorized', re:/debited.*?(?:BDT|Tk)\s?([\d,]+\.?\d*).*?Trans ID:?\s*([A-Z0-9]+).*?(?:Avail Bal|Balance):?\s*(?:BDT|Tk)?\s?([\d,]+\.?\d*)/is },
+    { dir:'debit', cat:'Uncategorized', re:/(?:BDT|Tk)\s?([\d,]+\.?\d*)\s*(?:has been)?\s*debited.*?Trans ID:?\s*([A-Z0-9]+).*?(?:Avail Bal|Balance):?\s*(?:BDT|Tk)?\s?([\d,]+\.?\d*)/is },
+  ]},
+];
+const OTP_RE = /\b(?:OTP|one[- ]time password|verification code)\b/i;
+
+function parsePayee(body){
+  const m = body.match(/\b(?:to|from|at)\s+([A-Za-z][A-Za-z0-9 .&'\-]{1,38}?)(?=\s+(?:is\s+successful|successful|has been|TrxID|Ref|Trans|on\s)|[.,;]|$)/);
+  if (!m) return '';
+  const p = m[1].trim(); return /^(your|agent|account|card|you)\b/i.test(p) ? '' : p;
+}
+const AUTO_CAT = [[/\b(uber|pathao|obhai|bus|rail|metro)\b/i,'Transport'],[/foodpanda|pizza|kfc|restaurant|cafe|bakery|shwapno|agora/i,'Food'],[/desco|dpdc|nesco|titas|wasa|bpdb|wifi|internet|grameenphone|robi|banglalink|airtel|teletalk/i,'Bills'],[/star tech|daraz|ryans|aarong/i,'Shopping']];
+function autoCat(cat, payee){ if (cat!=='Uncategorized' || !payee) return cat; const h = AUTO_CAT.find(([re])=>re.test(payee)); return h ? h[1] : cat; }
+const CUR_CODES='Tk|BDT|USD|EUR|GBP|INR|PKR|AED|SAR|CAD|AUD|NZD|SGD|MYR|PHP|NGN|KES|ZAR|IDR|THB|JPY|CNY|KRW|LKR|NPR|EGP|QAR|KWD|TRY|BRL|MXN|CHF|SEK|NOK|DKK|Rs';
+const CUR_RE='(?:\\b(?:'+CUR_CODES+')\\b\\.?|[₹$€£¥₦৳])';
+// Handles 1,234.56 style numbers. Reference/ID is optional; balance is read when the message states one.
+function genericMatch(body){
+  let dir = null;
+  if (/\b(?:debited|withdrawn|withdrawal|purchase|purchased|spent|charged)\b/i.test(body)) dir = 'debit';
+  else if (/\b(?:credited|received|deposited|deposit|refunded|refund|salary)\b/i.test(body)) dir = 'credit';
+  else if (/\b(?:paid|payment|sent|transferred)\b/i.test(body)) dir = 'debit';
+  if (!dir) return null;
+  const amts = []; let m; const re = new RegExp(CUR_RE+'\\s?([\\d,]+(?:\\.\\d+)?)','gi');
+  while ((m = re.exec(body))){ const before = body.slice(Math.max(0,m.index-14), m.index); if (!/bal(?:ance)?[:\s.]*$/i.test(before)){ const v = num(m[1]); if (v>0) amts.push(v); } }
+  if (!amts.length){ const re2 = new RegExp('([\\d,]+(?:\\.\\d+)?)\\s?(?:'+CUR_CODES+')\\b','gi'); while ((m = re2.exec(body))){ const v = num(m[1]); if (v>0) amts.push(v); } }
+  if (!amts.length) return null;
+  const ref = body.match(/(?:TrxID|Trans(?:action)?\s?ID|Txn\s?(?:ID|No\.?|#)|UTR|RRN|Ref(?:erence)?(?:\s?(?:no\.?|number|id))?)[:\s#.]*((?=[A-Z0-9]*\d)[A-Z0-9]{5,})/i);
+  const bal = body.match(new RegExp('(?:\\b(?:Avail(?:able)?|Avl)\\.?\\s*Bal(?:ance)?|\\bBalance|\\bBal)\\b[:\\s.]*(?:'+CUR_RE+')?\\s?([\\d,]+(?:\\.\\d+)?)','i'));
+  return { dir, amount:amts[0], trxId: ref ? ref[1] : '', balance: bal ? num(bal[1]) : null };
+}
+
+// Returns a classified candidate or null (OTP / unrecognized sender — never posted, never reviewed)
+function classify(sender, body){
+  if (OTP_RE.test(body)) return null;
+  for (const p of BUILTIN){
+    if (!p.re.test(sender + ' ' + body)) continue;
+    for (const pat of p.patterns){
+      const m = body.match(pat.re);
+      if (m) return { accountName:p.name, accountType:p.type, trxId:m[2], amount:num(m[1]), dir:pat.dir, balance: m[3]!==undefined ? num(m[3]) : null, cat:autoCat(pat.cat, parsePayee(body)), payee:parsePayee(body), transfer:!!pat.transfer, recognized:true };
+    }
+    return { recognized:true, noMatch:true }; // recognized provider, nothing matched -> Could Not Read
+  }
+  for (const c of customProviders){
+    if (!new RegExp('\\b'+c.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(sender + ' ' + body)) continue;
+    const g = genericMatch(body);
+    if (g) return { accountName:c.accountLabel||c.name, accountType:c.type, trxId:g.trxId, amount:g.amount, dir:g.dir, balance:g.balance, cat:autoCat('Uncategorized', parsePayee(body)), payee:parsePayee(body), transfer:false, recognized:true };
+    return { recognized:true, noMatch:true };
+  }
+  return null; // not a financial sender at all -> discard silently
+}
+
+/* ============ ingest pipeline ============ */
+function ingest(sender, body, ts){
+  scannedCount++;
+  const c = classify(sender, body);
+  if (!c) return; // non-financial, discarded
+  if (c.noMatch){
+    reviewInbox.push({ id:nextReviewId++, kind:'could_not_read', raw:body, sender, ts });
+    return;
+  }
+  const acc = ensureAccount(c.accountName, c.accountType||'mfs', 'stated');
+
+  // same reference already in the review inbox (cash-out, merge offer) = duplicate
+  if (c.trxId && (reviewInbox.some(r => r.accountId===acc.id && r.trxId===c.trxId) ||
+      ledger.some(l => l.accountId===acc.id && l.refId===c.trxId))){ blockedDuplicateCount++; return; }
+
+  if (c.transfer){
+    reviewInbox.push({ id:nextReviewId++, kind:'move_money', accountId:acc.id, amount:c.amount, trxId:c.trxId, balance:c.balance, ts });
+    return;
+  }
+
+  // exact-duplicate block: same account + same reference already recorded
+  const refKey = acc.id + '|' + c.trxId;
+  if (c.trxId && ledger.some(l => (l.accountId+'|'+l.refId) === refKey)){
+    blockedDuplicateCount++;
+    return;
+  }
+
+  // merge offer: matches a pending upcoming payment within 1% amount and 3 days
+  const matchUp = upcoming.find(u => u.status==='pending' && u.dir===c.dir &&
+    Math.abs(u.amount-c.amount) <= Math.max(1,u.amount*0.01) &&
+    Math.abs(new Date(u.due)-new Date(ts)) <= 3*86400000);
+  if (matchUp){
+    reviewInbox.push({ id:nextReviewId++, kind:'merge_offer', upId:matchUp.id, accountId:acc.id, amount:c.amount, dir:c.dir, trxId:c.trxId, balance:c.balance, cat:c.cat, ts });
+    return;
+  }
+
+  // candidate duplicate: same account/amount/direction within 10 minutes, no ref distinguishing it
+  const possibleDuplicate = ledger.some(l => l.accountId===acc.id && l.dir===c.dir && l.amount===c.amount && Math.abs(l.ts-ts) < 10*60000);
+
+  const row = { id:nextTxId++, accountId:acc.id, amount:c.amount, dir:c.dir, ts, cat:c.cat||'Uncategorized',
+    note:c.payee||'', incomeType: c.dir==='credit' ? 'other' : null, source:'sms', refId:c.trxId, possibleDuplicate, void:false };
+  ledger.push(row);
+  setAccountBalance(acc, c.balance, ts, 'stated');
+}
+
+/* ============ review resolution ============ */
+function resolveMoveMoney(reviewId, destAccountId, feeAmount){
+  const r = reviewInbox.find(x=>x.id===reviewId); if (!r) return;
+  const src = accounts.find(a=>a.id===r.accountId);
+  const dest = accounts.find(a=>a.id===Number(destAccountId));
+  if (!src || !dest) return;
+  doTransferInternal(src, dest, r.amount, Math.max(0, num(feeAmount)||0), r.ts, r.trxId);
+  if (r.balance != null) setAccountBalance(src, r.balance, r.ts, 'stated');
+  reviewInbox = reviewInbox.filter(x=>x.id!==reviewId);
+  render();
+}
+function resolveMerge(reviewId, action){
+  const r = reviewInbox.find(x=>x.id===reviewId); if (!r) return;
+  const up = upcoming.find(u=>u.id===r.upId);
+  if (action==='merge' && up){
+    const acc = accounts.find(a=>a.id===r.accountId);
+    const row = { id:nextTxId++, accountId:r.accountId, amount:r.amount, dir:r.dir, ts:r.ts, cat:r.cat||'Uncategorized',
+      note:'Merged with upcoming: '+up.name, incomeType:null, source:'sms-merged', refId:r.trxId, possibleDuplicate:false, void:false };
+    ledger.push(row);
+    setAccountBalance(acc, r.balance, r.ts, 'stated');
+    up.status='paid'; up.linkedTrxId=row.id; up.lastTxId=row.id; up.prevDue=up.due;
+    if (up.recur!=='none'){ up.anchor = up.anchor||Number(up.due.slice(8,10)); up.due = advanceDue(up.due, up.recur, up.anchor); up.status='pending'; up.linkedTrxId=null; }
+  } else if (up){
+    const acc = accounts.find(a=>a.id===r.accountId);
+    const row = { id:nextTxId++, accountId:r.accountId, amount:r.amount, dir:r.dir, ts:r.ts, cat:r.cat||'Uncategorized',
+      note:'', incomeType:null, source:'sms', refId:r.trxId, possibleDuplicate:false, void:false };
+    ledger.push(row);
+    setAccountBalance(acc, r.balance, r.ts, 'stated');
+  }
+  reviewInbox = reviewInbox.filter(x=>x.id!==reviewId);
+  render();
+}
+function dismissReview(reviewId){ reviewInbox = reviewInbox.filter(x=>x.id!==reviewId); render(); }
+/* Approve a message Sprout could not read: read the amount and direction from plain words; if that fails, nothing is guessed. */
+function approveReview(reviewId){
+  const r = reviewInbox.find(x=>x.id===reviewId); if (!r) return;
+  const credit = /\b(?:credited|received|deposit(?:ed)?|add(?:ed)? money|refund(?:ed)?|salary)\b/i.test(r.raw);
+  const debit  = /\b(?:debited|paid|payment|purchase[d]?|withdraw(?:n|al)?|sent|spent|charged|cash[- ]?out)\b/i.test(r.raw);
+  const g = genericMatch((credit&&!debit ? 'credited ' : debit&&!credit ? 'debited ' : 'x ')+r.raw);
+  if (!g || !(g.amount>0) || credit===debit){ toast('Could not tell the amount or direction. Use + to add it yourself, or Dismiss.'); return; }
+  const prov = (typeof window.__spProviderFor==='function' && window.__spProviderFor(r.sender, r.raw)) || null;
+  const acc = ensureAccount(prov?prov.name:(r.sender||'Other'), prov?prov.type:'bank', 'stated');
+  ledger.push({ id:nextTxId++, accountId:acc.id, amount:g.amount, dir:g.dir, ts:r.ts, cat:'Uncategorized', note:g.payee||'Approved from review', incomeType:g.dir==='credit'?'other':null, source:'sms', refId:g.trxId, possibleDuplicate:false, void:false });
+  setAccountBalance(acc, g.balance, r.ts, 'stated');
+  reviewInbox = reviewInbox.filter(x=>x.id!==reviewId); render();
+}
+
+/* ============ transfers ============ */
+function doTransferInternal(src, dest, amount, fee, ts, refId){
+  const groupId = 'tr'+nextTxId;
+  eff(src,'debit',amount); eff(dest,'credit',amount);
+  ledger.push({ id:nextTxId++, accountId:src.id, amount, dir:'debit', ts, cat:'Transfer', note:'Transfer to '+dest.name, incomeType:null, source:'transfer', refId:refId||'', transferGroupId:groupId, void:false });
+  ledger.push({ id:nextTxId++, accountId:dest.id, amount, dir:'credit', ts, cat:'Transfer', note:'Transfer from '+src.name, incomeType:null, source:'transfer', refId:refId||'', transferGroupId:groupId, void:false });
+  if (fee > 0){
+    eff(src,'debit',fee);
+    ledger.push({ id:nextTxId++, accountId:src.id, amount:fee, dir:'debit', ts, cat:'Fees', note:'Transfer fee', incomeType:null, source:'transfer', refId:refId||'', transferGroupId:groupId, void:false });
+  }
+}
+function doTransfer(){
+  const fromId = Number(document.getElementById('mmFrom').value);
+  const toId = Number(document.getElementById('mmTo').value);
+  const amt = num(document.getElementById('mmAmt').value);
+  const fee = num(document.getElementById('mmFee').value) || 0;
+  if (!(amt>0) || fee<0 || fromId===toId) return;
+  const src = accounts.find(a=>a.id===fromId), dest = accounts.find(a=>a.id===toId);
+  doTransferInternal(src, dest, amt, fee, Date.now(), '');
+  document.getElementById('mmAmt').value=''; document.getElementById('mmFee').value='';
+  render();
+}
+
+/* ============ manual entry ============ */
+function addManual(){
+  const amt = num(document.getElementById('manAmt').value);
+  if (!amt || amt<=0) return; // reject empty/NaN/zero/negative
+  const dir = document.getElementById('manDir').value;
+  const accId = Number(document.getElementById('manAcc').value);
+  const cat = document.getElementById('manCat').value;
+  const incType = dir==='credit' ? document.getElementById('manIncType').value : null;
+  const note = document.getElementById('manNote').value.trim();
+  const acc = accounts.find(a=>a.id===accId);
+  if (!acc) return;
+  eff(acc, dir, amt); acc.source = acc.source==='stated' ? acc.source : 'computed';
+  const dv = document.getElementById('manDate').value;
+  ledger.push({ id:nextTxId++, accountId:accId, amount:amt, dir, ts: dv ? new Date(dv+'T12:00:00').getTime() : Date.now(), cat, note, incomeType:incType, source:'manual', refId:'', possibleDuplicate:false, void:false });
+  addShareFor(nextTxId-1, dir, amt, cat, note);
+  document.getElementById('manAmt').value=''; document.getElementById('manNote').value='';
+  closeAdd();
+  render();
+}
+function voidTx(id){
+  const t = ledger.find(l=>l.id===id); if (!t || t.void) return;
+  const rows = t.transferGroupId ? ledger.filter(l=>l.transferGroupId===t.transferGroupId && !l.void) : [t];
+  rows.forEach(r=>{
+    const acc = accounts.find(a=>a.id===r.accountId);
+    if (acc && r.source!=='sms' && r.source!=='sms-merged' && r.source!=='sms-pair') eff(acc, r.dir==='credit'?'debit':'credit', r.amount); // stated balances stay as stated
+    r.void = true;
+  });
+  shared.forEach(x=>{ if (x.txId===id) x.void = true; });
+  const up = upcoming.find(u=>u.lastTxId===id);
+  if (up){ up.status='pending'; if (up.prevDue) up.due = up.prevDue; up.lastTxId=null; up.linkedTrxId=null; }
+  render();
+}
+function refundTx(id){
+  const t = ledger.find(l=>l.id===id); if (!t || t.dir!=='debit' || t.cat==='Transfer') return;
+  const left = Math.round((t.amount - refundedOf(id))*100)/100; if (left<=0) return;
+  const amt = num(prompt('Refund amount (max '+left+')', left)); if (!(amt>0) || amt>left) return;
+  const acc = accounts.find(a=>a.id===t.accountId);
+  eff(acc, 'credit', amt);
+  ledger.push({ id:nextTxId++, accountId:t.accountId, amount:amt, dir:'credit', ts:Date.now(), cat:t.cat, note:'Refund', incomeType:'refund', source:'manual', refId:'', refundOf:t.id, possibleDuplicate:false, void:false });
+  render();
+}
+function setCat(id, cat){ const t = ledger.find(l=>l.id===id); if (t){ t.cat = cat; render(); } }
+function setInc(id, v){ const t = ledger.find(l=>l.id===id); if (t){ t.incomeType = v; render(); } }
+
+/* ============ accounts ============ */
+function addAccount(){
+  const name = document.getElementById('accName').value.trim();
+  const type = document.getElementById('accType').value;
+  const open = num(document.getElementById('accOpen').value) || 0;
+  if (!name) return;
+  const acc = { id:nextAccId++, name, type, opening:open, balance:open, asOf:Date.now(), source:'manual' };
+  accounts.push(acc);
+  if (type==='loan'){
+    acc.rate = Math.max(0, num(document.getElementById('accRate').value) || 0);
+    const months = num(document.getElementById('accTenor').value) || 0;
+    if (open>0 && months>0){
+      acc.emi = Math.round(loanEMI(open, acc.rate, months).emi*100)/100;
+      const due = addMonthClamped(todayStr());
+      upcoming.push({ id:nextUpId++, type:'emi', name:name+' EMI', amount:acc.emi, dir:'debit', due, recur:'monthly', status:'pending', payFromAccountId:null, linkedTrxId:null, loanAccountId:acc.id, anchor:Number(due.slice(8,10)) });
+    }
+  }
+  document.getElementById('accName').value=''; document.getElementById('accOpen').value='';
+  render();
+}
+
+/* ============ upcoming payments (bills/subscriptions/invoices/EMI) ============ */
+function addUpcoming(){
+  const type = document.getElementById('upType').value;
+  const name = document.getElementById('upName').value.trim();
+  const amt = num(document.getElementById('upAmt').value);
+  const due = document.getElementById('upDue').value || todayStr();
+  const loanAccountId = type==='emi' ? (Number(document.getElementById('upLoan').value)||null) : null;
+  if (type==='emi' && !loanAccountId) return;
+  const recur = document.getElementById('upRecur').value;
+  if (!name || !(amt>0)) return;
+  const dir = type==='invoice' ? 'credit' : 'debit';
+  upcoming.push({ id:nextUpId++, type, name, amount:amt, dir, due, recur, status:'pending', payFromAccountId:null, linkedTrxId:null, loanAccountId, anchor:Number(due.slice(8,10)) });
+  document.getElementById('upName').value=''; document.getElementById('upAmt').value='';
+  render();
+}
+function payUpcoming(id, accId){
+  const u = upcoming.find(x=>x.id===id); if (!u) return;
+  const acc = accounts.find(a=>a.id===Number(accId)); if (!acc) return;
+  if (u.type==='emi' && u.loanAccountId){ payEmi(u, acc); return; }
+  eff(acc, u.dir, u.amount);
+  const row = { id:nextTxId++, accountId:acc.id, amount:u.amount, dir:u.dir, ts:Date.now(), cat: u.type==='subscription'?'Bills':(u.type==='bill'?'Bills':'Other'),
+    note: u.name, incomeType: u.dir==='credit' ? 'business' : null, source:'manual-upcoming', refId:'', possibleDuplicate:false, void:false };
+  ledger.push(row);
+  u.linkedTrxId = row.id; u.payFromAccountId = acc.id; u.lastTxId = row.id; u.prevDue = u.due;
+  if (u.recur==='none'){ u.status='paid'; } else { u.anchor = u.anchor||Number(u.due.slice(8,10)); u.due = advanceDue(u.due, u.recur, u.anchor); u.status='pending'; u.linkedTrxId=null; }
+  render();
+}
+function payEmi(u, acc){
+  const loan = accounts.find(a=>a.id===u.loanAccountId); if (!loan || loan.id===acc.id) return;
+  const owed = Math.max(0, loan.balance);
+  const interest = Math.min(u.amount, Math.round(owed*(loan.rate||0)/1200*100)/100);
+  const principal = Math.round(Math.min(u.amount-interest, owed)*100)/100;
+  const ts = Date.now();
+  if (interest>0){ eff(acc,'debit',interest); ledger.push({ id:nextTxId++, accountId:acc.id, amount:interest, dir:'debit', ts, cat:'Interest', note:u.name+' · interest', incomeType:null, source:'manual-upcoming', refId:'', possibleDuplicate:false, void:false }); }
+  const principalRowId = nextTxId;
+  if (principal>0) doTransferInternal(acc, loan, principal, 0, ts, '');
+  u.prevDue = u.due; u.lastTxId = principalRowId; u.payFromAccountId = acc.id;
+  if (loan.balance <= 0.005){ u.status='paid'; u.recur='none'; }
+  else { u.anchor = u.anchor||Number(u.due.slice(8,10)); u.due = advanceDue(u.due, 'monthly', u.anchor); u.status='pending'; }
+  render();
+}
+function loanSched(a, n){
+  if (!a.emi || a.balance<=0) return '';
+  let bal = a.balance, due = null, out = [];
+  const u = upcoming.find(x=>x.loanAccountId===a.id && x.status==='pending'); due = u ? u.due : addMonthClamped(todayStr());
+  const anchor = u && u.anchor;
+  for (let i=0;i<n && bal>0.005;i++){
+    const int = Math.round(bal*(a.rate||0)/1200*100)/100, pr = Math.min(a.emi-int, bal);
+    out.push(`${due}: ${money(int+pr)} (interest ${money(int)}, principal ${money(pr)})`); bal -= pr; due = addMonthClamped(due, anchor);
+  }
+  return out.length ? '<div class="meta" style="margin-top:4px">Next EMIs: '+out.map(esc).join(' · ')+'</div>' : '';
+}
+function removeUpcoming(id){ upcoming = upcoming.filter(u=>u.id!==id); render(); }
+
+/* ============ goals ============ */
+function addGoal(){
+  const name = document.getElementById('goalName').value.trim();
+  const type = document.getElementById('goalType').value;
+  let target = num(document.getElementById('goalTarget').value);
+  if (type==='emergency'){ const mo = num(document.getElementById('goalMonths').value) || 3; target = Math.round(avgMonthlyExpense()*mo); }
+  if (!name || !(target>0)) return;
+  let accountId = null;
+  if (type==='real'){ const ga = { id:nextAccId++, name:'Goal: '+name, type:'investment', opening:0, balance:0, asOf:Date.now(), source:'manual' }; accounts.push(ga); accountId = ga.id; }
+  goals.push({ id:nextGoalId++, name, target, type, accountId, due: document.getElementById('goalDue').value || null, contributions:[] });
+  document.getElementById('goalName').value=''; document.getElementById('goalTarget').value='';
+  render();
+}
+function moveGoal(id, sign){
+  const g = goals.find(x=>x.id===id); if (!g) return;
+  const amt = num(prompt('Amount')); if (!(amt>0)) return;
+  if (g.type==='real'){
+    const ga = accounts.find(a=>a.id===g.accountId); if (!ga) return;
+    const others = accounts.filter(a=>a.id!==ga.id);
+    const pick = prompt((sign>0?'Move from which account? ':'Return to which account? ')+others.map(a=>a.name).join(', '), others[0]?others[0].name:'');
+    const other = others.find(a=>a.name===pick); if (!other) return;
+    if (sign>0) doTransferInternal(other, ga, amt, 0, Date.now(), ''); else doTransferInternal(ga, other, amt, 0, Date.now(), '');
+  }
+  g.contributions.push({ amount: amt*sign, ts: Date.now() });
+  render();
+}
+function removeGoal(id){ goals = goals.filter(g=>g.id!==id); render(); }
+
+/* ============ providers ============ */
+function addProvider(){
+  const v = document.getElementById('provName').value.trim();
+  const label = document.getElementById('provLabel').value.trim();
+  if (!v) return;
+  customProviders.push({ name:v, accountLabel: label || v });
+  document.getElementById('provName').value=''; document.getElementById('provLabel').value='';
+  render();
+}
+function removeProvider(i){ customProviders.splice(i,1); render(); }
+
+/* ============ budgets ============ */
+function copyLastBudget(){
+  const [y,m] = todayStr().split('-').map(Number);
+  const prev = m===1 ? (y-1)+'-12' : y+'-'+pad(m-1);
+  if (!budgetHistory[prev]) { alert('No budget saved for last month.'); return; }
+  budgets = { ...budgetHistory[prev] }; budgetHistory[todayStr().slice(0,7)] = { ...budgets };
+  render();
+}
+function setBudget(){
+  const cat = document.getElementById('budCat').value;
+  const t = num(document.getElementById('budTarget').value);
+  if (!(t>0)) return;
+  budgets[cat] = t;
+  budgetHistory[todayStr().slice(0,7)] = { ...budgets };
+  document.getElementById('budTarget').value='';
+  render();
+}
+
+/* ============ SMS permission + reload sequence ============ */
+function grantSmsPermission(){ smsPermission='granted'; reloadSprout(false); }
+function toggleDemoMode(){ demoMode = document.getElementById('demoModeChk').checked; render(); }
+function simulateIncoming(){
+  if (smsPermission!=='granted') return;
+  const now = Date.now(), day = 86400000;
+  const batch = [
+    ['bKash', "You have received Tk 2,500.00 from 017XXXXXXXX. TrxID 8N7K2P1. Balance Tk 14,840.00. bKash", now - day/2],
+    ['bKash', "Payment of Tk 450.00 to STAR TECH LTD is successful. TrxID 7M2Q9R3. Balance Tk 14,390.00. bKash", now - 2*day],
+    ['bKash', "Your OTP for bKash transaction is 583921. Do not share this code.", now - 2*day],
+    ['Nagad', "You have received Tk 50,000.00 from 019XXXXXXXX. Ref N55X21Q. Balance Tk 64,390.00. Nagad", now - 15*day],
+    ['Nagad', "Payment of Tk 1,200.00 successful. Ref N88Y02Z. Balance Tk 63,190.00. Nagad", now - 16*day],
+    ['Rocket', "Cash Out Tk 2,000.00 from agent. TrxID 1K9P7T2. Balance Tk 67,690.00. Rocket", now - 40*day],
+    ['CityBank Alert', "Tk 10,000.00 credited to your account. Trans ID: BK3302918. Avail Bal: BDT 73,190.00. City Bank", now - 95*day],
+    ['CityBank Alert', "Tk 3,500.00 debited from your card. Trans ID: BK3302955. Avail Bal: BDT 69,690.00. City Bank", now - 190*day],
+    ['CityBank Alert', "Tk 8,000.00 debited from your card. Trans ID: BK3302977. Avail Bal: BDT 61,690.00. City Bank", now - 340*day],
+    ['Random Sender', "Your package has been shipped and will arrive tomorrow.", now - 3*day],
+    ['AdvertiseSMS', "50% off on all items today only! Visit our store.", now - 1*day],
+  ];
+  pendingSmsQueue.push(...batch);
+  render();
+}
+function pasteParse(){
+  const t = document.getElementById('pasteSms').value.trim(); if (!t) return;
+  t.split(/\n\s*\n/).filter(Boolean).forEach(m => ingest('Pasted', m.trim(), Date.now()));
+  document.getElementById('pasteSms').value='';
+  reloadSprout(true);
+}
+function reloadSprout(manual){
+  const bar = document.getElementById('syncBar');
+  if (manual) bar.classList.add('show');
+  if (smsPermission==='granted' && pendingSmsQueue.length){
+    pendingSmsQueue.forEach(([s,b,t]) => ingest(s,b,t));
+    pendingSmsQueue = [];
+  }
+  lastSyncTs = Date.now();
+  render();
+  if (manual) setTimeout(()=>bar.classList.remove('show'), 700);
+}
+
+/* ============ export/backup ============ */
+function csvSafe(v){ const s=String(v==null?'':v); return /^[=+\-@]/.test(s) ? "'"+s : s; }
+function exportCSV(){
+  const rows=[['account','trxId','direction','amount','category','date','note']];
+  ledger.filter(l=>!l.void).sort((a,b)=>b.ts-a.ts).forEach(l=>{
+    const acc = accounts.find(a=>a.id===l.accountId);
+    rows.push([acc?acc.name:'?', l.refId, l.dir, l.amount, l.cat, new Date(l.ts).toISOString().slice(0,10), l.note||'']);
+  });
+  const csv = rows.map(r=>r.map(c=>`"${csvSafe(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  download('sprout_ledger_'+todayStr()+'.csv', csv, 'text/csv');
+}
+function snapshot(){
+  return { app:'sprout', version:APP_VERSION, schema:1, accounts, nextAccId, ledger, nextTxId, reviewInbox, nextReviewId, upcoming, nextUpId,
+    budgets, budgetHistory, goals, nextGoalId, customProviders, shared, nextSharedId, profile, lang, scannedCount, blockedDuplicateCount, country, currency };
+}
+const isObj = v => v && typeof v==='object' && !Array.isArray(v);
+const arr = v => Array.isArray(v) ? v.filter(isObj) : [];
+const maxId = (a, k='id') => a.reduce((m,x)=>Math.max(m, Number(x[k])||0), 0);
+function validState(st){
+  if (!isObj(st) || !Array.isArray(st.accounts)) return false;
+  if (!st.accounts.every(a=>isObj(a) && Number.isFinite(Number(a.id)) && typeof a.name==='string' && typeof a.type==='string' && Number.isFinite(Number(a.balance)))) return false;
+  if (st.ledger!==undefined && !(Array.isArray(st.ledger) && st.ledger.every(l=>isObj(l) && Number.isFinite(Number(l.amount)) && Number.isFinite(Number(l.ts)) && Number.isFinite(Number(l.accountId))))) return false;
+  return true;
+}
+function applyState(st){
+  accounts = arr(st.accounts); ledger = arr(st.ledger); reviewInbox = arr(st.reviewInbox); upcoming = arr(st.upcoming);
+  goals = arr(st.goals).map(g=>({ ...g, contributions: arr(g.contributions) })); customProviders = arr(st.customProviders).filter(c=>typeof c.name==='string'); shared = arr(st.shared);
+  budgets = isObj(st.budgets) ? st.budgets : {}; budgetHistory = isObj(st.budgetHistory) ? st.budgetHistory : {};
+  if (!accounts.length) accounts.push({ id:1, name:'Cash', type:'cash', opening:0, source:'manual', balance:0, asOf:null });
+  nextAccId = Math.max(Number(st.nextAccId)||1, maxId(accounts)+1); nextTxId = Math.max(Number(st.nextTxId)||1, maxId(ledger)+1);
+  nextReviewId = Math.max(Number(st.nextReviewId)||1, maxId(reviewInbox)+1); nextUpId = Math.max(Number(st.nextUpId)||1, maxId(upcoming)+1);
+  nextGoalId = Math.max(Number(st.nextGoalId)||1, maxId(goals)+1); nextSharedId = Math.max(Number(st.nextSharedId)||1, maxId(shared)+1);
+  profile = typeof st.profile==='string' ? st.profile : null; lang = st.lang==='bn' ? 'bn' : 'en';
+  country = COUNTRIES[st.country] ? st.country : 'BD'; currency = (typeof st.currency==='string' && /^[A-Z]{3}$/.test(st.currency)) ? st.currency : 'BDT'; provCountry = country;
+  scannedCount = Number(st.scannedCount)||0; blockedDuplicateCount = Number(st.blockedDuplicateCount)||0;
+}
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); storageOk = true; }
+  catch(e){ storageOk = false; }
+  const w = document.getElementById('storeWarn');
+  if (w){ w.style.display = storageOk ? 'none' : 'block'; w.textContent = storageOk ? '' : 'Changes are not being saved on this device (browser storage is blocked or full). Use Backup JSON now.'; }
+}
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(save, 250); }
+function load(){
+  try { const raw = lsGet(STORE_KEY, LEGACY_KEY); if (!raw) return false; const st = JSON.parse(raw); if (!validState(st)) return false; applyState(st); return true; }
+  catch(e){ return false; }
+}
+function resetAll(){
+  if (!confirm('Erase all Sprout data on this device? This cannot be undone.')) return;
+  try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(LEGACY_KEY); } catch(e){}
+  clearTimeout(saveTimer); location.reload();
+}
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function backupJSON(){ download('sprout_backup_'+todayStr()+'.json', JSON.stringify(snapshot(),null,2), 'application/json'); }
+function restoreJSON(ev){
+  const file = ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const st = JSON.parse(reader.result);
+      if (!validState(st)) throw new Error('bad');
+      if (!confirm('Replace everything on this device with this backup?')) return;
+      applyState(st); render();
+    } catch(e){ alert('This is not a valid Sprout backup file. Nothing was changed.'); }
+    ev.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ============ calculators (unchanged formulas) ============ */
+function setMoreTab(m){
+  document.querySelectorAll('.seg[data-m]').forEach(e=>e.classList.toggle('active', e.dataset.m===m));
+  ['reports','review','calc','data','settings'].forEach(k=>document.getElementById('more-'+k).style.display = k===m?'block':'none');
+}
+function setCalcTab(c){
+  document.querySelectorAll('.seg[data-c]').forEach(e=>e.classList.toggle('active', e.dataset.c===c));
+  ['fdr','deposit','loan'].forEach(k=>document.getElementById('calc-'+k).style.display = k===c?'block':'none');
+}
+function fdrSimple(p,r,m){ const y=m/12; const i=p*(r/100)*y; return {interest:i, maturity:p+i}; }
+function fdrCompound(p,r,m){ const y=m/12, rr=r/100, n=4; const mat=p*Math.pow(1+rr/n,n*y); return {interest:mat-p, maturity:mat}; }
+function taxRows(profit, mat, taxId, exId){
+  const tr = Math.max(0, num(document.getElementById(taxId).value)||0), ex = Math.max(0, num(document.getElementById(exId).value)||0);
+  if (!tr && !ex) return '';
+  const tax = profit*tr/100;
+  return `<div class="item-row"><span>Source tax (${tr}%)</span><span class="neg">−${money(tax)}</span></div><div class="item-row"><span>Excise duty</span><span class="neg">−${money(ex)}</span></div><div class="item-row"><span>Net profit</span><span class="pos">${money(profit-tax-ex)}</span></div><div class="item-row"><span>Net maturity</span><span style="font-weight:800">${money(mat-tax-ex)}</span></div>`;
+}
+function calcFDR(){
+  const p=num(document.getElementById('fdrP').value), r=num(document.getElementById('fdrR').value), m=num(document.getElementById('fdrM').value);
+  const method=document.getElementById('fdrMethod').value;
+  if (!(p>0)||!(r>0)||!(m>0)){ document.getElementById('fdrResult').innerHTML='<div class="meta">Enter principal, rate and tenor.</div>'; return; }
+  const res = method==='simple'?fdrSimple(p,r,m):fdrCompound(p,r,m);
+  document.getElementById('fdrResult').innerHTML = `<div class="item-row"><span>Profit</span><span class="pos">+${money(res.interest)}</span></div><div class="item-row"><span>Maturity</span><span style="font-weight:800">${money(res.maturity)}</span></div>` + taxRows(res.interest, res.maturity, 'fdrTax', 'fdrEx');
+}
+function termDepositFV(i,r,n,perYear){ const rr=r/100/perYear; const c=i*n; const mat= rr===0?c:i*((Math.pow(1+rr,n)-1)/rr)*(1+rr); return {contribution:c, profit:mat-c, maturity:mat}; }
+function calcDeposit(){
+  const freq=document.getElementById('depFreq').value;
+  const i=num(document.getElementById('depI').value), r=num(document.getElementById('depR').value), n=num(document.getElementById('depN').value);
+  if (!(i>0)||!(r>0)||!(n>0)){ document.getElementById('depResult').innerHTML='<div class="meta">Enter installment, rate and count.</div>'; return; }
+  const res = termDepositFV(i,r,n, freq==='weekly'?52:12);
+  document.getElementById('depResult').innerHTML = `<div class="item-row"><span>Deposited</span><span>${money(res.contribution)}</span></div><div class="item-row"><span>Profit</span><span class="pos">+${money(res.profit)}</span></div><div class="item-row"><span>Maturity</span><span style="font-weight:800">${money(res.maturity)}</span></div>` + taxRows(res.profit, res.maturity, 'depTax', 'depEx');
+}
+function loanEMI(p,r,m){ const rr=r/100/12; if(rr===0) return {emi:p/m, totalInterest:0, totalPayment:p}; const emi=p*rr*Math.pow(1+rr,m)/(Math.pow(1+rr,m)-1); return {emi, totalInterest:emi*m-p, totalPayment:emi*m}; }
+function loanBalanceAfter(p,r,m,paid){ const rr=r/100/12; if(rr===0) return Math.max(0,p-(p/m)*paid); const k=Math.min(paid,m); return p*(Math.pow(1+rr,m)-Math.pow(1+rr,k))/(Math.pow(1+rr,m)-1); }
+function calcLoan(){
+  const p=num(document.getElementById('loanP').value), r=num(document.getElementById('loanR').value), m=num(document.getElementById('loanM').value);
+  if (!(p>0)||!(r>=0)||!(m>0)){ document.getElementById('loanResult').innerHTML='<div class="meta">Enter amount, rate, tenor.</div>'; return; }
+  const res = loanEMI(p,r,m); lastLoanCalc={principal:p,rate:r,months:m,emi:res.emi};
+  const feeR = Math.max(0, num(document.getElementById('loanFee').value)||0), vatR = Math.max(0, num(document.getElementById('loanVat').value)||0);
+  const fee = p*feeR/100, vat = fee*vatR/100;
+  document.getElementById('loanResult').innerHTML = `<div class="item-row"><span>EMI</span><span style="font-weight:800">${money(res.emi)}</span></div><div class="item-row"><span>Total interest</span><span class="neg">${money(res.totalInterest)}</span></div>` +
+    (fee ? `<div class="item-row"><span>Processing fee (${feeR}%)</span><span class="neg">${money(fee)}</span></div><div class="item-row"><span>VAT on fee (${vatR}%)</span><span class="neg">${money(vat)}</span></div><div class="item-row"><span>Total cost of borrowing</span><span style="font-weight:800">${money(res.totalInterest+fee+vat)}</span></div>` : '');
+}
+function latePenalty(amt,r,d){ return amt*(r/100/365)*d; }
+function calcPenalty(){
+  const missed=num(document.getElementById('missedN').value), r=num(document.getElementById('penRate').value), d=num(document.getElementById('penDays').value);
+  if (!missed||!r||!d||!lastLoanCalc){ document.getElementById('penResult').innerHTML='<div class="meta">Calculate the loan first.</div>'; return; }
+  const overdue=lastLoanCalc.emi*missed, pen=latePenalty(overdue,r,d);
+  document.getElementById('penResult').innerHTML = `<div class="item-row"><span>Unpaid</span><span class="neg">${money(overdue)}</span></div><div class="item-row"><span>Penalty</span><span class="neg">+${money(pen)}</span></div><div class="item-row"><span>Total due</span><span style="font-weight:800">${money(overdue+pen)}</span></div>`;
+}
+
+/* ============ shared expenses ============ */
+function addShareFor(txId, dir, amt, cat, note){
+  if (dir!=='debit' || !document.getElementById('manShared').checked) return;
+  const who = document.getElementById('manWith').value.trim(), theirs = num(document.getElementById('manTheirs').value);
+  if (!who || !(theirs>0) || theirs>amt) return;
+  shared.push({ id:nextSharedId++, txId, who, amount:theirs, cat, note, settled:false, void:false });
+  document.getElementById('manWith').value=''; document.getElementById('manTheirs').value=''; document.getElementById('manShared').checked=false;
+}
+function settleShare(id, accId){
+  const sh = shared.find(x=>x.id===id), acc = accounts.find(a=>a.id===Number(accId)); if (!sh || !acc || sh.settled || sh.void) return;
+  eff(acc, 'credit', sh.amount);
+  ledger.push({ id:nextTxId++, accountId:acc.id, amount:sh.amount, dir:'credit', ts:Date.now(), cat:sh.cat, note:sh.who+' paid back their share', incomeType:'reimbursement', source:'manual', refId:'', possibleDuplicate:false, void:false });
+  sh.settled = true; sh.settleTxId = nextTxId-1; render();
+}
+
+/* ============ templates, presets, language ============ */
+const BILL_TPL = [['Pick a template…',''],['Electricity','bill'],['Gas','bill'],['Water','bill'],['Internet / Wi-Fi','subscription'],['Mobile postpaid','bill'],['House rent','bill'],['Service charge','bill'],['Tuition fee','bill']];
+function applyTpl(){
+  const i = document.getElementById('upTpl').selectedIndex; if (!(i>0)) return;
+  document.getElementById('upName').value = BILL_TPL[i][0]; document.getElementById('upType').value = BILL_TPL[i][1]; document.getElementById('upRecur').value = 'monthly';
+}
+const PRESETS = {
+  student:   { label:'Student',    inc:'other',    acc:[['Wallet','mfs']] },
+  salaried:  { label:'Salaried',   inc:'salary',   acc:[['Wallet','mfs'],['Bank','bank']] },
+  freelancer:{ label:'Freelancer', inc:'business', acc:[['Wallet','mfs'],['Bank','bank']] },
+  business:  { label:'Small business', inc:'business', acc:[['Wallet','mfs'],['Bank','bank']] },
+};
+function applyPreset(k){
+  if (PRESETS[k]) PRESETS[k].acc.forEach(([n,t])=>ensureAccount(n==='Wallet' ? ((COUNTRIES[country]||{}).wallet||'Wallet') : n,t,'manual'));
+  profile = k; render();
+}
+const BN = {'Dashboard':'ড্যাশবোর্ড','Ledger':'খতিয়ান','Plan':'পরিকল্পনা','Accounts':'অ্যাকাউন্টসমূহ','More':'আরও','Total balance (liquid)':'মোট ব্যালেন্স (নগদযোগ্য)','Net worth':'নিট সম্পদ','Safe to spend':'নিরাপদ খরচের সীমা','Needs attention':'মনোযোগ প্রয়োজন','This month':'এই মাস','Income':'আয়','Expense':'ব্যয়','Savings rate':'সঞ্চয়ের হার','Next payments':'পরবর্তী পরিশোধ','Goals':'লক্ষ্য','Review inbox':'রিভিউ ইনবক্স','Add transaction':'লেনদেন যোগ করুন','Transactions':'লেনদেনসমূহ','Category budgets':'ক্যাটেগরি বাজেট','Upcoming payments':'আসন্ন পরিশোধ','Move money':'টাকা স্থানান্তর','Reports':'রিপোর্ট','Review':'পর্যালোচনা','Calculators':'ক্যালকুলেটর','Import/Export':'ইমপোর্ট/এক্সপোর্ট','Settings':'সেটিংস','Add':'যোগ করুন','Update':'আপডেট','Void':'বাতিল','Refund':'ফেরত','Remove':'মুছুন','Set':'সেট','Move':'স্থানান্তর','Calculate':'হিসাব করুন','Mark paid':'পরিশোধিত','Dismiss':'বাদ দিন','Language':'ভাষা','Shared expenses':'ভাগাভাগি খরচ','Irregular income planner':'অনিয়মিত আয়ের পরিকল্পনা','No transactions yet.':'এখনও কোনো লেনদেন নেই।','Nothing to review.':'পর্যালোচনার কিছু নেই।'};
+const origText = new WeakMap();
+function setLang(v){ lang = v; render(); }
+function applyLang(){
+  if (typeof document.createTreeWalker !== 'function') return;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())){
+    if (!n.nodeValue.trim()) continue;
+    if (!origText.has(n)) origText.set(n, n.nodeValue);
+    const o = origText.get(n), t = o.trim();
+    if (lang==='bn' && BN[t]) n.nodeValue = o.replace(t, BN[t]); else if (n.nodeValue !== o) n.nodeValue = o;
+  }
+}
+
+/* ============ goals, reviews, planner ============ */
+function periodSum(from, to){
+  let inc=0, exp=0, elig=0; const cats = {};
+  ledger.filter(l=>!l.void && l.cat!=='Transfer' && l.ts>=from && l.ts<to).forEach(l=>{
+    if (l.dir==='debit'){ exp += l.amount; cats[l.cat] = (cats[l.cat]||0) + l.amount; }
+    else if (l.incomeType==='refund' || l.incomeType==='reimbursement'){ exp -= l.amount; cats[l.cat] = (cats[l.cat]||0) - l.amount; }
+    else { inc += l.amount; if (SAVINGS_ELIGIBLE.includes(l.incomeType||'other')) elig += l.amount; }
+  });
+  return { inc, exp, elig, cats };
+}
+function avgMonthlyExpense(){ const now = Date.now(); return periodSum(now-90*86400000, now+1).exp / 3; }
+function goalInfo(g, saved){
+  if (!g.due) return '';
+  const left = Math.max(0, g.target-saved), today = todayStr();
+  const days = Math.round((Date.parse(g.due+'T00:00:00Z') - Date.parse(today+'T00:00:00Z'))/86400000);
+  if (left<=0) return '<div class="meta">Goal reached.</div>';
+  if (days<0) return `<div class="meta warn">Deadline ${g.due} passed · ${money(left)} still needed</div>`;
+  const months = Math.max(1, Math.ceil(days/30));
+  return `<div class="meta">By ${g.due} (${days} days) · save ${money(left/months)} / month</div>`;
+}
+function renderExtras(){
+  renderProviderPicker();
+  { const rc = document.getElementById('homeRecent');
+    const rows = ledger.filter(l=>!l.void).sort((a,b)=>b.ts-a.ts).slice(0,5);
+    rc.innerHTML = rows.length ? rows.map(l=>{ const acc = accounts.find(a=>a.id===l.accountId);
+      return `<div class="item"><div class="item-row"><div style="min-width:0"><div style="font-weight:600">${esc(acc?acc.name:'?')}</div><div class="meta">${esc(l.cat)}${l.note?' · '+esc(l.note):''} · ${new Date(l.ts).toLocaleDateString()}</div></div><div class="${l.cat==='Transfer'?'':(l.dir==='credit'?'pos':'neg')}" style="font-weight:700">${l.dir==='credit'?'+':'−'}${money(l.amount)}</div></div></div>`; }).join('') : '<div class="meta">No transactions yet.</div>'; }
+  // onboarding
+  const ob = document.getElementById('onboard');
+  const show = !profile && ledger.length===0 && accounts.length<=1;
+  ob.style.display = show ? 'block' : 'none';
+  if (show) ob.innerHTML = '<h3>Quick start</h3><div class="meta" style="margin-bottom:8px">Pick the closest match — it only sets up starter accounts and your default income type.</div><div class="row">' +
+    Object.keys(PRESETS).map(k=>`<button class="sm" onclick="applyPreset('${k}')">${PRESETS[k].label}</button>`).join('') + '<button class="sm ghost" onclick="applyPreset(\'skip\')">Skip</button></div>';
+  // template list
+  const tp = document.getElementById('upTpl'); if (!tp.options || !tp.options.length) tp.innerHTML = BILL_TPL.map(t=>`<option>${esc(t[0])}</option>`).join('');
+  document.getElementById('langSel').value = lang;
+  // shared
+  const accOpts = accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  const open = shared.filter(x=>!x.settled && !x.void);
+  document.getElementById('sharedList').innerHTML = open.length ? open.map(x=>`<div class="item"><div class="item-row"><span>${esc(x.who)} owes ${money(x.amount)} <span class="meta">· ${esc(x.note||x.cat)}</span></span></div><div class="row" style="margin-top:6px"><select id="shAcc${x.id}" aria-label="Receive into">${accOpts}</select><button class="sm" onclick="settleShare(${x.id}, document.getElementById('shAcc${x.id}').value)">Settled</button></div></div>`).join('') + `<div class="meta" style="margin-top:8px">Total owed to you: ${money(open.reduce((a,x)=>a+x.amount,0))}</div>` : '<div class="meta">Nothing owed.</div>';
+  // irregular income planner (last 6 full months)
+  const now = new Date(), months = [];
+  for (let k=6;k>=1;k--){ const d = new Date(now.getFullYear(), now.getMonth()-k, 1); months.push([d.getTime(), new Date(d.getFullYear(), d.getMonth()+1, 1).getTime()]); }
+  const first = ledger.filter(l=>!l.void).reduce((a,l)=>Math.min(a,l.ts), Infinity);
+  const incs = months.filter(([a,b])=>b>first).map(([a,b])=>ledger.filter(l=>!l.void && l.cat!=='Transfer' && l.dir==='credit' && !['refund','reimbursement','loan'].includes(l.incomeType) && l.ts>=a && l.ts<b).reduce((x,l)=>x+l.amount,0));
+  const ip = document.getElementById('irrPlan');
+  if (incs.length<2) ip.innerHTML = '<div class="meta">Needs at least 2 full months of history.</div>';
+  else { const avg = incs.reduce((a,b)=>a+b,0)/incs.length, lo = Math.min(...incs), hi = Math.max(...incs), buf = incs.reduce((a,m)=>a+Math.max(0,avg-m),0);
+    ip.innerHTML = `<div class="item-row"><span>Average month</span><span>${money(avg)}</span></div><div class="item-row"><span>Lowest / highest</span><span>${money(lo)} / ${money(hi)}</span></div><div class="item-row"><span>Safe base to plan on</span><span style="font-weight:800">${money(lo)}</span></div><div class="item-row"><span>Buffer to even out lean months</span><span class="warn">${money(buf)}</span></div><div class="meta" style="margin-top:6px">Budget against the lowest month and bank the surplus in good months until the buffer is full.</div>`; }
+  // reviews
+  const day = 86400000, t = Date.now(), ms = new Date(); ms.setDate(1); ms.setHours(0,0,0,0);
+  const pms = new Date(ms.getFullYear(), ms.getMonth()-1, 1).getTime();
+  const blk = (title, a, b, rate) => {
+    const dl = (x,y) => x===y ? '' : ` <span class="meta">(${x>y?'+':'−'}${money(Math.abs(x-y))} vs previous)</span>`;
+    const top = Object.entries(a.cats).filter(([,v])=>v>0).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k,v])=>esc(k)+' '+money(v)).join(', ') || '—';
+    return `<div class="item"><div style="font-weight:800;margin-bottom:6px">${title}</div><div class="item-row"><span>Income</span><span class="pos">${money(a.inc)}${dl(a.inc,b.inc)}</span></div><div class="item-row"><span>Expense</span><span class="neg">${money(a.exp)}${dl(a.exp,b.exp)}</span></div><div class="item-row"><span>Net</span><span>${money(a.inc-a.exp)}</span></div>${rate ? `<div class="item-row"><span>Savings rate</span><span>${a.elig>0 ? Math.round((a.elig-a.exp)/a.elig*100)+'%' : 'Not available'}</span></div>` : ''}<div class="meta" style="margin-top:6px">Top spending: ${top}</div></div>`;
+  };
+  const un = ledger.filter(l=>!l.void && l.cat==='Uncategorized').length, od = upcoming.filter(u=>u.status==='pending' && u.due<todayStr()).length;
+  document.getElementById('more-review').innerHTML = blk('Last 7 days', periodSum(t-7*day, t+1), periodSum(t-14*day, t-7*day), false) + blk('This month so far', periodSum(ms.getTime(), t+1), periodSum(pms, ms.getTime()), true) +
+    `<div class="meta" style="margin-top:8px">${un} uncategorised · ${od} overdue payment(s) · ${shared.filter(x=>!x.settled&&!x.void).length} shared share(s) unpaid</div>`;
+}
+
+/* ============ CSV import ============ */
+function parseCSV(t){
+  const rows = []; let r = [], f = '', q = false;
+  for (let i=0;i<t.length;i++){
+    const c = t[i];
+    if (q){ if (c==='"'){ if (t[i+1]==='"'){ f+='"'; i++; } else q = false; } else f += c; }
+    else if (c==='"') q = true;
+    else if (c===','){ r.push(f); f=''; }
+    else if (c==='\n' || c==='\r'){ if (c==='\r' && t[i+1]==='\n') i++; r.push(f); f=''; if (r.length>1 || r[0]!=='') rows.push(r); r=[]; }
+    else f += c;
+  }
+  if (f!=='' || r.length){ r.push(f); rows.push(r); }
+  return rows;
+}
+function importCSVText(text){
+  const rows = parseCSV(text.replace(/^\uFEFF/,'')); const head = (rows.shift()||[]).map(h=>h.trim().toLowerCase());
+  const ix = n => head.indexOf(n), ia=ix('account'), it=ix('trxid'), id=ix('direction'), im=ix('amount'), ic=ix('category'), idt=ix('date'), inn=ix('note');
+  let added=0, dup=0, bad=0;
+  if (ia<0 || id<0 || im<0 || idt<0) return { added:0, dup:0, bad:rows.length, header:false };
+  rows.forEach(r=>{
+    const name=(r[ia]||'').trim(), dir=(r[id]||'').trim().toLowerCase(), amt=num(r[im]), date=(r[idt]||'').trim(), cat0=ic>=0?(r[ic]||'').trim():'';
+    if (!name || !['debit','credit'].includes(dir) || !(amt>0) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || cat0==='Transfer'){ bad++; return; }
+    const acc = ensureAccount(name,'cash','manual'), ref = it>=0?(r[it]||'').trim():'', note = (inn>=0?(r[inn]||''):'').replace(/^'(?=[=+\-@])/,'');
+    const ts = new Date(date+'T12:00:00').getTime();
+    if (ledger.some(l=>!l.void && l.accountId===acc.id && (ref ? l.refId===ref : (l.ts===ts && l.amount===amt && l.dir===dir && (l.note||'')===note)))){ dup++; return; }
+    ledger.push({ id:nextTxId++, accountId:acc.id, amount:amt, dir, ts, cat:CATEGORIES.includes(cat0)?cat0:'Uncategorized', note, incomeType:dir==='credit'?'other':null, source:'csv', refId:ref, possibleDuplicate:false, void:false });
+    added++;
+  });
+  return { added, dup, bad, header:true };
+}
+function importCSV(ev){
+  const file = ev.target.files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => { const r = importCSVText(String(rd.result)); alert(r.header ? `Imported ${r.added}. Skipped ${r.dup} duplicates and ${r.bad} invalid/transfer rows. Account balances are not changed by imports.` : 'Unrecognised CSV: needs account, direction, amount and date columns.'); ev.target.value=''; render(); };
+  rd.readAsText(file);
+}
+
+/* ============ nav ============ */
+let navTimer=null;
+function navToggle(open){
+  const n=document.getElementById('bottomnav'); if(!n) return;
+  const on = open===undefined ? !n.classList.contains('open') : !!open;
+  n.classList.toggle('open',on);
+  const b=document.getElementById('navball'); if(b) b.setAttribute('aria-expanded',String(on));
+  clearTimeout(navTimer); if(on) navTimer=setTimeout(()=>navToggle(false),7000);
+}
+document.addEventListener('click',e=>{ const n=document.getElementById('bottomnav'); if(n&&n.classList.contains('open')&&!n.contains(e.target)) navToggle(false); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') navToggle(false); });
+function goPage(p){
+  navToggle(false);
+  document.body.dataset.page = p;
+  document.body.classList.remove('nav-hidden'); window.scrollTo(0,0);
+  document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active', e.id==='page-'+p));
+  document.querySelectorAll('.navbtn').forEach(e=>e.classList.toggle('active', e.dataset.page===p));
+}
+function setPeriod(p){ period=p; render(); }
+
+/* ============ period window ============ */
+function periodRange(){
+  const now = new Date();
+  if (period==='month'){ const s=new Date(now.getFullYear(),now.getMonth(),1); return [s.getTime(), Date.now()]; }
+  const day=86400000;
+  if (period==='last30') return [Date.now()-30*day, Date.now()];
+  if (period==='last6mo') return [Date.now()-182*day, Date.now()];
+  return [Date.now()-365*day, Date.now()];
+}
+
+/* ============ render ============ */
+function render(){
+  try { renderInner(); }
+  catch(e){ console.error(e); const b = document.getElementById('errBar'); if (b){ b.style.display='block'; b.textContent = 'Something went wrong while drawing this screen. Your data is safe. Reload, or back up from More → Import/Export.'; } return; }
+  const b = document.getElementById('errBar'); if (b) b.style.display = 'none';
+  scheduleSave();
+}
+function renderInner(){
+  // permission pill + settings panel
+  const pillText = {not_requested:'SMS: not requested', granted:'SMS access granted', denied:'SMS access denied', restricted:'SMS access restricted'}[smsPermission];
+  { const pp = document.getElementById('permPill'); if (pp) pp.innerHTML = `<span class="dot"></span>${pillText}`; }
+  const permBtn = document.getElementById('permBtn'); if (permBtn) permBtn.style.display = smsPermission==='granted' ? 'none':'inline-block';
+  const permDesc = document.getElementById('permDesc'); if (permDesc) permDesc.textContent = smsPermission==='granted' ? 'Granted — new messages queue until you reload.' : "Not requested — Sprout can't read messages yet."; if (permDesc) permDesc.textContent += ' This browser build imports SMS by paste or CSV; reading messages automatically needs a native Android app.';
+  document.getElementById('simRow').style.display = demoMode ? 'flex' : 'none';
+
+  // populate selects once per render (cheap enough for a demo)
+  const accOptions = accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  ['manAcc','mmFrom','mmTo'].forEach(id=>{ const el=document.getElementById(id); const cur=el.value; el.innerHTML=accOptions; if(cur) el.value=cur; });
+  document.getElementById('manCat').innerHTML = CATEGORIES.map(c=>`<option>${c}</option>`).join('');
+  { const el = document.getElementById('manIncType'), cur = el.value || (PRESETS[profile] ? PRESETS[profile].inc : ''); el.innerHTML = INCOME_TYPES.map(t=>`<option value="${t}">${t}</option>`).join(''); if (cur) el.value = cur; }
+  document.getElementById('manIncType').style.display = document.getElementById('manDir').value==='credit' ? 'inline-block':'none';
+  document.getElementById('manDir').onchange = () => document.getElementById('manIncType').style.display = document.getElementById('manDir').value==='credit'?'inline-block':'none';
+  document.getElementById('budCat').innerHTML = CATEGORIES.map(c=>`<option>${c}</option>`).join('');
+  { const ul = document.getElementById('upLoan'), cur = ul.value; ul.innerHTML = accounts.filter(a=>a.type==='loan').map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join(''); if (cur) ul.value = cur; }
+
+  const activeLedger = ledger.filter(l=>!l.void);
+
+  // liquid total = cash/mfs/bank accounts only (not card debt, not loan, not investment)
+  const liquidAccs = accounts.filter(a=>['cash','mfs','bank'].includes(a.type));
+  const liquidTotal = liquidAccs.reduce((a,x)=>a+x.balance,0);
+  const liabilities = accounts.filter(a=>a.type==='loan' || a.type==='card').reduce((a,x)=>a + (x.type==='loan' ? Math.max(0,x.balance) : Math.max(0,-x.balance)), 0);
+  const investTotal = accounts.filter(a=>a.type==='investment').reduce((a,x)=>a+x.balance,0);
+  const netWorth = liquidTotal + investTotal - liabilities;
+  document.getElementById('hLiquid').textContent = money(liquidTotal);
+  document.getElementById('hNet').textContent = money(netWorth);
+
+  // this month (fixed calendar month, independent of Reports period tab)
+  const ms = new Date(); ms.setDate(1); ms.setHours(0,0,0,0);
+  const monthTx = activeLedger.filter(l=>l.ts>=ms.getTime() && l.cat!=='Transfer');
+  const monthIncomeEligible = monthTx.filter(l=>l.dir==='credit' && SAVINGS_ELIGIBLE.includes(l.incomeType||'other')).reduce((a,l)=>a+l.amount,0);
+  const monthIncomeAll = monthTx.filter(l=>l.dir==='credit' && l.incomeType!=='refund' && l.incomeType!=='reimbursement').reduce((a,l)=>a+l.amount,0);
+  const refunds = monthTx.filter(l=>l.incomeType==='refund' || l.incomeType==='reimbursement').reduce((a,l)=>a+l.amount,0);
+  const monthExpense = monthTx.filter(l=>l.dir==='debit').reduce((a,l)=>a+l.amount,0) - refunds;
+  document.getElementById('monthLabel').textContent = ms.toLocaleString('en-US',{month:'long',year:'numeric'});
+  document.getElementById('hmIn').textContent = money(monthIncomeAll);
+  document.getElementById('hmOut').textContent = money(monthExpense);
+  document.getElementById('hmRate').textContent = monthIncomeEligible>0 ? Math.round((monthIncomeEligible-monthExpense)/monthIncomeEligible*100)+'%' : 'N/A';
+
+  // Safe to spend: liquid − bills due before next income (or month end) − reserves
+  const nextIncome = document.getElementById('stsNextIncome').value;
+  const monthEnd = new Date(); monthEnd.setMonth(monthEnd.getMonth()+1,0);
+  const cutoff = nextIncome || ymd(monthEnd);
+  const billsDue = upcoming.filter(u=>u.status==='pending' && u.dir==='debit' && u.due<=cutoff).reduce((a,u)=>a+u.amount*occ(u,cutoff),0);
+  const reserves = num(document.getElementById('stsReserve').value) || 0;
+  const safe = liquidTotal - billsDue - reserves;
+  document.getElementById('hSafe').textContent = money(safe);
+  document.getElementById('stsBreakdown').innerHTML = `
+    <div class="item-row"><span>Liquid balance</span><span>${money(liquidTotal)}</span></div>
+    <div class="item-row"><span>Bills due before ${cutoff}</span><span class="neg">−${money(billsDue)}</span></div>
+    <div class="item-row"><span>Reserves protected</span><span class="neg">−${money(reserves)}</span></div>
+    <div class="item-row" style="margin-top:6px;border-top:1px dashed var(--line);padding-top:6px"><span style="font-weight:800">Safe to spend</span><span style="font-weight:800">${money(safe)}</span></div>`;
+
+  // needs attention
+  const staleAccs = accounts.filter(isStale);
+  const dupCount = activeLedger.filter(l=>l.possibleDuplicate).length;
+  const overdueUp = upcoming.filter(u=>u.status==='pending' && u.due<todayStr());
+  const uncategorized = activeLedger.filter(l=>l.cat==='Uncategorized');
+  const attnItems = [];
+  if (reviewInbox.length) attnItems.push(`${reviewInbox.length} item(s) in review inbox`);
+  if (dupCount) attnItems.push(`${dupCount} possible duplicate transaction(s)`);
+  if (staleAccs.length) attnItems.push(`${staleAccs.length} account(s) with a stale balance (>7 days)`);
+  if (overdueUp.length) attnItems.push(`${overdueUp.length} overdue payment(s)`);
+  if (uncategorized.length) attnItems.push(`${uncategorized.length} uncategorized transaction(s)`);
+  document.getElementById('hAttn').textContent = attnItems.length;
+  document.getElementById('attnCount').textContent = attnItems.length ? `(${attnItems.length})` : '';
+  document.getElementById('attnList').innerHTML = attnItems.length
+    ? attnItems.slice(0,3).map(t=>`<div class="item meta">${esc(t)}</div>`).join('')
+    : '<div class="meta">Nothing needs attention.</div>';
+
+  // home: next payments (3) + goals
+  const nextUp = upcoming.filter(u=>u.status==='pending').sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3);
+  document.getElementById('homeUpcoming').innerHTML = nextUp.length ? nextUp.map(u=>`<div class="item-row meta"><span>${esc(u.name)} · ${u.due}</span><span>${money(u.amount)}</span></div>`).join('') : '<div class="meta">Nothing scheduled.</div>';
+  document.getElementById('homeGoals').innerHTML = goals.length ? goals.slice(0,3).map(g=>{
+    const saved = g.contributions.reduce((a,c)=>a+c.amount,0);
+    const pct = Math.min(100,Math.max(0,saved/g.target*100));
+    return `<div style="margin-bottom:8px"><div class="item-row meta"><span>${esc(g.name)}</span><span>${money(saved)}/${money(g.target)}</span></div><div class="bar"><span style="width:${pct}%"></span></div></div>`;
+  }).join('') : '<div class="meta">No goals yet.</div>';
+
+  // review inbox
+  const rl = document.getElementById('reviewList');
+  document.getElementById('reviewCount').textContent = reviewInbox.length ? `(${reviewInbox.length})` : '';
+  if (!reviewInbox.length){
+    rl.innerHTML = '<div class="meta">Nothing to review.</div>';
+  } else {
+    rl.innerHTML = reviewInbox.map(r=>{
+      if (r.kind==='could_not_read') return `<div class="item"><div class="item-row"><span><span class="tag">Could not read</span> ${esc(r.sender)}</span></div><div class="meta" style="margin:6px 0">${esc(r.raw.slice(0,140))}</div>
+        ${window.brainReviewHtml?brainReviewHtml(r):''}
+        <div class="row"><button class="sm" onclick="approveReview(${r.id})">Approve</button><button class="sm ghost" onclick="dismissReview(${r.id})">Dismiss</button></div></div>`;
+      if (r.kind==='move_money'){
+        const acc = accounts.find(a=>a.id===r.accountId);
+        const cash = accounts.find(a=>a.name==='Cash');
+        const destOpts = accounts.filter(a=>a.id!==r.accountId).map(a=>`<option value="${a.id}"${cash&&a.id===cash.id?' selected':''}>${esc(a.name)}</option>`).join('');
+        return `<div class="item"><div class="meta" style="margin-bottom:6px"><span class="tag transfer">Cash out</span> ${esc(acc?acc.name:'?')} &rarr; ${money(r.amount)}</div>
+          <div class="row" style="margin-bottom:6px"><select id="mmDest${r.id}">${destOpts}</select><input type="text" id="mmFeeR${r.id}" placeholder="Fee (optional)" style="width:110px"></div>
+          <div class="row"><button class="sm" onclick="resolveMoveMoney(${r.id}, document.getElementById('mmDest${r.id}').value, document.getElementById('mmFeeR${r.id}').value)">Approve</button><button class="sm ghost" onclick="dismissReview(${r.id})">Dismiss</button></div></div>`;
+      }
+      if (r.kind==='merge_offer'){
+        const up = upcoming.find(u=>u.id===r.upId);
+        return `<div class="item"><div class="meta" style="margin-bottom:6px">SMS of ${money(r.amount)} looks like it matches <b>${esc(up?up.name:'?')}</b> due ${up?up.due:'?'}.</div>
+          <div class="row"><button class="sm" onclick="resolveMerge(${r.id},'merge')">Approve (merge)</button><button class="sm ghost" onclick="resolveMerge(${r.id},'separate')">Keep separate</button><button class="sm ghost" onclick="dismissReview(${r.id})">Dismiss</button></div></div>`;
+      }
+      return '';
+    }).join('');
+  }
+
+  // transactions list (Activity)
+  const search = document.getElementById('searchBox').value.toLowerCase();
+  const txl = document.getElementById('txList');
+  document.getElementById('filterStat').textContent = scannedCount ? `${scannedCount} scanned · ${blockedDuplicateCount} exact duplicates blocked` : '';
+  let shown = activeLedger.slice().sort((a,b)=>b.ts-a.ts);
+  if (search) shown = shown.filter(l=>{
+    const acc = accounts.find(a=>a.id===l.accountId);
+    return (acc&&acc.name.toLowerCase().includes(search)) || (l.note||'').toLowerCase().includes(search) || l.cat.toLowerCase().includes(search) || String(l.amount).includes(search.replace(/[,৳$€£₹\s]/g,''));
+  });
+  txl.innerHTML = shown.length ? shown.slice(0,txLimit).map(l=>{
+    const acc = accounts.find(a=>a.id===l.accountId);
+    const sign = l.dir==='credit' ? '+' : '−';
+    const cls = l.cat==='Transfer' ? '' : (l.dir==='credit' ? 'pos' : 'neg');
+    const dupTag = l.possibleDuplicate ? '<span class="tag dup">Possible duplicate</span>' : '';
+    const transferTag = l.cat==='Transfer' ? '<span class="tag transfer">Transfer</span>' : '';
+    return `<div class="item">
+      <div class="item-row">
+        <div class="icon">${esc((acc?acc.name:'?').slice(0,2).toUpperCase())}</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px">${esc(acc?acc.name:'?')} ${transferTag}${dupTag}</div>
+        <div class="meta">${esc(l.cat)}${l.note?' · '+esc(l.note):''} · ${new Date(l.ts).toLocaleDateString()}</div></div>
+        <div class="${cls}" style="font-weight:800">${sign}${money(l.amount)}</div>
+      </div>
+      <div class="row" style="margin-top:6px">
+        ${l.cat!=='Transfer' ? `<select aria-label="Category" onchange="setCat(${l.id},this.value)">${CATEGORIES.map(c=>`<option${c===l.cat?' selected':''}>${c}</option>`).join('')}</select>` : ''}
+        ${l.dir==='credit' && l.cat!=='Transfer' && l.incomeType!=='refund' ? `<select aria-label="Income type" onchange="setInc(${l.id},this.value)">${INCOME_TYPES.map(t=>`<option${t===(l.incomeType||'other')?' selected':''}>${t}</option>`).join('')}</select>` : ''}
+        ${l.dir==='debit' && l.cat!=='Transfer' && l.amount-refundedOf(l.id)>0 ? `<button class="sm ghost" onclick="refundTx(${l.id})">Refund</button>` : ''}
+        <button class="sm ghost" onclick="voidTx(${l.id})">Void</button>
+      </div>
+    </div>`;
+  }).join('') + (shown.length>txLimit ? '<button class="ghost sm" style="margin-top:8px" onclick="txLimit+=100;render()">Show more</button>' : '') : '<div class="meta">No transactions yet.</div>';
+
+  // accounts list
+  document.getElementById('accList').innerHTML = accounts.map(a=>{
+    const stale = isStale(a);
+    const asOf = a.asOf ? new Date(a.asOf).toLocaleDateString() : 'never';
+    return `<div class="item"><div class="item-row">
+      <div><div style="font-weight:700;font-size:13px">${esc(a.name)} <span class="tag">${a.type}</span>${stale?'<span class="tag stale">Stale</span>':''}</div>
+      <div class="meta">as of ${asOf} · ${a.source}</div>${a.type==='loan' ? loanSched(a,3) : ''}</div>
+      <div style="font-weight:800" class="${a.type==='loan'?'neg':''}">${money(a.balance)}</div>
+    </div></div>`;
+  }).join('');
+
+  // budgets
+  document.getElementById('budMonthLabel').textContent = ms.toLocaleString('en-US',{month:'long'});
+  const budKeys = Object.keys(budgets);
+  document.getElementById('budList').innerHTML = budKeys.length ? budKeys.map(cat=>{
+    const spent = Math.max(0, monthTx.filter(l=>l.cat===cat).reduce((a,l)=>a+(l.dir==='debit'?l.amount:(l.incomeType==='refund'?-l.amount:0)),0));
+    const target = budgets[cat];
+    const pct = Math.min(150, spent/target*100);
+    return `<div style="margin-top:8px"><div class="item-row meta"><span>${esc(cat)}</span><span>${money(spent)} / ${money(target)}</span></div><div class="bar"><span class="${pct>100?'over':''}" style="width:${Math.min(100,pct)}%"></span></div></div>`;
+  }).join('') : '<div class="meta">No budgets set.</div>';
+
+  { const total = Object.values(budgets).reduce((a,b)=>a+b,0), base = monthIncomeEligible>0 ? monthIncomeEligible : monthIncomeAll;
+    document.getElementById('budFree').textContent = budKeys.length ? `Budgeted ${money(total)} · Unallocated ${money(base-total)} (of this month's ${monthIncomeEligible>0?'salary/business':'total'} income)` : ''; }
+
+  // upcoming payments
+  const upl = document.getElementById('upList');
+  const tdy = todayStr(), wkEnd = addDays(tdy,7), ORDER = ['Overdue','This week','Later','Paid'];
+  const grp = u => u.status==='paid' ? 'Paid' : u.due<tdy ? 'Overdue' : u.due<=wkEnd ? 'This week' : 'Later';
+  const sortedUp = upcoming.slice().sort((a,b)=>(ORDER.indexOf(grp(a))-ORDER.indexOf(grp(b))) || a.due.localeCompare(b.due));
+  let lastG = '';
+  upl.innerHTML = sortedUp.length ? sortedUp.map(u=>{
+    const overdue = u.status==='pending' && u.due<todayStr();
+    const badge = u.status==='paid' ? '<span class="tag" style="color:var(--mint)">Paid</span>' : overdue ? '<span class="tag stale">Overdue</span>' : '<span class="tag">Pending</span>';
+    const accOpts = accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    const g = grp(u); const h = g!==lastG ? `<div class="meta" style="margin-top:10px;font-weight:800">${g}</div>` : ''; lastG = g;
+    return h + `<div class="item"><div class="item-row"><span>${esc(u.name)} <span class="meta">· ${u.type} · due ${u.due}${u.recur!=='none'?' · '+u.recur:''}</span> ${badge}</span><span style="font-weight:800" class="${u.dir==='credit'?'pos':'neg'}">${u.dir==='credit'?'+':'−'}${money(u.amount)}</span></div>
+      ${u.status==='pending' ? `<div class="row" style="margin-top:6px"><select id="upAcc${u.id}">${accOpts}</select><button class="sm" onclick="payUpcoming(${u.id}, document.getElementById('upAcc${u.id}').value)">Mark paid</button><button class="sm ghost" onclick="removeUpcoming(${u.id})">Remove</button></div>` : ''}
+    </div>`;
+  }).join('') : '<div class="meta">Nothing scheduled.</div>';
+
+  const subTotal = upcoming.filter(u=>u.type==='subscription' && u.status==='pending').reduce((a,u)=>a+u.amount*(u.recur==='weekly'?52/12:1),0);
+  if (subTotal>0) upl.insertAdjacentHTML('afterbegin', `<div class="meta">Subscriptions: ${money(subTotal)} / month</div>`);
+
+  // goals (Plan page)
+  document.getElementById('goalList').innerHTML = goals.length ? goals.map(g=>{
+    const saved = g.contributions.reduce((a,c)=>a+c.amount,0);
+    const pct = Math.min(100,Math.max(0,saved/g.target*100));
+    return `<div class="item"><div class="item-row"><span>${esc(g.name)} <span class="tag">${g.type}</span></span><span>${money(saved)} / ${money(g.target)}</span></div><div class="bar"><span style="width:${pct}%"></span></div>
+      ${goalInfo(g,saved)}<div class="row" style="margin-top:6px"><button class="sm ghost" onclick="moveGoal(${g.id},1)">Add</button><button class="sm ghost" onclick="moveGoal(${g.id},-1)">Withdraw</button><button class="sm ghost" onclick="removeGoal(${g.id})">Remove</button></div></div>`;
+  }).join('') : '<div class="meta">No goals yet.</div>';
+
+  // reports
+  const [rs,re] = periodRange();
+  const periodLabelMap = {month:'This calendar month', last30:'Last 30 days', last6mo:'Last 6 months', last12mo:'Last 12 months'};
+  document.getElementById('periodLabel').textContent = periodLabelMap[period];
+  const inW = activeLedger.filter(l=>l.ts>=rs && l.ts<=re && l.cat!=='Transfer');
+  const byAcc={}, byCat={};
+  inW.forEach(l=>{
+    const acc = accounts.find(a=>a.id===l.accountId);
+    const an = acc?acc.name:'?';
+    byAcc[an]=byAcc[an]||{in:0,out:0}; if(l.dir==='credit') byAcc[an].in+=l.amount; else byAcc[an].out+=l.amount;
+    byCat[l.cat]=byCat[l.cat]||{in:0,out:0}; if(l.dir==='credit') byCat[l.cat].in+=l.amount; else byCat[l.cat].out+=l.amount;
+  });
+  const draw = (map, id) => {
+    const el = document.getElementById(id); const keys=Object.keys(map);
+    const maxV = Math.max(1, ...Object.values(map).map(v=>v.in+v.out));
+    el.innerHTML = keys.length ? keys.map(k=>{
+      const v=map[k], tot=v.in+v.out;
+      return `<div class="item-row meta"><span>${esc(k)}</span><span class="pos">+${money(v.in)}</span><span class="neg">−${money(v.out)}</span></div><div class="bar"><span style="width:${tot/maxV*100}%"></span></div>`;
+    }).join('') : '<div class="meta">No activity.</div>';
+  };
+  draw(byCat,'catList2'); draw(byAcc,'catList');
+
+  // providers
+  document.getElementById('provList').innerHTML = customProviders.length
+    ? customProviders.map((c,i)=>`<div class="item-row"><span>${esc(c.name)}${c.accountLabel&&c.accountLabel!==c.name?' — '+esc(c.accountLabel):''}</span><button class="sm ghost" onclick="removeProvider(${i})">Remove</button></div>`).join('')
+    : '<div class="meta">Built-in: bKash, Nagad, Rocket, City Bank.</div>';
+  renderExtras(); applyLang(); applyCurrencyPlaceholders();
+}
+
+document.querySelectorAll('input[type=text],select,textarea').forEach(el=>{
+  if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', (el.placeholder||'').replace('¤','').trim() || el.id);
+  if (/Amt|Target|Open|Fee|fdr[PRM]|dep[IRN]|loan[PRM]|missedN|pen(Rate|Days)|stsReserve|Tax|Ex$|Vat|Months|Theirs|Rate|Tenor/.test(el.id)) el.setAttribute('inputmode','decimal');
+});
+document.querySelectorAll('.navbtn,.seg').forEach(el=>{ el.setAttribute('role','button'); el.setAttribute('tabindex','0'); });
+if (document.addEventListener) document.addEventListener('keydown', e=>{
+  if ((e.key==='Enter' || e.key===' ') && e.target && e.target.matches && e.target.matches('.navbtn,.seg')){ e.preventDefault(); e.target.click(); }
+});
+if (typeof window!=='undefined' && window.addEventListener){ window.addEventListener('pagehide', save); document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='hidden') save(); }); }
+/* ============ nav position ============ */
+const NAV_KEY='sprout:nav';
+function setNavPos(p){
+  if (!['top','bottom','left','right'].includes(p)) p='bottom';
+  document.body.dataset.nav = p;
+  document.querySelectorAll('.seg[data-n]').forEach(e=>e.classList.toggle('active', e.dataset.n===p));
+  try { localStorage.setItem(NAV_KEY, p); } catch(e){}
+}
+{ let p='bottom'; try { p = lsGet(NAV_KEY,'finora:nav') || 'bottom'; } catch(e){} setNavPos(p); }
+const P = (name, type, label) => ({ name, label: label||name, type: type||'bank' });
+const W = (name, label) => P(name, 'mfs', label);
+const COUNTRIES = {
+  GLOBAL:{ name:'Other / International', currency:'USD', wallet:'Wallet', providers:[W('PayPal'),W('Wise'),W('Revolut'),W('Payoneer'),P('HSBC'),P('Standard Chartered')] },
+  US:{ name:'United States', currency:'USD', wallet:'PayPal', providers:[P('Chase'),P('Bank of America'),P('Wells Fargo'),P('Citi'),P('Capital One'),P('American Express'),P('Discover'),W('Venmo'),W('Cash App'),W('PayPal'),W('Zelle')] },
+  GB:{ name:'United Kingdom', currency:'GBP', wallet:'Revolut', providers:[P('Barclays'),P('HSBC'),P('Lloyds'),P('NatWest'),P('Santander'),P('Halifax'),W('Monzo'),W('Starling'),W('Revolut'),W('PayPal')] },
+  EU:{ name:'Eurozone', currency:'EUR', wallet:'Revolut', providers:[P('ING'),P('Deutsche Bank'),P('BNP Paribas'),P('Santander'),W('N26'),W('Bunq'),W('Revolut'),W('Wise'),W('PayPal')] },
+  CA:{ name:'Canada', currency:'CAD', wallet:'Interac', providers:[P('RBC'),P('TD'),P('Scotiabank'),P('BMO'),P('CIBC'),W('Interac'),W('PayPal')] },
+  AU:{ name:'Australia', currency:'AUD', wallet:'PayPal', providers:[P('Commonwealth Bank'),P('ANZ'),P('Westpac'),P('NAB'),W('PayPal')] },
+  IN:{ name:'India', currency:'INR', wallet:'Paytm', providers:[P('HDFC'),P('ICICI'),P('SBI'),P('Axis Bank'),P('Kotak'),P('Bank of Baroda'),W('Paytm'),W('PhonePe'),W('Google Pay')] },
+  PK:{ name:'Pakistan', currency:'PKR', wallet:'JazzCash', providers:[W('JazzCash'),W('Easypaisa'),W('SadaPay'),W('NayaPay'),P('HBL'),P('UBL'),P('Meezan Bank'),P('MCB'),P('Allied Bank')] },
+  BD:{ name:'Bangladesh', currency:'BDT', wallet:'bKash', providers:[
+    {name:'bKash',label:'bKash',type:'mfs',builtin:true},{name:'Nagad',label:'Nagad',type:'mfs',builtin:true},{name:'Rocket',label:'Rocket',type:'mfs',builtin:true},{name:'City Bank',label:'City Bank',type:'bank',builtin:true},
+    W('Upay'),W('OK Wallet'),W('tap','Tap'),P('Islami Bank'),P('BRAC Bank'),P('Dutch-Bangla','bank','Dutch-Bangla Bank'),P('Eastern Bank'),P('Sonali Bank'),P('Prime Bank'),P('Mutual Trust','bank','Mutual Trust Bank'),P('Trust Bank'),P('Standard Chartered'),P('HSBC')] },
+  AE:{ name:'United Arab Emirates', currency:'AED', wallet:'Wallet', providers:[P('Emirates NBD'),P('ADCB'),P('FAB'),P('Mashreq'),P('Dubai Islamic Bank'),P('RAKBANK')] },
+  SA:{ name:'Saudi Arabia', currency:'SAR', wallet:'STC Pay', providers:[P('Al Rajhi'),P('SNB'),P('Riyad Bank'),P('Alinma'),W('STC Pay')] },
+  SG:{ name:'Singapore', currency:'SGD', wallet:'GrabPay', providers:[P('DBS'),P('OCBC'),P('UOB'),W('GrabPay')] },
+  MY:{ name:'Malaysia', currency:'MYR', wallet:"Touch 'n Go", providers:[P('Maybank'),P('CIMB'),P('Public Bank'),W("Touch 'n Go")] },
+  PH:{ name:'Philippines', currency:'PHP', wallet:'GCash', providers:[W('GCash'),W('Maya'),P('BDO'),P('BPI')] },
+  NG:{ name:'Nigeria', currency:'NGN', wallet:'Opay', providers:[W('Opay'),W('PalmPay'),W('Moniepoint'),W('Kuda'),P('GTBank'),P('Access Bank'),P('Zenith')] },
+  KE:{ name:'Kenya', currency:'KES', wallet:'M-Pesa', providers:[W('M-Pesa'),P('Equity Bank'),P('KCB')] },
+  ZA:{ name:'South Africa', currency:'ZAR', wallet:'Wallet', providers:[P('FNB'),P('Standard Bank'),P('Capitec'),P('Absa'),P('Nedbank')] }
+};
+const REGION_MAP = { US:'US',GB:'GB',CA:'CA',AU:'AU',IN:'IN',PK:'PK',BD:'BD',AE:'AE',SA:'SA',SG:'SG',MY:'MY',PH:'PH',NG:'NG',KE:'KE',ZA:'ZA',
+  DE:'EU',FR:'EU',IT:'EU',ES:'EU',NL:'EU',IE:'EU',BE:'EU',AT:'EU',PT:'EU',FI:'EU',GR:'EU' };
+const CURRENCY_CODES = ['USD','EUR','GBP','BDT','INR','PKR','AED','SAR','CAD','AUD','NZD','SGD','MYR','PHP','NGN','KES','ZAR','IDR','THB','JPY','CNY','KRW','LKR','NPR','EGP','QAR','KWD','TRY','BRL','MXN','CHF','SEK','NOK','DKK'];
+function detectRegion(){
+  try {
+    const loc = (navigator.languages && navigator.languages[0]) || navigator.language || '', m = loc.match(/[-_]([A-Za-z]{2})\b/);
+    const c = (m && REGION_MAP[m[1].toUpperCase()]) || 'GLOBAL';
+    country = c; currency = COUNTRIES[c].currency; provCountry = c;
+  } catch(e){}
+}
+function setCountry(c){ if (!COUNTRIES[c]) return; country = c; currency = COUNTRIES[c].currency; provCountry = c; render(); }
+function setCurrency(c){ if (!/^[A-Z]{3}$/.test(c)) return; currency = c; render(); }
+function setProvCountry(c){ if (COUNTRIES[c]){ provCountry = c; render(); } }
+function toggleProvider(i){
+  const p = COUNTRIES[provCountry].providers[i]; if (!p || p.builtin) return;
+  const at = customProviders.findIndex(c=>c.name===p.name);
+  if (at>=0) customProviders.splice(at,1); else customProviders.push({ name:p.name, accountLabel:p.label, type:p.type });
+  render();
+}
+function renderRegionControls(){
+  const order = Object.keys(COUNTRIES).sort((a,b)=> a==='GLOBAL' ? -1 : b==='GLOBAL' ? 1 : COUNTRIES[a].name.localeCompare(COUNTRIES[b].name));
+  const opts = order.map(k=>`<option value="${k}">${esc(COUNTRIES[k].name)}</option>`).join('');
+  const cs = document.getElementById('countrySel'), ps = document.getElementById('provCountry'), cu = document.getElementById('currencySel');
+  if (cs){ cs.innerHTML = opts; cs.value = country; }
+  if (ps){ ps.innerHTML = opts; ps.value = provCountry; }
+  if (cu){ const list = CURRENCY_CODES.includes(currency) ? CURRENCY_CODES : [currency].concat(CURRENCY_CODES); cu.innerHTML = list.map(c=>`<option>${c}</option>`).join(''); cu.value = currency; }
+}
+function renderProviderPicker(){
+  renderRegionControls();
+  const el = document.getElementById('provPicker'); if (!el) return;
+  el.innerHTML = COUNTRIES[provCountry].providers.map((p,i)=>{
+    if (p.builtin) return `<span class="chip on locked">${esc(p.label)} · built in</span>`;
+    const on = customProviders.some(c=>c.name===p.name);
+    return `<button class="chip${on?' on':''}" aria-pressed="${on}" onclick="toggleProvider(${i})">${on?'✓ ':''}${esc(p.label)}</button>`; }).join('');
+}
+function applyCurrencyPlaceholders(){
+  const sym = curSymbol();
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
+    if (!el.dataset.ph && el.placeholder.includes('¤')) el.dataset.ph = el.placeholder;
+    if (el.dataset.ph) el.placeholder = el.dataset.ph.replace('¤', sym);
+  });
+}
+/* ============ add sheet, fab side, nav auto-hide ============ */
+const FAB_KEY='sprout:fab', HIDE_KEY='sprout:navhide';
+let navHide=false, lastY=0;
+function setFabSide(p){
+  if (p!=='left') p='right';
+  document.body.dataset.fab = p;
+  document.querySelectorAll('.seg[data-f]').forEach(e=>e.classList.toggle('active', e.dataset.f===p));
+  try { localStorage.setItem(FAB_KEY, p); } catch(e){}
+}
+function setNavHide(v){
+  navHide = !!v;
+  const c = document.getElementById('navHideChk'); if (c) c.checked = navHide;
+  if (!navHide) document.body.classList.remove('nav-hidden');
+  try { localStorage.setItem(HIDE_KEY, navHide?'1':'0'); } catch(e){}
+}
+function openAdd(){
+  document.body.classList.add('sheet-open');
+  document.getElementById('addSheet').classList.add('open'); document.getElementById('addBackdrop').classList.add('open');
+  setTimeout(()=>{ const a=document.getElementById('manAmt'); if (a) a.focus(); }, 120);
+}
+function closeAdd(){
+  document.body.classList.remove('sheet-open');
+  document.getElementById('addSheet').classList.remove('open'); document.getElementById('addBackdrop').classList.remove('open');
+}
+{ let f='right', h='0'; try { f = lsGet(FAB_KEY,'finora:fab')||'right'; h = lsGet(HIDE_KEY,'finora:navhide')||'0'; } catch(e){} setFabSide(f); setNavHide(h==='1'); }
+window.addEventListener('scroll', ()=>{
+  if (!navHide) return;
+  const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+  if (y < 40 || y >= max - 4 || y < lastY - 6) document.body.classList.remove('nav-hidden');
+  else if (y > lastY + 6) document.body.classList.add('nav-hidden');
+  lastY = y;
+}, {passive:true});
+document.addEventListener('focusin', e=>{ if (e.target && e.target.closest && e.target.closest('.bottomnav')) document.body.classList.remove('nav-hidden'); });
+document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeAdd(); });
+if (!load()) detectRegion();
+reloadSprout(false);
+</script>
+</body>
+</html>

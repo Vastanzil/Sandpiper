@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b17"><link rel="icon" href="favicon.png">
+<title>Sandpiper — A little more breathing room.</title>
+<script>(function(){try{var t=localStorage.getItem('sp-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}})();</script>
+<style>
+:root{
+ --bg:#050b16;--panel:rgba(255,255,255,.075);--panel2:rgba(255,255,255,.045);
+ --line:rgba(255,255,255,.105);--text:#e6f3fb;--muted:#8fb0c4;
+ --mint:#b9d9c4;--mint2:#708f7d;--accent:#4cc2ff;--accent2:#0a8fa8;--blue:#8bb9f4;--gold:#e8c68c;--rose:#ff8d9b;
+ --shadow:0 24px 70px rgba(0,0,0,.28);--radius:23px;
+}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(900px 600px at 90% -10%,#0a1730 0%,transparent 60%),radial-gradient(800px 600px at -20% 80%,#0b2032 0%,transparent 55%),var(--bg);color:var(--text);font:15px/1.45 "Google Sans","Product Sans",Nunito,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}
+.app{max-width:1440px;margin:auto;display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{padding:28px 18px;border-right:1px solid var(--line);background:rgba(8,15,17,.42);backdrop-filter:blur(24px);position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px 30px}.logo{width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#a5ead0,#4d9f91 55%,#446e87);display:grid;place-items:center;box-shadow:0 8px 28px #4eaf8b44}.logo svg{width:29px}
+.brand strong{font-size:19px;letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.3px}
+.nav-label{color:#71837e;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;padding:15px 12px 8px}
+.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;text-align:left;padding:12px 13px;border-radius:14px;color:#a9bab4;display:flex;gap:13px;align-items:center;transition:.2s}.nav button:hover,.nav button.active{background:linear-gradient(100deg,#4cc2ff24,#4cc2ff08);color:var(--text)}.nav button.active{box-shadow:inset 2px 0 var(--accent)}.ico{width:20px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto}.offline{padding:13px;border:1px solid var(--line);background:var(--panel2);border-radius:16px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:7px;box-shadow:0 0 10px var(--mint)}
+main{padding:30px clamp(18px,4vw,54px) 100px;min-width:0}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;gap:15px}.eyebrow{color:var(--muted);font-size:12px}.topbar h1{font-size:clamp(25px,3vw,34px);margin:3px 0 0;letter-spacing:-1px}.top-actions{display:flex;gap:10px;align-items:center}.icon-btn,.ghost{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:10px 13px}.b2{border:1px solid var(--accent);background:rgba(76,194,255,.14);color:var(--text);border-radius:13px;padding:10px 15px;font-weight:650;transition:background .15s}.b2:hover{background:rgba(76,194,255,.24)}.b2:disabled{opacity:.45;cursor:not-allowed}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#b6e8d3,#648f9d);color:#142522;font-weight:800}
+.page{display:none;animation:fade .35s ease}.page.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));border:0;border-radius:var(--radius);padding:21px;box-shadow:var(--shadow);backdrop-filter:blur(22px)}
+.card::before{content:'';position:absolute;top:-30%;left:-10%;width:70%;height:65%;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse at top left,rgba(255,255,255,.14),transparent 65%);filter:blur(2px)}
+.card::after{content:'';position:absolute;inset:0;border-radius:var(--radius);padding:1px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.105) 32%,rgba(255,255,255,.105) 70%,rgba(76,194,255,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:2}.stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:26px;font-weight:700;letter-spacing:-.8px;margin:7px 0}.trend{font-size:11px;color:var(--mint)}.section-grid{grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr)}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}.card h2{font-size:16px;margin:0;letter-spacing:-.2px}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:13px;padding:11px 15px;background:linear-gradient(180deg,var(--accent),var(--accent2));color:#fff;font-weight:750;box-shadow:0 8px 24px #0a8fa844}.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}.btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:none}.btn.danger{background:#542e35;color:#ffd9dc}.actions{display:flex;flex-wrap:wrap;gap:9px}.chart{height:190px;display:flex;align-items:end;gap:12px;padding:10px 4px 0;border-bottom:1px solid var(--line)}.bar-wrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px;color:var(--muted);font-size:10px}.bar{width:min(32px,70%);border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,#4cc2ff,#0a8fa8);min-height:4px;box-shadow:0 0 22px #0a8fa822}.transaction{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.transaction:last-child{border:0}.bubble{width:38px;height:38px;border-radius:13px;background:#ffffff10;display:grid;place-items:center}.transaction .meta{flex:1}.transaction strong{display:block;font-size:13px}.transaction small{color:var(--muted);font-size:11px}.amount{font-weight:700;font-size:13px}.positive{color:var(--mint)}.negative{color:#f0a3a3}.progress{height:8px;background:#ffffff12;border-radius:10px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--mint2),#a3e7ca);border-radius:10px}.task{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{accent-color:var(--mint);width:17px;height:17px}.task.done .task-name{text-decoration:line-through;color:#74847f}.task-name{flex:1}.tag{font-size:10px;padding:5px 8px;border-radius:20px;background:#ffffff10;color:var(--muted)}.tag.green{background:#80dfbd1b;color:var(--mint)}
+.two-col{grid-template-columns:1fr 1fr}.page-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px;gap:15px}.page-title h2{font-size:25px;margin:0 0 4px}.page-title p{margin:0;color:var(--muted);font-size:13px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:11px;color:var(--muted)}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:#101a1c;color:var(--text);padding:12px;border-radius:12px;outline:none}.field textarea{min-height:120px;resize:vertical}.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.tabs{display:flex;gap:7px;padding:5px;background:#ffffff08;border-radius:14px;width:max-content;margin-bottom:16px}.tabs button{border:0;background:transparent;color:var(--muted);padding:8px 13px;border-radius:10px}.tabs button.active{background:#ffffff14;color:var(--text)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{aspect-ratio:1;border:1px solid var(--line);border-radius:13px;background:#ffffff06;display:grid;place-items:center;color:#b7c6c0;font-size:12px}.day.head{border:0;background:none;color:var(--muted);font-size:10px}.day.today{background:#80dfbd24;border-color:#80dfbd66;color:var(--mint);font-weight:800}.day.event:after{content:"";width:4px;height:4px;background:var(--gold);border-radius:50%;position:absolute;margin-top:24px}.day{position:relative}
+.timer-wrap{text-align:center;padding:22px 10px}.tree{font-size:100px;filter:drop-shadow(0 15px 20px #0007);margin:8px}.timer{font-size:58px;letter-spacing:-3px;font-weight:700;font-variant-numeric:tabular-nums}.ring{width:250px;height:250px;border-radius:50%;margin:15px auto;background:conic-gradient(var(--mint) var(--progress,0%),#ffffff12 0);display:grid;place-items:center;position:relative}.ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#13201f}.ring-content{position:relative;z-index:1}.ring .tree{font-size:70px;margin:0}.note-item{padding:15px;border:1px solid var(--line);border-radius:16px;background:#ffffff06;margin-bottom:10px}.note-item h3{font-size:14px;margin:0 0 5px}.note-item p{font-size:12px;color:var(--muted);margin:0}.rec-dot{display:inline-block;width:8px;height:8px;background:var(--rose);border-radius:50%;margin-right:7px}
+.modal{position:fixed;inset:0;background:#020708b8;backdrop-filter:blur(12px);display:none;place-items:center;padding:18px;z-index:10}.modal.open{display:grid}.modal-box{width:min(500px,100%);padding:24px;border:1px solid var(--line);border-radius:24px;background:#172325;box-shadow:0 30px 100px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{margin:0;font-size:19px}.close{border:0;background:#ffffff12;border-radius:10px;padding:7px 11px}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#d8f6e9;color:#10251d;padding:11px 17px;border-radius:13px;font-size:13px;font-weight:700;transition:.25s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+.mobile-nav{display:none}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.section-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.app{display:block}.sidebar{display:none}main{padding:22px 16px 100px}.topbar{margin-bottom:23px}.topbar h1{font-size:26px}.top-actions .ghost{display:none}.stats{gap:10px}.card{padding:17px;border-radius:19px}.stat-value{font-size:22px}.two-col{grid-template-columns:1fr}.mobile-nav{position:fixed;display:flex;bottom:0;left:0;right:0;z-index:5;padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:#0d1718eF;backdrop-filter:blur(24px);border-top:1px solid var(--line);justify-content:space-around}.mobile-nav button{border:0;background:none;color:var(--muted);font-size:10px;display:grid;gap:3px;justify-items:center;padding:5px}.mobile-nav button.active{color:var(--accent)}.mobile-nav span:first-child{font-size:18px}.form-row{grid-template-columns:1fr}.timer{font-size:48px}}
+
+/* Sandpiper lifestyle design system — liquid glass, dark blue */
+:root{--bg:#050b16;--mint:#b9d9c4;--mint2:#708f7d;--accent:#4cc2ff;--accent2:#0a8fa8;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.105);--radius:25px}
+body{background:radial-gradient(900px 560px at 14% -8%,rgba(10,23,48,.9) 0%,transparent 62%),radial-gradient(760px 520px at 102% 8%,rgba(11,32,50,.85) 0%,transparent 58%),radial-gradient(900px 620px at 92% 108%,rgba(76,194,255,.14) 0%,transparent 55%),#050b16}
+.sidebar{background:rgba(5,11,22,.72)}
+.brand strong{letter-spacing:2.8px;font-weight:650}
+.card{box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 18px 55px rgba(0,0,0,.14);background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03));backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%)}
+.btn{background:linear-gradient(180deg,var(--accent),var(--accent2));color:#fff}
+.home-welcome{display:flex;justify-content:space-between;align-items:center;margin:10px 0 27px}
+.home-welcome h2{font-size:clamp(31px,4vw,43px);font-weight:550;letter-spacing:-1.8px;margin:8px 0 4px}
+.home-welcome p{margin:0;font-size:14px}
+.home-welcome .avatar{border:0;width:45px;height:45px}
+.home-balance{padding:25px 27px;margin-bottom:30px;background:linear-gradient(115deg,rgba(76,194,255,.16),rgba(255,255,255,.03));}
+:root[data-theme="light"]{--bg:#d6f1ff;--text:#0b2a3d;--muted:#55778c;--accent:#0ea5e9;--accent2:#4cc2ff;--panel:rgba(255,255,255,.55);--line:rgba(11,42,61,.14);--mint:#279b79;--rose:#d65d69;--gold:#b9790a}
+[data-theme="light"] body{background:radial-gradient(900px 560px at 14% -8%,rgba(255,255,255,.65) 0%,transparent 62%),radial-gradient(760px 520px at 102% 8%,rgba(159,227,255,.55) 0%,transparent 58%),radial-gradient(900px 620px at 92% 108%,rgba(14,165,233,.14) 0%,transparent 55%),#d6f1ff}
+[data-theme="light"] .sidebar{background:rgba(255,255,255,.55)}
+[data-theme="light"] .card{background:linear-gradient(165deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.42) 40%,rgba(255,255,255,.58) 100%);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 20px 44px -16px rgba(20,60,90,.22)}
+[data-theme="light"] .card::before{background:radial-gradient(ellipse at top left,rgba(255,255,255,.5),transparent 65%)}
+[data-theme="light"] .card::after{background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.8) 32%,rgba(255,255,255,.8) 70%,rgba(14,165,233,.3))}
+[data-theme="light"] .mobile-nav{background:#eaf6ffef}
+[data-theme="light"] .sin,[data-theme="light"] .alarm-tone{background-color:#eaf6ff;color:#0b2a3d}
+[data-theme="light"] .sin option,[data-theme="light"] .alarm-tone option{color:#0b2a3d;background:#eaf6ff}
+.balance-top,.balance-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.balance-top{font-size:10px;letter-spacing:1.5px;color:#a9b8ad}
+.text-btn{border:0;background:none;color:var(--mint);font-size:12px;padding:5px}
+.balance-number{font-size:clamp(36px,5vw,49px);font-weight:570;letter-spacing:-2px;margin:16px 0 13px}
+.balance-foot{font-size:11px;color:#a7b5aa}
+.tiny-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mint);margin:0 6px 1px 0}
+.home-section-head{display:flex;justify-content:space-between;align-items:end;margin:0 2px 13px}
+.home-section-head h3,.garden-copy h3{font-size:21px;font-weight:550;letter-spacing:-.6px;margin:4px 0}
+.rhythm-card{padding:4px 21px;margin-bottom:17px}
+.rhythm-row{display:flex;align-items:center;gap:13px;padding:15px 0;border-bottom:1px solid var(--line)}
+.rhythm-row:last-child{border:0}
+.rhythm-icon{width:34px;height:34px;border-radius:12px;background:#b9d9c51a;color:var(--mint);display:grid;place-items:center;font-size:16px}
+.rhythm-copy{flex:1;min-width:0}.rhythm-copy strong{font-size:13px;font-weight:570;display:block}.rhythm-copy small{font-size:11px;color:var(--muted);display:block;margin-top:3px}
+.home-garden{display:flex;align-items:center;justify-content:space-between;padding:22px 26px;min-height:180px;background:linear-gradient(115deg,rgba(112,151,123,.16),rgba(255,255,255,.025))}
+.garden-copy p{font-size:12px;margin:6px 0 14px}.garden-copy .btn{font-size:11px;padding:9px 12px}
+.garden-plant{font-size:75px;display:grid;justify-items:center;filter:drop-shadow(0 10px 17px #0007);padding-right:10px}
+.garden-plant small{font-size:9px;letter-spacing:2px;color:#a9b8ad;margin-top:-2px}
+.home-bottom-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.home-shortcut{border:1px solid var(--line);border-radius:19px;background:rgba(255,255,255,.035);padding:16px;text-align:left;display:grid;gap:5px;transition:.2s}
+.home-shortcut:hover{background:rgba(255,255,255,.075);transform:translateY(-2px)}
+.home-shortcut span{font-size:20px;color:var(--mint);margin-bottom:4px}
+.home-shortcut strong{font-size:12px;font-weight:600}.home-shortcut small{font-size:10px;color:var(--muted)}
+.home-footer{display:flex;justify-content:space-between;color:#71817a;font-size:10px;margin:27px 3px 0}.home-footer i{color:var(--mint);font-style:normal}
+.mobile-nav{background:rgba(11,18,18,.94)}
+@media(max-width:700px){.home-welcome{margin-top:4px}.home-balance{padding:21px;margin-bottom:25px}.home-bottom-row{gap:8px}.home-shortcut{padding:12px 10px}.home-shortcut small{font-size:9px}.garden-plant{font-size:62px}.home-garden{padding:18px}.home-footer{margin-bottom:8px}}
+
+.cm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.cm-title{font-size:14px;font-weight:700}.cm-month{display:flex;align-items:center;gap:6px}.cm-month strong{font-size:13px;min-width:112px;text-align:center}.cm-month button{min-width:40px;min-height:40px}
+.cm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cm-weekday{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:4px 0}
+.cm-day{position:relative;min-height:42px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:var(--text);font-size:13px;padding:3px}.cm-day.muted{opacity:.28}.cm-day.today{border-color:var(--mint);color:var(--mint)}.cm-day.selected{background:linear-gradient(145deg,#b9d9c44d,#708f7d59);border-color:var(--mint);color:var(--text)}.cm-day.has:after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;border-radius:50%;background:#ffd58a;transform:translateX(-50%)}
+.cm-selected{margin:12px 0 8px;color:var(--muted);font-size:12px}.cm-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cm-form input:first-child{grid-column:1/-1}.cm-form select{width:100%;min-height:44px;background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:0 10px;color:var(--text)}.cm-form input{min-width:0;min-height:44px}.cm-form select option{color:#101b17}
+.cm-actions{display:flex;justify-content:space-between;margin-top:14px}.cm-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}.cm-reminder{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#ffffff0d}.cm-reminder.done{opacity:.55}.cm-reminder b{display:block;font-size:14px}.cm-reminder small{display:block;margin-top:3px;color:var(--muted);font-size:12px}.cm-r-actions{display:flex;gap:6px}.cm-r-actions button{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:12px;color:var(--text)}.cm-empty{padding:14px 8px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:14px}.cm-note{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.5}
+.logo{background:none!important;box-shadow:none!important}.logo img{width:100%;height:100%;object-fit:contain}.home-logo{width:44px;height:44px;border:0;background:none;padding:0}.home-logo img{width:100%}
+.row-end{display:flex;gap:8px;align-items:center}.sm{padding:6px 10px;font-size:12px}.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.day.sel{outline:2px solid var(--mint)}.day.has:after{content:"";width:4px;height:4px;background:var(--gold);border-radius:50%;position:absolute;bottom:6px}
+.tabs2{display:flex;gap:7px;justify-content:center;margin-top:12px}.tabs2 button{border:1px solid var(--line);background:none;color:var(--muted);padding:7px 12px;border-radius:12px}.tabs2 button.active{background:#ffffff14;color:var(--text)}
+.wd{display:flex;gap:6px;flex-wrap:wrap}.wd label{border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12px}.wd input{width:auto;margin-right:4px;accent-color:var(--mint)}
+.toast{pointer-events:none}audio{width:100%;margin:6px 0}.rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f0a3a3;margin-right:7px}
+@media(max-width:700px){main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}body{padding-top:env(safe-area-inset-top)}.home-welcome{display:flex;gap:12px}.topbar{display:none}}
+body.plan-full main{padding:0}body.plan-full .topbar{display:none}#plannerFrame{position:fixed;top:0;left:0;width:100%;height:calc(100% - 66px - env(safe-area-inset-bottom,0px));border:0;background:#050710;z-index:1}@media(min-width:1001px){#plannerFrame{left:250px;width:calc(100% - 250px);height:100%}}#plannerFrame{}.zen-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}.zen-left .ring{width:min(100%,230px);height:auto;aspect-ratio:1}.zen-left .timer{font-size:clamp(34px,8vw,52px);letter-spacing:-2px}.zen-left .tree{font-size:clamp(46px,11vw,76px)}button.fit-open{display:flex;align-items:center;gap:16px;width:100%;text-align:left;color:inherit;cursor:pointer;font:inherit}.fit-ic{font-size:34px}.fit-t{flex:1;display:flex;flex-direction:column;gap:2px}.fit-t small{color:var(--muted)}#fitSheet{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);transform:translateY(100%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}#fitSheet.open{transform:none;visibility:visible;transition:transform .3s ease}#fitFrame{flex:1;width:100%;border:0;background:#0b1214}.toast{z-index:60}@media(max-width:520px){.zen-grid{grid-template-columns:1fr}}.nm-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nm-toggle{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line);isolation:isolate;min-width:206px}
+.nm-toggle button{position:relative;z-index:1;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .25s}
+.nm-toggle button[aria-pressed=true]{color:#10231d}
+.nm-toggle.piper button[aria-pressed=true]{color:#fff}
+.nm-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--mint);box-shadow:0 6px 18px #0004;transition:transform .42s cubic-bezier(.3,1.25,.4,1),background .3s}
+.nm-toggle.piper .nm-thumb{transform:translateX(100%);background:linear-gradient(135deg,#3fa2ff,#6f7bff)}
+#piperPill,#piperPane{display:none}#piperPill .pp-short{display:none}.tag.bad{background:#e99a9a22;color:var(--rose)}
+#notesBody{transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s}
+body.piper-on{overflow:hidden;--nmbar:0px}
+body.piper-on main{padding:0}body.piper-on .topbar{display:none}
+body.piper-on #notesBody{transform:translateX(-36px);opacity:0;pointer-events:none}
+body.piper-on #notes .page-title{display:none}
+#piperPane{position:fixed;left:0;right:0;top:calc(var(--nmbar,64px) + env(safe-area-inset-top,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:2;background:#0b1214;display:block;transform:translateX(100%);visibility:hidden;transition:transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s linear .42s}
+body.piper-on #piperPane{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s}
+#piperFrame{width:100%;height:100%;border:0;background:#d6f1ff;display:block}
+@media(min-width:701px){#piperPane{left:250px;bottom:0}}
+@media(max-width:700px){#piperPill .pp-long{display:none}#piperPill .pp-short{display:inline}.nm-toggle{min-width:0}.nm-toggle button{padding:8px 11px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.nm-thumb,#notesBody,#piperPane{transition:none!important}}
+
+.mtop{display:none;justify-content:flex-end;margin:-6px 0 6px}.mtop .icon-btn{width:40px;height:40px}
+body.plan-full .mtop{display:none!important}
+@media(max-width:700px){.mtop{display:flex}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;color:var(--muted);background:#ffffff0d}
+button.chip{cursor:pointer;min-height:32px}.chip.warn{border-color:#ffc46b88;color:#ffc46b;background:#ffc46b14}.chip.ok{color:var(--mint)}
+.st-tabs{justify-content:flex-start;margin:0 0 14px}.st-tabs button{min-height:40px;padding:8px 16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg button{background:none;border:0;color:var(--muted);padding:8px 12px;min-height:36px}.seg button.active{background:#ffffff14;color:var(--text)}
+.st-wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.st-nav{display:flex;flex-direction:column;gap:4px;padding:10px;position:sticky;top:12px}.st-nav button{background:none;border:0;color:var(--muted);text-align:left;padding:10px 12px;border-radius:12px;font:inherit;min-height:40px}.st-nav button.active{background:#ffffff14;color:var(--text)}
+.dotw{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffc46b;margin-left:6px}
+.srow,.prow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.srow:first-of-type,.prow:first-of-type{border-top:0}
+.smeta,.pmeta{display:flex;flex-direction:column;gap:3px;min-width:0}.smeta small,.pmeta small{color:var(--muted);line-height:1.35}
+.sctl,.pctl{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.sin,.alarm-tone{-webkit-appearance:none;appearance:none;background:#101a1c url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="%2397A9D4" d="M5.5 7.5l4.5 4.5 4.5-4.5z"/></svg>') no-repeat right 10px center;background-size:14px;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:0 30px 0 12px;outline:none}.sin{width:130px;min-height:40px}.sin.wide{width:min(260px,46vw)}.alarm-tone{width:100%;min-height:36px;font-size:12.5px}.sin option,.alarm-tone option{color:#101b17;background:#f3f6f2}
+.sfix{align-self:flex-start;margin-top:4px;background:#ffc46b14;border:1px solid #ffc46b66;color:#ffc46b;border-radius:10px;padding:6px 10px;font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.pill{border-radius:999px;padding:5px 11px;font-size:12px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.pill.ok{color:var(--mint);border-color:#b9d9c466}.pill.warn{color:#ffc46b;border-color:#ffc46b66}.pill.bad{color:#ff8d9b;border-color:#ff8d9b66}
+.prow.focus{background:#b9d9c418;border-radius:12px;box-shadow:0 0 0 2px #b9d9c455;padding-left:10px;padding-right:10px}
+.pgroup{margin-bottom:18px}.pgroup h3{margin:0 0 6px;font-size:15px}.warnt{color:#ffc46b}.pgroup summary{cursor:pointer;margin-bottom:6px}
+.sw{position:relative;display:inline-block;width:52px;height:30px}.sw input{-webkit-appearance:none;appearance:none;opacity:0;background:transparent;border:0;width:100%;height:100%;margin:0;position:absolute;inset:0;cursor:pointer;z-index:1}.sw span{position:absolute;inset:0;border-radius:999px;background:#ffffff26;border:1px solid var(--line);transition:background .2s}.sw span:before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(22px)}.sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}.sw input:disabled{cursor:not-allowed}.sw input:disabled+span{opacity:.45}
+@media(max-width:820px){.st-wrap{grid-template-columns:1fr}.st-nav{flex-direction:row;overflow-x:auto;position:static;padding:8px;gap:6px}.st-nav button{white-space:nowrap;flex:none}.srow,.prow{flex-direction:column;align-items:stretch;gap:10px}.sctl,.pctl{justify-content:flex-start}.sin,.sin.wide{width:100%}}
+/* .st-nav only wants the .card background/border, not its decorative glint + border-ring pseudo-elements: on a short
+   horizontally-scrolling tab strip those render as a stray glowing circle over the first couple of tabs. */
+.st-nav.card::before,.st-nav.card::after{content:none}
+#zen>.card,#zen>button.card{margin-bottom:16px}#zen>.page-title{margin-bottom:16px}
+#stBody>[data-srow][data-mount]{margin-top:16px}#stBody>[data-srow][data-mount]>.card{margin-bottom:0}
+
+/* Activity card + Track Record */
+.act-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.act-chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.act-chip[aria-pressed=true]{background:var(--accent);border-color:transparent;color:#031420}
+.act-read{display:flex;align-items:baseline;gap:8px;margin:6px 0 0}.act-read b{font-size:32px;letter-spacing:-1.1px;font-weight:800}
+.act-chart{position:relative;height:150px;display:flex;align-items:flex-end;gap:2px;margin-top:14px;border-bottom:1px solid var(--line)}.act-chart .col{flex:1;height:100%;display:flex;align-items:flex-end;border:0;background:none;padding:0;min-width:0;cursor:pointer}
+.act-chart .bar{width:100%;border-radius:4px 4px 1px 1px;background:var(--accent);min-height:3px}.act-chart .bar.over{background:var(--rose)}.act-chart .bar.none{background:none;border-top:2px dashed var(--line);min-height:0;height:0!important}
+.act-goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--gold);pointer-events:none}.act-goal i{position:absolute;right:0;top:-17px;font-size:10.5px;font-style:normal;color:var(--gold);font-weight:700}
+.act-axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:5px}
+.act-streaks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.act-streaks div{background:var(--panel2);border-radius:14px;padding:10px}.act-streaks b{display:block;font-size:19px;letter-spacing:-.5px}.act-streaks span{font-size:11px;color:var(--muted)}
+#trSheet{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);transform:translateY(100%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}#trSheet.open{transform:none;visibility:visible;transition:transform .3s ease,visibility 0s}
+.tr-scroll{flex:1;overflow:auto;padding:12px 16px calc(24px + env(safe-area-inset-bottom,0px));max-width:560px;width:100%;margin:0 auto}
+.tr-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}.tr-nav button{border:0;background:var(--panel);color:var(--text);border-radius:12px;font:inherit;font-weight:700;padding:9px 12px;cursor:pointer}.tr-nav .st{width:38px;height:38px;padding:0;font-size:18px}.tr-nav button:disabled{opacity:.35;cursor:default}.tr-day{flex:1;text-align:center;line-height:1.15}.tr-day b{display:block;font-size:17px;letter-spacing:-.3px}
+.tr-pick{display:flex;gap:8px;margin-bottom:14px}.tr-pick input{flex:1;font:inherit;color:var(--text);background:var(--panel);border:0;border-radius:12px;padding:10px 12px}
+.tr-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.tr-strip div{background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));border-radius:16px;padding:11px 6px;text-align:center}.tr-strip b{display:block;font-size:19px;letter-spacing:-.5px}.tr-strip span{font-size:10.5px;color:var(--muted)}
+.tr-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.tr-row:last-child{border:0}.tr-row .g{flex:1;min-width:0}.tr-row .v{font-weight:700;white-space:nowrap}
+.tr-tick{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;background:var(--panel)}.tr-tick.y{background:var(--mint);color:#06210f}
+.tr-tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}.tr-tl li{position:relative;padding:6px 0 6px 12px;font-size:13px}.tr-tl li::before{content:"";position:absolute;left:-20px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--accent)}.tr-tl time{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:8px;font-weight:700}
+#trSheet .card{margin-bottom:14px}.tr-hours{display:flex;align-items:flex-end;gap:2px;height:64px;margin:8px 0 4px}.tr-hours i{flex:1;background:var(--accent);border-radius:3px 3px 1px 1px;min-height:2px}.tr-hours i.pk{background:var(--rose)}.tr-plat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.tr-plat div{background:var(--panel2);border-radius:12px;padding:8px;text-align:center;font-size:11px;color:var(--muted)}.tr-plat b{display:block;font-size:17px;color:var(--text)}@media(prefers-reduced-motion:reduce){#trSheet{transition:none}}
+.pl-top{display:flex;justify-content:center;margin:2px 0 16px}
+.pl-tabs{display:flex;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:16px}
+.pl-tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px;padding:9px 0;border-radius:12px;cursor:pointer;transition:.25s}
+.pl-tabs button[aria-pressed=true]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04131a}
+.pl-row{display:flex;gap:10px}.pl-row input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;color:var(--text);font:inherit;font-size:15px;outline:none}.pl-row input::placeholder{color:var(--muted)}
+.pl-list{list-style:none;margin:0;padding:0}.pl-list li{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}.pl-list li:last-child{border-bottom:0}
+.pl-chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:none;padding:0;transition:.2s}
+.pl-chk.done{background:linear-gradient(135deg,var(--mint),var(--mint2));border-color:transparent}.pl-chk.done::after{content:"✓";color:#0a1a12;font-weight:900;font-size:13px}
+.pl-txt{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}.pl-list li.done .pl-txt{text-decoration:line-through;color:var(--muted)}
+.pl-del{border:0;background:none;color:var(--rose);cursor:pointer;font-size:18px;opacity:.7;padding:4px 6px}
+.pl-empty{color:var(--muted);text-align:center;padding:18px 0;font-size:14px}
+#plBasic{transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .42s}
+body.plan-full #plBasic{transform:translateX(-36px);opacity:0;pointer-events:none;position:absolute;visibility:hidden;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .42s,visibility 0s .42s}
+#plannerFrame{transform:translateX(100%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .42s,visibility 0s .42s}
+body.plan-full #plannerFrame{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .42s,visibility 0s}
+@media(prefers-reduced-motion:reduce){#plBasic,#plannerFrame{transition:none!important}}
+body.spr-full main{padding:0}body.spr-full .topbar{display:none}body.spr-full .mtop{display:none!important}
+#sproutFrame{position:fixed;top:0;left:0;width:100%;height:calc(100% - 66px - env(safe-area-inset-bottom,0px));border:0;background:#f4f6f9;z-index:1;transform:translateX(100%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .42s,visibility 0s .42s}
+@media(min-width:1001px){#sproutFrame{left:250px;width:calc(100% - 250px);height:100%}}
+body.spr-full #sproutFrame{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .42s,visibility 0s}
+#fnBasic{transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .42s}
+body.spr-full #fnBasic{transform:translateX(-36px);opacity:0;pointer-events:none;position:absolute;visibility:hidden;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .42s,visibility 0s .42s}
+@media(prefers-reduced-motion:reduce){#fnBasic,#sproutFrame{transition:none!important}}
+.spr-thread{border-bottom:1px solid var(--line);padding:6px 0}.spr-thread .pl-row-sel{border-bottom:0;align-items:flex-start}.spr-acc{width:100%;margin-top:2px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);font:inherit;font-size:13px}
+.pl-row-sel{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.pl-row-sel input{width:18px;height:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo" id="brandLogo" title="Tap three times for About"><img src="logo.png" alt="Sandpiper logo"></div><div><strong style="letter-spacing:-.5px;font-size:22px">sandpiper.</strong><small>A LITTLE MORE BREATHING ROOM.</small></div></div>
+ <div class="nav-label">Workspace</div>
+ <nav class="nav" id="sideNav">
+  <button class="active" data-page="home"><span class="ico">⌂</span>Home</button>
+  <button data-page="finance"><span class="ico">◈</span>Finance</button>
+  <button data-page="planner"><span class="ico">▦</span>Planner</button>
+  <button data-page="zen"><span class="ico">♧</span>Zen Garden</button>
+  <button data-page="notes"><span class="ico">▤</span>Notes</button>
+  <button data-page="more"><span class="ico">⠿</span>More</button>
+ </nav>
+ <div class="sidebar-bottom"><div class="offline"><span class="dot"></span>Offline-first workspace<br><span style="padding-left:14px">Your data stays on this device</span></div></div>
+</aside>
+<main>
+ <header class="topbar"><div><div class="eyebrow" id="dateLabel">YOUR PERSONAL SPACE</div><h1 id="pageHeading">A little more breathing room.</h1></div><div class="top-actions"><button class="ghost" data-toast="Everything is saved on this device.">● Offline mode</button><button class="icon-btn" id="themeBtn" aria-label="Switch between light and dark theme">◐</button><button class="icon-btn" data-open="quickModal">＋</button><div class="avatar">T</div></div></header>
+
+ <section class="page active" id="home"><div class="home-welcome"><div><div class="eyebrow" id="homeDate"></div><h2 id="greeting"></h2><p class="muted" id="dailyLine"></p></div><button class="home-logo" id="homeLogo" aria-label="Sandpiper logo"><img src="logo.png" alt=""></button></div>
+<div class="home-balance card"><div class="balance-top"><span>YOUR MONEY, AT A GLANCE</span><button class="text-btn" data-go="finance">Details ↗</button></div><div class="balance-number" id="balance"></div><div class="balance-foot"><span><i class="tiny-dot"></i> Available balance</span><span id="todaySpend"></span></div></div>
+<div class="home-section-head"><div><div class="eyebrow">A LITTLE STRUCTURE</div><h3>Today's rhythm</h3></div><button class="text-btn" data-go="planner">See all</button></div><div class="rhythm-card card" id="rhythm"></div>
+<div class="home-garden card"><div class="garden-copy"><div class="eyebrow">A MOMENT FOR YOURSELF</div><h3>Your little garden</h3><p class="muted" id="gardenLine"></p><button class="btn secondary" data-go="zen">Visit your garden <span>↗</span></button></div><div class="garden-plant" id="homeTree"></div></div>
+<div class="home-bottom-row"><button class="home-shortcut" data-open="transactionModal"><span>＋</span><strong>Add expense</strong><small>Keep money in view</small></button><button class="home-shortcut" data-open="noteModal"><span>✎</span><strong>Quick note</strong><small>Save a thought</small></button><button class="home-shortcut" data-go="zen"><span>◉</span><strong>Focus now</strong><small>Take 25 minutes</small></button></div>
+<div class="card" id="actCard" style="margin-top:16px"><div class="card-head"><h2>Activity</h2><div class="act-chips" id="actRng" style="margin:0"></div></div><div class="act-chips" id="actMets"></div><div class="act-read"><b id="actVal">–</b><span class="muted small" id="actSub"></span></div><div class="act-chart" id="actChart" role="group" aria-label="Daily values. Tap a bar to open that day in Track Record."></div><div class="act-axis" id="actAxis"></div><div class="act-streaks" id="actStreaks"></div><button class="btn secondary" id="trOpen" type="button" style="width:100%;margin-top:12px">Track Record</button></div>
+<div class="home-footer"><span>Made for a little more breathing room.</span><span>sandpiper.</span></div></section>
+
+ <section class="page" id="finance">
+ <div id="fnBasic">
+  <div class="pl-top"><div class="nm-toggle" id="fnMode" role="group" aria-label="Finance mode"><span class="nm-thumb" aria-hidden="true"></span><button type="button" id="fnBtnBasic" aria-pressed="true">Finance</button><button type="button" id="fnBtnPro" aria-pressed="false">Sprout</button></div></div><div class="page-title"><div><h2>Finance</h2><p>Know where your money goes.</p></div><button class="btn" data-open="transactionModal">＋ Add transaction</button></div>
+<div class="grid stats"><div class="card"><div class="stat-label">Total balance</div><div class="stat-value" id="fBalance"></div><div class="small muted">All time</div></div><div class="card"><div class="stat-label">Income</div><div class="stat-value" id="fIncome"></div><div class="trend">This month</div></div><div class="card"><div class="stat-label">Expenses</div><div class="stat-value" id="fSpent"></div><div class="small muted">This month</div></div><div class="card"><div class="stat-label">Savings rate</div><div class="stat-value" id="fRate"></div><div class="small muted">Of this month's income</div></div></div>
+<div class="grid two-col"><div class="card"><div class="card-head"><h2>Transactions</h2></div><div id="allTransactions"></div></div>
+<div class="card"><div class="card-head"><h2>Investment tracker</h2><span class="tag">Manual valuation</span></div><div class="stat-value" id="invTotal"></div><div class="small muted" id="invPL"></div><div id="invList" style="margin-top:8px"></div><button class="btn secondary" style="margin-top:12px" data-open="investModal">＋ Add investment</button><p class="small muted" style="margin-top:10px">Values are entered by you. Nothing here is investment advice.</p></div>
+<div class="card"><div class="card-head"><h2>Money guidelines</h2><span class="tag green">Learn &amp; plan</span></div><h3 style="font-size:14px">Build a safety net first</h3><p class="small muted">Work toward 3–6 months of essential expenses in an accessible emergency fund. Choose a target that fits your circumstances.</p><h3 style="font-size:14px;margin-top:20px">A simple budget framework</h3><p class="small muted">The 50/30/20 framework is a starting point: needs, wants and savings or debt repayment. Adjust it to your income and obligations.</p><h3 style="font-size:14px;margin-top:20px">Invest with a plan</h3><p class="small muted">Understand risk, fees, time horizon and liquidity. Diversification can reduce concentration risk; returns are never guaranteed. This is education, not personal financial advice.</p></div></div>
+ </div>
+ <iframe id="sproutFrame" title="Sprout finance" ></iframe>
+</section>
+
+ <section class="page" id="planner">
+ <div id="plBasic">
+  <div class="pl-top"><div class="nm-toggle" id="plMode" role="group" aria-label="Planner mode"><span class="nm-thumb" aria-hidden="true"></span><button type="button" id="plBtnBasic" aria-pressed="true">Planner</button><button type="button" id="plBtnPro" aria-pressed="false">Sandpiper</button></div></div>
+  <div class="pl-tabs" id="plTabs" role="group" aria-label="Period"><button type="button" data-p="daily" aria-pressed="true">Daily</button><button type="button" data-p="weekly" aria-pressed="false">Weekly</button><button type="button" data-p="monthly" aria-pressed="false">Monthly</button></div>
+  <div class="card"><div class="pl-row"><input type="text" id="plInp" maxlength="200" placeholder="What’s next on your mind?" aria-label="New task" autocomplete="off"><button class="btn" id="plAdd" type="button">Add</button></div></div>
+  <div class="card"><div class="card-head"><h2>Up Next</h2></div><ul class="pl-list" id="plPending"></ul></div>
+  <div class="card"><div class="card-head"><h2>Done &amp; Dusted</h2></div><ul class="pl-list" id="plDone"></ul></div>
+ </div>
+ <iframe id="plannerFrame" title="Sandpiper Pro planner" allow="autoplay"></iframe>
+</section>
+
+ <section class="page" id="zen"><div class="page-title"><div><h2>Zen Garden</h2><p>Focus, grow and move.</p></div><span class="tag green" id="gardenTag"></span></div>
+<div class="card zen-duo"><div class="zen-grid"><div class="zen-left timer-wrap"><div class="small muted" id="focusStatus">READY WHEN YOU ARE</div><div class="tabs2" id="modeTabs"><button data-mode="focus">Focus 25</button><button data-mode="short">Break 5</button><button data-mode="long">Long 15</button></div><div class="ring" id="timerRing"><div class="ring-content"><div class="tree" id="tree">🌰</div><div class="timer" id="timer">25:00</div><div class="small muted" id="modeLabel">FOCUS SESSION</div></div></div><div class="small muted" id="treeStatus"></div><div class="actions" style="justify-content:center;margin-top:18px"><button class="btn" id="startBtn">Start focus</button><button class="btn secondary" id="resetBtn">Reset</button></div><div class="small muted" style="margin-top:14px">The timer keeps its place if you leave the app. A notification tells you when time is up.</div></div>
+<div class="zen-right"><div class="card-head"><h2>Your garden</h2><span class="tag green" id="stageTag"></span></div><div style="font-size:64px;text-align:center;padding:8px" id="gardenTree"></div><div class="stat-value" style="text-align:center" id="stageName"></div><div class="small muted" style="text-align:center" id="stageSub"></div><div class="progress" style="margin:16px 0 8px"><span id="stageBar" style="width:0"></span></div><div class="small muted" id="stageNext"></div><div class="transaction" style="margin-top:14px"><div class="meta"><strong>Focus this week</strong></div><b id="fsWeek"></b></div><div class="transaction"><div class="meta"><strong>Sessions this week</strong></div><b id="fsSessions"></b></div><div class="transaction"><div class="meta"><strong>Current streak</strong><small>Consecutive days</small></div><b id="fsStreak"></b></div></div></div></div>
+<button class="card fit-open" id="fitOpen" type="button"><span class="fit-ic" aria-hidden="true">🏃</span><span class="fit-t"><strong>Fitness</strong><small>Workouts, steps, mindful phone use and your stars</small></span><span class="tag" id="fitTag">Open ›</span></button>
+<div class="card"><div class="card-head"><h2>Habits</h2><span class="tag green" id="habitTag"></span></div><div id="habitList"></div><button class="btn secondary" style="margin-top:12px" data-open="habitModal">＋ Add habit</button></div>
+</section>
+
+ <section class="page" id="notes"><div class="page-title"><div class="nm-title"><div class="nm-toggle" id="notesMode" role="group" aria-label="Notes mode"><span class="nm-thumb" aria-hidden="true"></span><button type="button" id="nmNotes" aria-pressed="true">Notes</button><button type="button" id="nmPiper" aria-pressed="false">Piper <span aria-hidden="true">✦</span> Pro</button></div></div><div class="nm-right"><span class="tag green" id="piperPill" title=""><span class="pp-dot" aria-hidden="true">●</span> <span class="pp-long">Connected to Central Database</span><span class="pp-short">Synced</span></span><button class="btn" data-open="noteModal">＋ New note</button></div></div>
+<div id="notesBody"><div class="grid two-col"><div class="card"><div class="card-head"><h2>Your notes</h2><span class="tag">On this device</span></div><div class="field"><input id="noteSearch" placeholder="Search notes..."></div><div id="notesList"></div></div>
+<div class="card"><div class="card-head"><h2>Voice notes</h2><span class="tag green">Local recording</span></div><p class="small muted">Microphone access is requested only when you tap Record. Recordings stay on this device.</p><div style="text-align:center;padding:14px"><div id="recordStatus" class="small muted">READY TO RECORD</div><div style="font-size:54px;margin:12px">🎙️</div><div class="timer" style="font-size:32px" id="recordTime">00:00</div><div class="actions" style="justify-content:center;margin-top:18px"><button class="btn" id="recordBtn">● Record</button><button class="btn secondary" id="recSave">Stop &amp; save</button><button class="btn secondary" id="recDiscard">Discard</button></div></div><div class="chips" data-chip="notes" data-optperm="microphone" style="margin-bottom:8px"></div><div id="recordings"></div></div></div></div>
+<div id="piperPane" aria-hidden="true"><iframe id="piperFrame" title="Piper Pro" allow="clipboard-read; clipboard-write"></iframe></div></section>
+
+ <section class="page" id="more"><div class="page-title"><div><h2>More</h2><p>Small tools for a more intentional everyday life.</p></div></div><div class="grid two-col">
+<div class="card"><div class="card-head"><h2>Alarm &amp; Clock</h2><span class="tag" id="alarmTag"></span></div><div class="stat-value" id="nextAlarm">No alarm</div><div class="small muted" id="nextAlarmSub"></div><div class="actions" style="margin:15px 0"><button class="btn" data-open="alarmModal">＋ Add alarm</button></div><div id="alarmList"></div><div class="chips" data-chip="alarms" style="margin-top:10px"></div><button class="btn secondary" style="margin-top:12px" id="alarmTest">Test alarm (rings in 10 s)</button></div>
+<div class="card"><div class="card-head"><h2>Calculator</h2><span class="tag">Everyday math</span></div><input id="calcDisplay" value="0" readonly aria-label="Calculator display" style="width:100%;padding:17px;background:#0d1718;color:var(--text);border:1px solid var(--line);border-radius:14px;text-align:right;font-size:25px;margin-bottom:12px"><div class="grid" style="grid-template-columns:repeat(4,1fr);gap:7px" id="calcKeys"></div></div>
+<div class="card"><div class="card-head"><h2>Sandpiper Move</h2><span class="tag" id="moveTag">Step sensor</span></div><div class="stat-value"><span id="stepNum">–</span> <span class="small muted" id="stepGoalTxt"></span></div><div class="progress"><span id="stepBar" style="width:0"></span></div><p class="small muted" id="stepNote"></p><div class="chips" data-chip="steps" style="margin-bottom:10px"></div><button class="btn secondary" id="stepBtn">Refresh steps</button></div>
+
+<div class="card"><div class="card-head"><h2>Hydration</h2><span class="tag">Daily goal</span></div><div class="stat-value"><span id="waterNum"></span> <span class="small muted" id="waterGoalTxt"></span></div><div class="progress"><span id="waterBar" style="width:0"></span></div><div class="actions" style="margin-top:14px"><button class="btn secondary" data-water="250">＋ 250 ml</button><button class="btn secondary" data-water="500">＋ 500 ml</button><button class="btn secondary" data-water="-250">Undo</button></div></div>
+<div class="card"><div class="card-head"><h2>Sleep journal</h2><span class="tag" id="sleepTag"></span></div><div class="stat-value" id="sleepNum">–</div><div class="small muted" id="sleepSub">Record your sleep and how you feel.</div><div id="sleepAuto"></div><button class="btn secondary" style="margin-top:14px" data-open="sleepModal">＋ Log sleep</button></div>
+<div class="card"><div class="card-head"><h2>Settings &amp; permissions</h2><span id="moreSettingsChip"></span></div><p class="small muted">Every setting and every permission lives in one place. Each feature shows a small status chip that links straight to what needs attention.</p><div class="actions"><button class="btn" type="button" data-ss="set">Settings</button><button class="btn secondary" type="button" data-ss="perm">Permissions</button></div></div>
+
+</div></section>
+<section class="page" id="settings">
+<div class="page-title"><div><h2>Settings</h2><p>Every setting and every permission, in one place.</p></div></div>
+<div class="tabs2 st-tabs" id="stTabs" role="tablist"><button type="button" role="tab" data-stab="perm">Permissions</button><button type="button" role="tab" data-stab="set">Settings</button></div>
+<div id="permView" hidden><div class="card"><div class="card-head"><div><h2>Permissions</h2><p class="small muted">Nothing is requested until you tap a button. State is checked live every time you come back to the app.</p></div><div class="seg"><button type="button" data-pmode="list">By permission</button><button type="button" data-pmode="feat">By feature</button></div></div><div id="permList"></div></div></div>
+<div id="setView" hidden><div class="st-wrap"><nav class="st-nav card" id="stNav" aria-label="Settings sections"></nav><div class="st-body"><div class="field"><input id="stSearch" type="search" placeholder="Search settings…" aria-label="Search settings" autocomplete="off"></div><div id="stBody"></div></div></div></div>
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+<input type="file" id="piperImportFile" accept="application/json,.json,.md,.markdown,.csv,.html,.htm" multiple hidden>
+</section>
+</main>
+</div>
+<nav class="mobile-nav" id="mobileNav"><button class="active" data-page="home"><span>⌂</span>Home</button><button data-page="finance"><span>◈</span>Finance</button><button data-page="planner"><span>▦</span>Planner</button><button data-page="zen"><span>♧</span>Zen</button><button data-page="notes"><span>▤</span>Notes</button><button data-page="more"><span>⠿</span>More</button></nav>
+
+<div class="modal" id="transactionModal"><div class="modal-box"><div class="modal-head"><h2>Add transaction</h2><button class="close" data-close="transactionModal">✕</button></div><form id="transactionForm"><div class="tabs"><button type="button" class="active" data-kind="expense">Expense</button><button type="button" data-kind="income">Income</button></div><input type="hidden" id="txKind" value="expense"><div class="field"><label>Description</label><input id="txName" required placeholder="e.g. Groceries"></div><div class="form-row"><div class="field"><label>Amount (BDT)</label><input id="txAmount" type="number" min="0.01" step="0.01" required placeholder="0"></div><div class="field"><label>Category</label><select id="txCategory"><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Salary</option><option>Savings</option><option>Other</option></select></div></div><button class="btn" style="width:100%">Save transaction</button></form></div></div>
+
+<div class="modal" id="noteModal"><div class="modal-box"><div class="modal-head"><h2>New note</h2><button class="close" data-close="noteModal">✕</button></div><form id="noteForm"><input type="hidden" id="noteId"><div class="field"><label>Title</label><input id="noteTitle" required placeholder="Give your note a title"></div><div class="field"><label>Your note</label><textarea id="noteBody" placeholder="Start writing..."></textarea></div><button class="btn" style="width:100%">Save note</button></form></div></div>
+<div class="modal" id="quickModal"><div class="modal-box"><div class="modal-head"><h2>Quick actions</h2><button class="close" data-close="quickModal">✕</button></div><div class="actions"><button class="btn" data-close="quickModal" data-open="transactionModal">Add transaction</button><button class="btn secondary" data-close="quickModal" data-go="notes">New note</button><button class="btn secondary" data-close="quickModal" data-go="zen">Start focus</button><button class="btn secondary" data-close="quickModal" data-go="planner">Add task</button></div></div></div>
+<div class="modal" id="alarmModal"><div class="modal-box"><div class="modal-head"><h2>New alarm</h2><button class="close" data-close="alarmModal" aria-label="Close">✕</button></div><form id="alarmForm"><div class="field"><label>Time</label><input type="time" id="alarmTime" value="07:00" required></div><div class="field"><label>Alarm name</label><input id="alarmName" value="Morning routine" maxlength="60"></div><div class="field"><label>Repeat (none selected = once)</label><div class="wd" id="alarmDays"><label><input type="checkbox" value="1">Sun</label><label><input type="checkbox" value="2">Mon</label><label><input type="checkbox" value="3">Tue</label><label><input type="checkbox" value="4">Wed</label><label><input type="checkbox" value="5">Thu</label><label><input type="checkbox" value="6">Fri</label><label><input type="checkbox" value="7">Sat</label></div></div><div class="field"><label>Alarm sound</label><div class="row-end"><select id="alarmTone" aria-label="Alarm sound"></select><button type="button" class="b2 sm" id="tonePrev">▶ Preview</button></div></div><p class="small muted">Plays at alarm volume, fading in gently.</p><button class="btn" style="width:100%">Save alarm</button></form></div></div>
+
+<div class="modal" id="sleepModal"><div class="modal-box"><div class="modal-head"><h2>Sleep journal</h2><button class="close" data-close="sleepModal" aria-label="Close">✕</button></div><form id="sleepForm"><div class="form-row"><div class="field"><label>Bedtime</label><input type="time" id="sleepBed" value="23:00" required></div><div class="field"><label>Wake-up</label><input type="time" id="sleepWake" value="06:30" required></div></div><div class="field"><label>How did you feel?</label><select id="sleepFeel"><option>Rested</option><option>Okay</option><option>Tired</option></select></div><button class="btn" style="width:100%">Save entry</button></form></div></div>
+<div class="modal" id="aboutModal"><div class="modal-box" style="text-align:center"><div class="logo" style="margin:0 auto 15px"><img src="logo.png" alt="Sandpiper logo"></div><div class="eyebrow">ABOUT</div><h2 style="font-size:25px;margin:5px">Sandpiper</h2><p class="muted">A little more breathing room.</p><div style="margin:25px 0"><strong>Made by Tanzil Hasan</strong><div class="small muted" style="margin-top:7px">Social Media & GitHub</div><strong style="color:var(--mint)">@vastanzil</strong></div><button class="btn secondary" data-close="aboutModal">Close</button></div></div>
+
+<div class="modal" id="habitModal"><div class="modal-box"><div class="modal-head"><h2>New habit</h2><button class="close" data-close="habitModal" aria-label="Close">✕</button></div><form id="habitForm"><div class="field"><label>Make it tiny</label><input id="habitName" required maxlength="60" placeholder="e.g. Read one page"></div><div class="field"><label>After I… (your cue)</label><input id="habitCue" maxlength="60" placeholder="e.g. pour my morning coffee"></div><button class="btn" style="width:100%">Add habit</button></form></div></div>
+<div class="modal" id="investModal"><div class="modal-box"><div class="modal-head"><h2>Add investment</h2><button class="close" data-close="investModal" aria-label="Close">✕</button></div><form id="investForm"><div class="field"><label>Name</label><input id="invName" required maxlength="60"></div><div class="field"><label>Type</label><select id="invType"><option>Stock</option><option>Mutual fund</option><option>Bond</option><option>Fixed deposit</option><option>Gold</option><option>Other</option></select></div><div class="form-row"><div class="field"><label>Amount invested</label><input id="invCost" type="number" min="0" step="0.01" required></div><div class="field"><label>Current value (manual)</label><input id="invValue" type="number" min="0" step="0.01" required></div></div><button class="btn" style="width:100%">Save</button></form></div></div>
+<div class="modal" id="confirmModal"><div class="modal-box"><p id="confirmText"></p><div class="actions" style="margin-top:16px"><button class="btn danger" id="confirmYes">Yes</button><button class="btn secondary" data-close="confirmModal">Cancel</button></div></div></div>
+<div id="fitSheet" aria-hidden="true"><iframe id="fitFrame" title="Sandpiper Fitness"></iframe></div>
+<div class="modal" id="sprProvModal"><div class="modal-box"><div class="modal-head"><h2>Choose message threads</h2><button class="close" data-close="sprProvModal">✕</button></div><p class="small muted">These senders sent messages that look like transactions. Tick the threads to add to your ledger and name the account for each. Threads you leave unticked are never read. OTPs are ignored.</p><div id="sprProvList"></div><button class="btn" id="sprProvSave" type="button" style="width:100%;margin-top:12px">Save</button></div></div>
+<div id="trSheet" aria-hidden="true" role="dialog" aria-label="Track Record"><div class="tr-scroll"><div class="tr-nav"><button id="trBack" type="button">‹ Home</button><button class="st" id="trPrev" type="button" aria-label="Previous day">‹</button><div class="tr-day"><b id="trTitle"></b><span class="muted small" id="trSub"></span></div><button class="st" id="trNext" type="button" aria-label="Next day">›</button></div><div class="tr-pick"><input type="date" id="trPick" aria-label="Jump to date"><button class="btn secondary" id="trToday" type="button">Today</button></div><div id="trBody"></div></div></div>
+<div class="modal" id="permModal"><div class="modal-box"><h2 id="permTitle">Allow?</h2><p id="permWhy" class="muted"></p><div class="actions" style="margin-top:16px"><button class="btn" type="button" id="permGo">Continue</button><button class="btn secondary" type="button" data-close="permModal">Not now</button></div></div></div>
+<div id="cardHolder" hidden><div class="card" id="dayLogCard"><div class="card-head"><div><h2>Closed days</h2><p class="small muted">Saved automatically when you press Close the day in the Planner.</p></div><button class="ghost small" id="dayCsv">Export CSV</button></div><div id="dayLog"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),N=window.SandpiperNative||null,KEY='sandpiper_state_v2';
+const def=()=>({name:'',cur:'BDT',stepGoal:10000,waterGoal:2000,catsText:'',defaultTone:'gentle_morning',backupPiper:true,autoClose:true,plannerProOn:false,sproutOn:false,plan:{log:{},open:{}},txs:[],tasks:[],notes:[],reminders:[],alarms:[],habits:[],water:{},sleep:[],invest:[],sessions:[],timer:null});
+let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
+S.alarms&&S.alarms.forEach&&S.alarms.forEach(a=>{if(!a.tone)a.tone='gentle_morning'});
+if(!S.hub||typeof S.hub!=='object')S.hub={};if(!Array.isArray(S.days))S.days=[];if(!S.hub.banked)S.hub.banked={};if(!Array.isArray(S.hub.reports))S.hub.reports=[];if(!Array.isArray(S.hub.stars))S.hub.stars=[];if(!S.stepHist||typeof S.stepHist!=='object')S.stepHist={};
+for(const k of['txs','tasks','notes','reminders','alarms','habits','sleep','invest','sessions'])if(!Array.isArray(S[k]))S[k]=[];
+if(!S.water||typeof S.water!=='object')S.water={};
+let rcT=0;const rcNotify=()=>{if(!(N&&N.remoteChanged)||rcT)return;rcT=setTimeout(()=>{rcT=0;try{N.remoteChanged()}catch(e){}},300)};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));rcNotify()}catch(e){toast('Could not save: storage unavailable.')}try{actSchedule()}catch(e){}try{sprSchedule()}catch(e){}};
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>iso(new Date());
+const pd=t=>{const[a,b,c]=t.split('-').map(Number);return new Date(a,b-1,c)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYM={BDT:'৳',USD:'$',EUR:'€'};
+const money=n=>(n<0?'−':'')+SYM[S.cur]+Math.abs(Math.round(n*100)/100).toLocaleString('en-US');
+const fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+const toast=(m,d)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),d||2800)};
+const open=id=>$(id).classList.add('open'),close=id=>$(id).classList.remove('open');
+const ask=(msg,fn)=>{$('confirmText').textContent=msg;$('confirmYes').onclick=()=>{close('confirmModal');fn()};open('confirmModal')};
+const nat=(fn,...a)=>{try{return N&&N[fn]?N[fn](...a):null}catch(e){return null}};
+/* ---------- navigation ---------- */
+const pages={settings:'Settings and permissions.',home:'A little more breathing room.',finance:'Take control of your money.',planner:'Make room for what matters.',zen:'Grow your focus, one session at a time.',notes:'A home for all your thoughts.',more:'Your everyday essentials.'};
+let cur='home';let notesMode='notes',nmT=null,nmPoll=null;const NM_KEY='sp_notes_mode';try{if(localStorage.getItem(NM_KEY)==='piper')notesMode='piper'}catch(e){}
+function go(id){cur=id;document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('active',id==='settings'&&b.dataset.ss===stTab));if(id==='settings')ssEnter();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('pageHeading').textContent=pages[id];if(id==='finance')setFinanceMode(S.sproutOn===true,false);else document.body.classList.remove('spr-full');
+if(id==='planner')setPlannerMode(S.plannerProOn===true,false);else{document.body.classList.remove('plan-full');window.scrollTo(0,0)};if(id==='more'||id==='zen')readSteps();if(id==='zen'){renderDays();pushFit()}if(id==='notes')renderRecs();piperRoute()}
+/* ---------- Notes <-> Piper Pro ---------- */
+function piperPill(){const p=$('piperPill');if(!p)return;const lg=p.querySelector('.pp-long'),sh=p.querySelector('.pp-short');let st=null;try{const r=nat('piperStatus');st=r?JSON.parse(r):null}catch(e){}
+ let cls='tag green',a='Connected to Central Database',b='Synced',t='';
+ if(!N||!N.piperStatus){cls='tag';a='Browser storage (preview)';b='Local'}
+ else if(!st||!st.ok){cls='tag bad';a='Central Database unavailable';b='Error'}
+ else{const kb=Math.max(1,Math.round((st.bytes||0)/1024));t=st.pages+' pages \u00b7 '+(kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB')}
+ p.className=cls;lg.textContent=a;sh.textContent=b;p.title=t||a}
+function flushPiper(){try{const w=$('piperFrame').contentWindow;w&&w.sandpiperFlush&&w.sandpiperFlush()}catch(e){}}
+function piperRoute(){const on=cur==='notes'&&notesMode==='piper',nb=$('notesBody'),f=$('piperFrame'),pane=$('piperPane');if(!nb||!f)return;
+ document.body.classList.toggle('piper-on',on);pane.setAttribute('aria-hidden',on?'false':'true');clearTimeout(nmT);clearInterval(nmPoll);nmPoll=null;
+ if(on){if(!f.getAttribute('src'))f.setAttribute('src','piper.html');window.scrollTo(0,0);nmT=setTimeout(()=>nb.setAttribute('inert',''),420);}
+ else{nb.removeAttribute('inert');flushPiper()}}
+function setNotesMode(m,save){notesMode=m==='piper'?'piper':'notes';if(save!==false){try{localStorage.setItem(NM_KEY,notesMode)}catch(e){}}
+ $('notesMode').classList.toggle('piper',notesMode==='piper');$('nmNotes').setAttribute('aria-pressed',String(notesMode==='notes'));$('nmPiper').setAttribute('aria-pressed',String(notesMode==='piper'));piperRoute()}
+/* ---------- reminders & alarms ---------- */
+function nextAlarm(a,from){const n=from||new Date();for(let i=0;i<8;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,a.h,a.m);if(d>n&&(!a.days.length||a.days.includes(d.getDay()+1)))return d}return null}
+function syncAlarm(a){if(!a.on){nat('cancel',a.id);return 1}const n=nextAlarm(a);a.next=n?n.getTime():0;const r=nat('schedule',JSON.stringify({id:a.id,kind:'alarm',title:a.label,h:a.h,m:a.m,days:a.days,tone:a.tone||'gentle_morning'}));return N?(Number(r)||0):a.next}
+function tickAll(){const now=Date.now();let ch=false;
+ if(typeof lastAutoDay!=='undefined'&&lastAutoDay!==today()){lastAutoDay=today();setTimeout(autoCloseCheck,3000);setTimeout(plPush,3500)}
+ S.alarms.forEach(a=>{if(!a.on||!a.next||a.next>now)return;if(!N)toast('Alarm: '+a.label+' (rings only in the Android app)');if(a.days.length){const n=nextAlarm(a);a.next=n?n.getTime():0}else a.on=false;ch=true});
+ timerCheck();if(ch){save();renderAlarms();renderHome()}}
+/* ---------- focus timer ---------- */
+const DUR={focus:1500,short:300,long:900},STAGES=[[0,'Seed','🌰'],[1,'Sprout','🌱'],[3,'Sapling','🌿'],[7,'Young bonsai','🪴'],[15,'Bonsai','🌳'],[30,'Mature bonsai','🌲']];
+/* ONE focus timer for the whole phone: in the app the state lives natively (FocusTimer) and this screen and the Focus widget are two views of it.
+   The legacy S.timer path below is only for a plain browser preview. */
+const FN=()=>!!(N&&N.focusState);
+let FSC=null,FSCt=0;
+function fstate(){const n=Date.now();if(!FSC||n-FSCt>400){try{FSC=JSON.parse(N.focusState());FSCt=n}catch(e){FSC=null}}return FSC}
+const fnow=r=>{FSC=null;try{FSC=JSON.parse(r);FSCt=Date.now()}catch(e){}};
+const T=()=>{if(FN()){const f=fstate();if(f&&f.mode)return{mode:f.mode,remain:f.remain,deadline:f.running?1:null}}return S.timer||(S.timer={mode:'focus',remain:DUR.focus,deadline:null})};
+const tRem=()=>{if(FN()){const f=fstate();if(f&&typeof f.remain==='number')return f.remain}const t=T();return t.deadline?Math.max(0,Math.ceil((t.deadline-Date.now())/1000)):t.remain};
+const tTot=()=>{if(FN()){const f=fstate();if(f&&f.total)return f.total}return DUR[T().mode]};
+function stage(){const n=S.sessions.length;let i=0;STAGES.forEach((s,k)=>{if(n>=s[0])i=k});return i}
+function timerStart(){if(FN()){try{fnow(N.focusStart(''))}catch(e){}renderTimer();return}const t=T();if(t.deadline)return;if(t.remain<=0)t.remain=DUR[t.mode];t.deadline=Date.now()+t.remain*1000;nat('schedule',JSON.stringify({id:'timer',kind:'reminder',title:t.mode==='focus'?'Focus session complete. Your tree grew.':'Break is over. Ready to focus?',at:t.deadline}));save();renderTimer()}
+function timerPause(){if(FN()){try{fnow(N.focusPause())}catch(e){}renderTimer();return}const t=T();if(!t.deadline)return;t.remain=tRem();t.deadline=null;nat('cancel','timer');save();renderTimer()}
+function timerReset(m){if(FN()){try{fnow(N.focusReset(m||''))}catch(e){}renderTimer();return}const t=T();t.mode=m||t.mode;t.remain=DUR[t.mode];t.deadline=null;nat('cancel','timer');save();renderTimer()}
+function timerCheck(){if(FN()){try{FSC=null;if(N.widgetInboxPending&&+N.widgetInboxPending()>0)widgetDrain()}catch(e){}return}const t=T();if(!t.deadline||Date.now()<t.deadline)return;t.deadline=null;if(t.mode==='focus'){S.sessions.push({ts:Date.now(),min:DUR.focus/60});t.mode=S.sessions.length%4===0?'long':'short';toast('Focus session complete. Your tree grew!')}else{t.mode='focus';toast('Break over. Ready when you are.')}t.remain=DUR[t.mode];save();renderTimer();renderZen();renderHome()}
+function streakOf(set){let n=0,d=new Date();if(!set.has(iso(d)))d.setDate(d.getDate()-1);while(set.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderTimer(){const t=T(),r=tRem(),run=!!t.deadline,tot=tTot();$('timer').textContent=fmt(r);$('timerRing').style.setProperty('--progress',((tot-r)/tot*100)+'%');
+ $('startBtn').textContent=run?'Pause':(r<tot?'Resume':(t.mode==='focus'?'Start focus':'Start break'));
+ $('focusStatus').textContent=run?(t.mode==='focus'?'FOCUS SESSION IN PROGRESS':'TAKING A BREAK'):'READY WHEN YOU ARE';
+ $('modeLabel').textContent=t.mode==='focus'?'FOCUS SESSION':'BREAK';$('tree').textContent=STAGES[stage()][2];
+ $('treeStatus').textContent=run&&t.mode==='focus'?'Stay present. Let your tree grow.':'A finished focus session helps your tree grow.';
+ document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('active',b.dataset.mode===t.mode))}
+function fitSummary(){const e=$('fitTag');if(!e)return;const D=(()=>{try{return JSON.parse(localStorage.getItem(FIT_KEY)||'null')}catch(x){return null}})();const st=steps&&steps.ok?steps.steps:null;e.textContent=st!=null?st.toLocaleString('en-US')+' steps ›':'Open ›'}
+function renderZen(){fitSummary();const n=S.sessions.length,i=stage(),st=STAGES[i],nx=STAGES[i+1],ws=Date.now()-7*864e5,wk=S.sessions.filter(x=>x.ts>=ws);
+ $('gardenTree').textContent=st[2];$('stageName').textContent=st[1];$('stageTag').textContent=st[1];$('gardenTag').textContent=n+' session'+(n===1?'':'s')+' grown';
+ $('stageSub').textContent=n+' sessions completed';$('stageBar').style.width=(nx?Math.round((n-st[0])/(nx[0]-st[0])*100):100)+'%';
+ $('stageNext').textContent=nx?(nx[0]-n)+' more session'+(nx[0]-n===1?'':'s')+' to reach '+nx[1]:'Your garden is fully grown.';
+ const m=wk.reduce((a,x)=>a+x.min,0);$('fsWeek').textContent=Math.floor(m/60)+'h '+m%60+'m';$('fsSessions').textContent=wk.length;
+ const s=streakOf(new Set(S.sessions.map(x=>iso(new Date(x.ts)))));$('fsStreak').textContent=s+' day'+(s===1?'':'s')}
+/* ---------- finance ---------- */
+const mk=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const sum=(a,f)=>a.filter(f).reduce((x,t)=>x+t.amount,0);
+function dayLabel(ts){const d=iso(new Date(ts));return d===today()?'Today':d===iso(new Date(Date.now()-864e5))?'Yesterday':new Date(ts).toLocaleDateString('en-US',{day:'2-digit',month:'short'})}
+function renderFinance(){const bal=sum(S.txs,t=>t.kind==='income')-sum(S.txs,t=>t.kind==='expense'),m=mk(),inc=sum(S.txs,t=>t.kind==='income'&&iso(new Date(t.ts)).startsWith(m)),exp=sum(S.txs,t=>t.kind==='expense'&&iso(new Date(t.ts)).startsWith(m));
+ $('fBalance').textContent=money(bal);$('fIncome').textContent=money(inc);$('fSpent').textContent=money(exp);$('fRate').textContent=inc>0?Math.round((inc-exp)/inc*1000)/10+'%':'–';
+ $('allTransactions').innerHTML=S.txs.length?S.txs.slice(0,60).map(t=>`<div class="transaction"><div class="bubble">${t.kind==='income'?'↗':'◈'}</div><div class="meta"><strong>${esc(t.name)}</strong><small>${esc(t.cat)} · ${dayLabel(t.ts)}</small></div><div class="amount ${t.kind==='income'?'positive':'negative'}">${t.kind==='income'?'+':'−'} ${money(t.amount)}</div><button class="ghost sm" data-deltx="${t.id}" aria-label="Delete">✕</button></div>`).join(''):'<div class="empty">No transactions yet. Add your first one.</div>'}
+/* ---------- notifications & alarm health ---------- */
+function askNotif(){if(N){needPerm('notifications')}else if('Notification' in window&&window.isSecureContext&&Notification.permission==='default')Notification.requestPermission()}
+function renderNotif(){renderChips()}
+function renderHealth(){refreshPerms(false)}
+/* ---------- alarms ---------- */
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function renderAlarms(){const act=S.alarms.filter(a=>a.on&&a.next).sort((a,b)=>a.next-b.next)[0];
+ $('nextAlarm').textContent=act?new Date(act.next).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'No alarm';
+ $('nextAlarmSub').textContent=act?'Next alarm · '+new Date(act.next).toLocaleDateString('en-US',{weekday:'long'}):'Add an alarm to get started.';$('alarmTag').textContent=N?'Android alarm':'Android app only';
+ $('alarmList').innerHTML=S.alarms.map(a=>`<div class="transaction"><div class="meta"><strong>${esc(a.label)}</strong><small>${pad(a.h)}:${pad(a.m)} · ${a.days.length?a.days.length===7?'Every day':a.days.map(d=>DN[d-1]).join(' '):'Once'}</small><select class="alarm-tone" data-atone="${a.id}" aria-label="Sound for ${esc(a.label)}" style="margin-top:6px">${toneOptions(a.tone,a.toneName)}</select></div><button class="ghost sm" data-aprev="${a.id}" aria-label="Preview sound">▶</button><button class="tag${a.on?' green':''}" data-alarm="${a.id}" aria-pressed="${a.on}">${a.on?'On':'Off'}</button><button class="ghost sm" data-delalarm="${a.id}" aria-label="Delete">✕</button></div>`).join('')}
+/* ---------- alarm tones ---------- */
+const TONES=[['gentle_morning','Gentle Morning'],['classic_tick','Classic Tick'],['bell','Traditional Bell'],['digital_beep','Digital Beep'],['birds','Nature / Birds'],['system','Phone default tone']];
+let newTone={tone:S.defaultTone||'gentle_morning',name:''},toneTarget=null,prevOn=false;
+function toneOptions(cur,name){cur=cur||'gentle_morning';let h=TONES.map(([v,l])=>`<option value="${v}"${cur===v?' selected':''}>${l}</option>`).join('');if(!TONES.some(x=>x[0]===cur))h+=`<option value="${esc(cur)}" selected>${esc(name||'Custom tone')}</option>`;if(N)h+='<option value="__system">Choose from phone tones…</option><option value="__file">Choose a music file…</option>';return h}
+function fillToneSelect(){const e=$('alarmTone');if(e)e.innerHTML=toneOptions(newTone.tone,newTone.name)}
+function dropFile(t){if(t&&t.startsWith('file:'))nat('deleteTone',t)}
+function resetNewTone(){dropFile(newTone.tone);newTone={tone:S.defaultTone||'gentle_morning',name:''};fillToneSelect()}
+function setAlarmTone(a,t,n){if(a.tone!==t)dropFile(a.tone);a.tone=t;a.toneName=n||'';syncAlarm(a);save();renderAlarms()}
+function preview(tone){if(!N||!N.previewTone){toast('Sound preview needs the Android app.');return}if(prevOn){nat('stopPreview');prevOn=false;return}nat('previewTone',tone);prevOn=true;clearTimeout(preview.t);preview.t=setTimeout(()=>prevOn=false,8000)}
+window.onToneChosen=j=>{let r;try{r=JSON.parse(j)}catch(e){return}const tg=toneTarget;toneTarget=null;
+ if(!r||r.cancel||r.error){if(r&&r.error)toast(r.error);renderAlarms();fillToneSelect();return}
+ if(tg==='new'){dropFile(newTone.tone);newTone={tone:r.tone,name:r.name};fillToneSelect()}else{const a=S.alarms.find(z=>z.id===tg);if(a)setAlarmTone(a,r.tone,r.name)}};
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('#alarmTone,[data-atone]'))return;const id=t.dataset.atone||null;
+ if(t.value==='__system'||t.value==='__file'){toneTarget=id||'new';nat('pickTone',t.value==='__file'?'file':'system');return}
+ if(prevOn){nat('stopPreview');prevOn=false}
+ if(id){const a=S.alarms.find(z=>z.id===id);if(a)setAlarmTone(a,t.value,'')}else{dropFile(newTone.tone);newTone={tone:t.value,name:''}}});
+/* ---------- notes & recordings ---------- */
+function renderNotes(){const q=$('noteSearch').value.trim().toLowerCase(),L=S.notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q));
+ $('notesList').innerHTML=L.length?L.map(n=>`<div class="note-item"><h3>${esc(n.title)}</h3><p>${esc(n.body).replace(/\n/g,'<br>')}</p><div class="small muted" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span>${new Date(n.ts).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span><span class="row-end"><button class="ghost sm" data-editnote="${n.id}">Edit</button><button class="ghost sm" data-delnote="${n.id}">Delete</button></span></div></div>`).join(''):'<div class="empty">'+(q?'No matching notes.':'No notes yet.')+'</div>'}
+const idb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('sandpiper',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const idbDo=async(mode,fn)=>{const db=await idb();return new Promise((ok,no)=>{const q=fn(db.transaction('rec',mode).objectStore('rec'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+let urls=[];
+const VOICE_NATIVE=()=>!!(N&&N.voiceList);
+async function voiceUpload(id,blob,title,created,dur){
+ const buf=new Uint8Array(await blob.arrayBuffer()),C=786432;let idx=0;
+ do{const part=buf.subarray(idx*C,(idx+1)*C);let bin='';
+  for(let i=0;i<part.length;i+=8192)bin+=String.fromCharCode.apply(null,part.subarray(i,i+8192));
+  if(!N.voicePut(id,idx,btoa(bin)))throw new Error('put');idx++}while(idx*C<buf.length);
+ if(!N.voiceDone(id,blob.type||'audio/webm',title,created,dur))throw new Error('done')}
+async function voiceMigrate(){/* recordings the app kept in the browser store are moved into Sandpiper/recordings, then removed from it */
+ if(!VOICE_NATIVE())return;let L=[];try{L=(await idbDo('readonly',s=>s.getAll()))||[]}catch(e){return}if(!L.length)return;
+ let have=new Set();try{JSON.parse(N.voiceList()).forEach(r=>have.add(r.id))}catch(e){}let moved=0;
+ for(const r of L){try{if(!have.has(r.id))await voiceUpload(r.id,r.blob,r.title,r.created,r.dur);await idbDo('readwrite',s=>s.delete(r.id));moved++}catch(e){}}
+ if(moved){toast(moved+' voice note'+(moved>1?'s':'')+' moved to the Sandpiper folder.',4000);renderRecs()}}
+async function renderRecs(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];let L=[];
+ if(VOICE_NATIVE()){try{L=JSON.parse(N.voiceList())}catch(e){}}else{try{L=(await idbDo('readonly',s=>s.getAll()))||[]}catch(e){}}
+ L.sort((a,b)=>b.created-a.created);
+ $('recordings').innerHTML=L.length?L.map(r=>{let player;if(VOICE_NATIVE())player=`<button class="ghost sm" data-recplay="${r.id}">▶ Play</button><audio id="aud-${r.id}" data-mime="${esc(r.mime||'audio/mp4')}" controls preload="none" hidden></audio>`;else{const u=URL.createObjectURL(r.blob);urls.push(u);player=`<audio controls preload="none" src="${u}"></audio>`}
+  return `<div class="note-item"><strong style="font-size:13px">${esc(r.title)}</strong><div class="small muted">${new Date(r.created).toLocaleString()} · ${fmt(Math.round(r.dur/1000))}</div>${player}<div class="row-end"><button class="ghost sm" data-recsave="${r.id}">${VOICE_NATIVE()?'Copy to export folder':'Save to Downloads'}</button><button class="ghost sm" data-recdel="${r.id}">Delete</button></div></div>`}).join(''):'<div class="small muted">No recordings yet.</div>'}
+async function playRec(id){const a=$('aud-'+id);if(!a)return;
+ if(!a.getAttribute('src')){toast('Loading…',1200);try{const size=+N.voiceSize(id),parts=[];for(let off=0;off<size;off+=786432){const b=N.voiceChunk(id,off,786432);if(!b)throw 0;const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);parts.push(u)}
+  const u=URL.createObjectURL(new Blob(parts,{type:a.dataset.mime||'audio/mp4'}));urls.push(u);a.src=u}catch(e){toast('Could not load the recording.');return}}
+ a.hidden=false;a.play().catch(()=>{})}
+let mr=null,chunks=[],acc=0,t0=0,rint=null,keep=true,stream=null;
+const recMs=()=>acc+(mr&&mr.state==='recording'?Date.now()-t0:0),recTick=()=>{$('recordTime').textContent=fmt(Math.floor(recMs()/1000))};
+async function recToggle(){if(mr&&mr.state==='recording'){mr.pause();acc+=Date.now()-t0;clearInterval(rint);$('recordBtn').textContent='▶ Resume';$('recordStatus').textContent='PAUSED';return}
+ if(mr&&mr.state==='paused'){mr.resume();t0=Date.now();rint=setInterval(recTick,250);$('recordBtn').textContent='Ⅱ Pause';$('recordStatus').innerHTML='<span class="rec-dot"></span>RECORDING';return}
+ if(N&&PERMS.microphone&&PERMS.microphone!=='granted'&&PERMS.microphone!=='na'){needPerm('microphone');return}
+ try{if(!navigator.mediaDevices||!window.MediaRecorder)throw 0;stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));mr=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream);
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.onstop=async()=>{const dur=acc,blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});stream.getTracks().forEach(t=>t.stop());clearInterval(rint);const wasKeep=keep;mr=null;acc=0;$('recordBtn').textContent='● Record';$('recordStatus').textContent=wasKeep?'SAVED':'DISCARDED';$('recordTime').textContent='00:00';
+   if(wasKeep&&blob.size){try{const vid=uid(),vt=Date.now(),ttl='Voice note '+new Date().toLocaleString();if(VOICE_NATIVE())await voiceUpload(vid,blob,ttl,vt,dur);else await idbDo('readwrite',s=>s.put({id:vid,title:ttl,created:vt,dur,blob}));actVoice(vid,vt);toast(VOICE_NATIVE()?'Voice note saved in the Sandpiper folder.':'Voice note saved on this device.')}catch(e){toast('Could not store the recording.')}renderRecs()}};
+  acc=0;t0=Date.now();mr.start();rint=setInterval(recTick,250);$('recordBtn').textContent='Ⅱ Pause';$('recordStatus').innerHTML='<span class="rec-dot"></span>RECORDING'}catch(e){toast('Microphone unavailable or permission denied.')}}
+function recStop(k){if(!mr||mr.state==='inactive'){toast('No active recording.');return}if(mr.state==='recording')acc+=Date.now()-t0;keep=k;mr.stop()}
+function saveFile(name,mime,blob){if(N&&N.saveFile){const fr=new FileReader();fr.onload=()=>toast(nat('saveFile',name,mime,String(fr.result).split(',')[1]||'')?'Saved: '+name:'Could not save the file.');fr.readAsDataURL(blob)}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}}
+/* ---------- habits, water, sleep, invest, steps ---------- */
+function renderMore(){const td=today(),hs=S.habits;$('habitTag').textContent=hs.length?hs.filter(h=>h.done.includes(td)).length+'/'+hs.length+' today':'Start small';
+ $('habitList').innerHTML=hs.length?hs.map(h=>{const set=new Set(h.done),s=streakOf(set);return `<div class="task${set.has(td)?' done':''}"><input type="checkbox" data-habit="${h.id}" ${set.has(td)?'checked':''} aria-label="${esc(h.name)}"><span class="task-name">${esc(h.name)}${h.cue?`<br><small class="muted">After I ${esc(h.cue)}</small>`:''}</span><span class="tag${s?' green':''}">${s} day${s===1?'':'s'}</span><button class="ghost sm" data-delhabit="${h.id}" aria-label="Delete">✕</button></div>`}).join(''):'<div class="empty">Pick one tiny habit and attach it to something you already do.</div>';
+ const w=S.water[td]||0;$('waterNum').textContent=(w/1000).toFixed(2).replace(/\.?0+$/,'')+' L';$('waterGoalTxt').textContent='/ '+(S.waterGoal/1000)+' L';$('waterBar').style.width=Math.min(100,w/S.waterGoal*100)+'%';
+ const sl=S.sleep.slice().sort((a,b)=>b.date.localeCompare(a.date)),l=sl[0];$('sleepNum').textContent=l?Math.floor(l.mins/60)+'h '+l.mins%60+'m':'–';$('sleepSub').textContent=l?'Last entry · feeling '+l.feel.toLowerCase()+(sl.length>1?' · 7-entry average '+(()=>{const a=Math.round(sl.slice(0,7).reduce((x,e)=>x+e.mins,0)/Math.min(7,sl.length));return Math.floor(a/60)+'h '+a%60+'m'})():''):'Record your sleep and how you feel.';$('sleepTag').textContent=l?l.date:'No entries';
+ const cost=S.invest.reduce((a,i)=>a+i.cost,0),val=S.invest.reduce((a,i)=>a+i.value,0);$('invTotal').textContent=money(val);$('invPL').textContent=S.invest.length?'Invested '+money(cost)+' · '+(val>=cost?'unrealized gain ':'unrealized loss ')+money(Math.abs(val-cost)):'Recorded portfolio value';
+ $('invList').innerHTML=S.invest.map(i=>`<div class="transaction"><div class="meta"><strong>${esc(i.name)}</strong><small>${esc(i.type)} · ${money(i.value)} (${i.value>=i.cost?'+':'−'}${money(Math.abs(i.value-i.cost))})</small></div><button class="ghost sm" data-delinv="${i.id}" aria-label="Delete">✕</button></div>`).join('')}
+let steps=null;
+function readSteps(){if(N&&N.readSteps)nat('readSteps');else renderSteps({ok:false,reason:'browser'})}
+function renderSteps(r){steps=r;$('stepGoalTxt').textContent='/ '+S.stepGoal.toLocaleString('en-US');const b=$('stepBtn');
+ if(r&&r.ok){$('stepNum').textContent=r.steps.toLocaleString('en-US');$('stepBar').style.width=Math.min(100,r.steps/S.stepGoal*100)+'%';$('stepNote').textContent='Counted by the step sensor since you first opened this page today. Distance is not estimated.';b.textContent='Refresh steps';$('moveTag').textContent='Live sensor'}
+ else{$('stepNum').textContent='–';$('stepBar').style.width='0';b.textContent=r&&r.reason==='permission'?'Allow activity recognition':'Refresh steps';$('stepNote').textContent=r&&r.reason==='permission'?'Permission is needed to read the step counter.':r&&r.reason==='sensor'?'This device has no step-counter sensor.':'Step counting needs the Android app.'}}
+window.onSteps=j=>{try{const r=typeof j==='string'?JSON.parse(j):j;if(r&&r.ok){const k=today();S.stepHist[k]=Math.max(S.stepHist[k]||0,r.steps);const ks=Object.keys(S.stepHist).sort();while(ks.length>400)delete S.stepHist[ks.shift()];save()}renderSteps(r);renderHome();pushFit()}catch(e){}};
+/* ---- Native storage: finance transactions live in Sandpiper's native database (the app, the Finance widget and Sprout all use that one
+   table). S.txs is only an in-memory cache of it. First run after the upgrade: what the app already holds is moved into native storage. ---- */
+function finLoad(){if(!(N&&N.finList))return;try{const L=JSON.parse(N.finList());if(L.length)S.txs=L;else if(S.txs.length)N.finReplaceAll(JSON.stringify(S.txs))}catch(e){}}
+function finReload(){if(!(N&&N.finList))return;try{S.txs=JSON.parse(N.finList());renderFinance();renderHome()}catch(e){}}
+function finSync(){if(N&&N.finReplaceAll)try{N.finReplaceAll(JSON.stringify(S.txs))}catch(e){}}
+function finPush(t){if(N&&N.finAdd)try{N.finAdd(JSON.stringify(t))}catch(e){}}
+function finDel(id){if(N&&N.finDelete)try{N.finDelete(id)}catch(e){}}
+/* Widget inbox: records the home-screen widgets wrote natively (finance, focus, voice). Imported here, then acked; ids are the same ones the
+   native side already put in the activity ledger, so nothing is counted twice, and a retry after a crash is harmless. */
+let DRAINING=false;
+async function widgetDrain(){
+ if(DRAINING||!(N&&N.widgetInboxTake))return;DRAINING=true;try{await widgetDrain1()}finally{DRAINING=false}}
+async function widgetDrain1(){
+ let rows=[];try{rows=JSON.parse(N.widgetInboxTake(50))}catch(e){return}
+ if(!rows.length)return;const ok=[];let ch=false,grew=false;
+ for(const r of rows){try{const d=r.data||{};
+  if(r.kind==='tx'){if(d.id&&+d.amount>0&&!S.txs.some(t=>t.id===d.id)){S.txs.unshift({id:String(d.id),name:String(d.name||d.cat||'Widget').slice(0,60),cat:String(d.cat||'Other'),amount:Math.round(+d.amount*100)/100,kind:d.kind==='income'?'income':'expense',ts:+d.ts||Date.now()});finPush(S.txs[0]);ch=true}ok.push(r.id)}
+  else if(r.kind==='focus'){if(+d.ts&&!S.sessions.some(x=>x.ts===+d.ts)){S.sessions.push({ts:+d.ts,min:+d.min||25});ch=true;grew=true}ok.push(r.id)}
+  else if(r.kind==='plan'){try{plLogDone(d.text,!!d.on)}catch(e){}ok.push(r.id)}
+  else if(r.kind==='voice'){ok.push(r.id)}   // voice notes are registered natively now
+  else ok.push(r.id)}catch(e){}}
+ if(ch){save();try{renderAll()}catch(e){}try{renderRecs()}catch(e){}}
+ if(grew)toast('Focus session complete. Your tree grew!');
+ if(ok.length)try{N.widgetInboxAck(JSON.stringify(ok))}catch(e){}}
+window.onNativePermission=()=>{renderHealth();readSteps();pushFit();widgetDrain()};
+/* coming back to the app: pick up what the widgets wrote (tasks ticked/added, records queued) */
+window.onAppResume=()=>{try{window.SpInsights&&SpInsights.refresh()}catch(e){}try{finReload()}catch(e){}try{renderRecs()}catch(e){}try{widgetDrain()}catch(e){}try{plLoad();plPush()}catch(e){}try{renderHome()}catch(e){}};
+setTimeout(()=>{try{if(N&&N.focusSeed)N.focusSeed(S.sessions.length)}catch(e){}widgetDrain();voiceMigrate()},1200);
+/* ---------- Day Hub: Zen + Planner + Fitness ---------- */
+const FIT_KEY='sandpiper.fitness.v1',FIT_STAR_PTS=10,FOCUS_PTS=5;
+const fitWin=()=>{const f=$('fitFrame');try{return f&&f.contentWindow&&f.contentWindow.Sandpiper?f.contentWindow:null}catch(e){return null}};
+function fitDay(date){const w=fitWin();try{w&&w.flush&&w.flush()}catch(e){}let D=null;try{D=JSON.parse(localStorage.getItem(FIT_KEY)||'null')}catch(e){}
+ const o={activeMin:0,short:0,reg:0,feed:0,starsNet:0,stars:[],workouts:[],workoutMin:0,report:null,steps:S.stepHist[date]||0};
+ if(D){(D.stars||[]).filter(e=>e&&e.date===date).forEach(e=>{o.starsNet+=+e.a||0;o.stars.push({why:e.why,a:e.a})});
+  (D.wk||[]).filter(x=>x&&x.dd===date).forEach(x=>{const m=Math.round((x.sec||0)/60);o.workouts.push({t:x.t,min:m});o.workoutMin+=m});
+  try{if(steps&&steps.ok)o.activeMin=steps.activeMin||0}catch(e){}
+  try{if(N&&N.brainrotToday){const b=JSON.parse(N.brainrotToday());o.short=b.short||0;o.reg=b.reg||0;o.feed=b.feed||0}}catch(e){}
+  o.report=(D.reports||[]).map(r=>r&&r.p).filter(p=>p&&p.date===date).sort((a,b)=>b.revision-a.revision)[0]||null}
+ if(!o.report)o.report=S.hub.reports.filter(p=>p.date===date).sort((a,b)=>b.revision-a.revision)[0]||null;
+ if(o.report&&o.report.steps>o.steps)o.steps=o.report.steps;return o}
+function zenDay(date){const L=S.sessions.filter(x=>iso(new Date(x.ts))===date);return{sessions:L.length,focusMin:L.reduce((a,x)=>a+x.min,0),totalSessions:S.sessions.length,stage:STAGES[stage()][1]}}
+var PLAN_PREV=new Map();
+function planStore(){return S.plan&&S.plan.log&&S.plan.open?S.plan:(S.plan={log:{},open:{}})}
+const SpHub={
+ /* The sparkle icon at the top of Sandpiper Pro (planner.html) calls this through planner-bridge.js. */
+ leavePro(){setPlannerMode(false)},
+ /* the leaf icon in Sprout returns to the simple Finance page */
+ leaveSprout(){setFinanceMode(false)},
+ /* Sprout just loaded: give it Sandpiper's settings and the simple Finance transactions */
+ sproutReady(){SPRFP='';sprPush();sprSmsTick()},
+ /* Sprout has saved the SMS it was given: tell the native side to erase their text */
+ smsDone(ids){try{if(ids&&ids.length&&N&&N.smsAck)N.smsAck(JSON.stringify(ids))}catch(e){}sprSmsBusy=false;setTimeout(sprSmsTick,300)},
+ /* planner.html just loaded: fill today's plan from the list (the planner keeps no plan of its own between launches) */
+ proReady(){PLINK_PREV=new Set();plPush()},
+ /* Called every few seconds by planner-bridge.js when the planner's task list changed. Completions are filed under the date
+    they were observed, so a task finished before midnight stays on that day even if the plan is still open after midnight. */
+planSnapshot(s){try{plFromPro(s)}catch(e){}
+  try{if(!s||!Array.isArray(s.tasks))return;const d=today(),P=planStore(),L=P.log[d]||(P.log[d]=[]),cur=new Map();let ch=false;
+  s.tasks.forEach(t=>{if(t&&t.n)cur.set(String(t.n),{n:String(t.n).slice(0,120),w:t.w|0,done:!!t.done,tree:!!t.tree})});
+  cur.forEach((t,n)=>{const was=PLAN_PREV.get(n),i=L.findIndex(x=>x.n===n);
+   if(t.done&&was!==true&&i<0){L.push({n,w:t.w,tree:t.tree,at:Date.now()});ch=true}
+   else if(!t.done&&was===true&&i>=0){L.splice(i,1);ch=true}});
+  PLAN_PREV=new Map([...cur].map(([n,t])=>[n,t.done]));
+  if(cur.size){const open=[...cur.values()].filter(t=>!t.done).map(t=>({n:t.n,w:t.w,tree:t.tree}));if(JSON.stringify(P.open[d]||[])!==JSON.stringify(open)){P.open[d]=open;ch=true}}
+  if(!L.length)delete P.log[d];
+  const ks=Object.keys(P.log).sort();while(ks.length>400)delete P.log[ks.shift()];
+  if(ch)save()}catch(e){}},
+ receiveReport(j){try{const p=typeof j==='string'?JSON.parse(j):j;if(!p||p.type!=='daily_report')return;if(!S.hub.reports.some(r=>r.date===p.date&&r.revision===p.revision)){S.hub.reports.push(p);if(S.hub.reports.length>120)S.hub.reports.shift();save()}}catch(e){}},
+ receiveStars(j){try{const e=typeof j==='string'?JSON.parse(j):j;if(!e||e.type!=='stars')return;S.hub.stars.push({key:e.key,amount:+e.amount||0,reason:String(e.reason||''),date:e.date,at:Date.now()});if(S.hub.stars.length>500)S.hub.stars.splice(0,S.hub.stars.length-500);save()}catch(x){}},
+ openPermission(k){return nat('openPermission',k)},
+ saveFitSettings(j){nat('setFitSettings',j)},
+ hint(m){toast(m,7000)},
+ /* One manual close per calendar day (an automatic submission never counts: it only ever covers past days). */
+ canClose(){return !S.days.some(d=>d.date===today()&&!d.auto)},
+ /* Called by the planner's Close the Day button (see planner-bridge.js). */
+ closeDay(snap){const date=today(),w=fitWin();
+  if(!SpHub.canClose())return{bonus:0,message:'Today is already closed'};   // defence in depth: the bridge already blocks this
+  try{plFromPro({tasks:snap.tasks||[]});PLINK_PREV=new Set()}catch(e){}   // tasks ticked in the last seconds count on the list too
+  try{if(N&&N.appSet)N.appSet('dayClosed',date)}catch(e){}   // the native day-end reminder stays quiet once today is closed
+  try{const P=planStore(),L=P.log[date]||(P.log[date]=[]);(snap.tasks||[]).forEach(t=>{if(t.done&&!L.some(x=>x.n===t.n))L.push({n:t.n,w:t.w,tree:!!t.tree,at:Date.now()})});P.open[date]=[];PLAN_PREV=new Map()}catch(e){}   // tasks ticked in the last seconds are not lost
+  try{if(w)w.eval('plannerPort.drain();starsPort.drain()')}catch(e){}            // 1. drain the open Fitness ports
+  const fit=fitDay(date),zen=zenDay(date),fs=Math.max(0,fit.starsNet);          // 2. collect Zen + Fitness for today
+  const b=S.hub.banked[date]||(S.hub.banked[date]={fit:0,zen:0});
+  const bonus=Math.max(0,fs-b.fit)*FIT_STAR_PTS+Math.max(0,zen.sessions-b.zen)*FOCUS_PTS; // 3. bank points once
+  b.fit=Math.max(b.fit,fs);b.zen=Math.max(b.zen,zen.sessions);
+  const prev=S.days.find(d=>d.date===date),pp=snap.pointsPlanned||0;
+  const rec={date,rev:prev?prev.rev+1:1,closedAt:Date.now(),outcome:snap.kind,
+   planner:{pointsDone:snap.pointsDone||0,pointsPlanned:pp,percent:pp?Math.round((snap.pointsDone||0)/pp*100):0,tasks:snap.tasks||[],streak:snap.streak||0,stars:snap.stars||0,mastered:snap.mastered||0},
+   zen,fitness:fit,bonusPoints:bonus,bankedTotal:(prev?prev.bankedTotal:0)+bonus};
+  S.days=S.days.filter(d=>d.date!==date);S.days.unshift(rec);S.days.sort((a,c)=>c.date.localeCompare(a.date));if(S.days.length>400)S.days.length=400;
+  save();renderDays();
+  return{bonus,message:bonus>0?'Day recorded · +'+bonus+' bonus points from Zen & Fitness':'Day recorded: Zen, Planner and Fitness saved'}}
+};
+window.SpHub=SpHub;
+/* Little brain client (on-device LLM; the app has no internet access). Embedded pages (Sprout, ...) call parent.SpBrain.run().
+   Silent by design: a failed or unavailable brain gives the caller {ok:false,error} and shows nothing. The only question the user is ever
+   asked is "pick a model file?", and only after they tapped a brain feature (opts.ask) and only if Settings > Little brain > "Ask me" is on. */
+const SpBrain={pending:{},n:0,
+ run(task,input,cb,opts){
+  if(!(N&&N.llmRun)){cb({ok:false,error:'NO_BRIDGE'});return null}
+  const id='b'+(++this.n)+'_'+Date.now();
+  this.pending[id]={cb,ask:!!(opts&&opts.ask)};
+  try{N.llmRun(task,JSON.stringify(input),id)}catch(e){delete this.pending[id];cb({ok:false,error:'ENGINE'})}
+  return id},
+ cancel(id){try{if(N&&N.llmCancel)N.llmCancel(id)}catch(e){}delete this.pending[id]},
+ enabled(key){try{return !!(N&&N.appGet&&N.appGet(key)==='true')}catch(e){return false}},
+ askForModel(){ask('This feature needs a model file on your phone. Choose one now? It is copied into Sandpiper\u2019s private storage. Nothing is downloaded or sent anywhere.',()=>{try{N.llmImportPick()}catch(e){}})}};
+window.SpBrain=SpBrain;
+window.onLlmResult=function(id,json){const p=SpBrain.pending[id];delete SpBrain.pending[id];if(!p)return;
+ let o;try{o=JSON.parse(json)}catch(e){o={ok:false,error:'ENGINE'}}
+ if(!o.ok&&o.error==='NO_PROVIDER'&&o.mayAsk&&p.ask)SpBrain.askForModel();
+ try{p.cb(o)}catch(e){}};
+window.onLlmProgress=function(json){let o;try{o=JSON.parse(json)}catch(e){return}if(!o.done)return;
+ const m={OK_READY:'Model ready.',OK_STORED:'Model saved. This version of Sandpiper has no engine to run it yet, so the normal rules stay in use.',ALREADY:'That model is already added.',TOO_BIG:'That file is too large.',NO_SPACE:'Not enough free space on the phone.',HASH_MISMATCH:'The file does not match its checksum.',NOT_A_MODEL:'That file is not a supported model.',IO:'Could not read that file.'};
+ toast(m[o.code]||'Done.',5000);try{renderSettingsBody()}catch(e){}};
+const OUT={win:'Strong day',part:'Partial day',none:'Quiet day',auto:'Submitted automatically'};
+function renderDays(){const el=$('dayLog');if(!el)return;
+ el.innerHTML=S.days.length?S.days.slice(0,30).map(d=>`<div class="transaction" style="align-items:flex-start"><div class="meta"><strong>${esc(new Date(d.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))} · ${esc(OUT[d.outcome]||d.outcome)}</strong><small>${d.auto&&!d.planner.pointsPlanned?'Planner not recorded':`Planner ${d.planner.pointsDone}/${d.planner.pointsPlanned} pts (${d.planner.percent}%)`} · ${d.planner.tasks.filter(t=>t.done).length}/${d.planner.tasks.length} tasks</small><small>Zen ${d.zen.sessions} session${d.zen.sessions===1?'':'s'}, ${d.zen.focusMin} min · Fitness ${d.fitness.workouts.length} workout${d.fitness.workouts.length===1?'':'s'}, ${d.fitness.steps.toLocaleString('en-US')} steps, ${d.fitness.starsNet}★${d.fitness.short?' · '+d.fitness.short+' short videos':''}</small></div><span class="tag${d.bonusPoints?' green':''}">+${d.bankedTotal}</span></div>`).join(''):'<div class="empty">No closed days yet. Press “Close the day” in your Planner and everything from Zen, Planner and Fitness is saved here.</div>'}
+function daysCSV(){if(!S.days.length){toast('No closed days to export yet.');return}
+ const rows=[['Date','Outcome','Planner points done','Planner points planned','Tasks done','Tasks total','Streak','Focus sessions','Focus minutes','Workouts','Workout minutes','Steps','Fitness stars','Bonus points banked'],...S.days.map(d=>[d.date,d.outcome,d.planner.pointsDone,d.planner.pointsPlanned,d.planner.tasks.filter(t=>t.done).length,d.planner.tasks.length,d.planner.streak,d.zen.sessions,d.zen.focusMin,d.fitness.workouts.length,d.fitness.workoutMin,d.fitness.steps,d.fitness.starsNet,d.bankedTotal])];
+ saveFile('sandpiper-closed-days.csv','text/csv',new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}))}
+/* ---------- Fitness frame: native data in ---------- */
+/* Every setter on the Fitness page redraws its whole screen, so push only what actually changed, never while the
+   page is being touched, and at most every 30 s. (Pushing everything every few seconds made the page flash and shake.) */
+let lastPush={},pushT=null;
+function pushFit(){const w=fitWin();if(!w)return;
+ if(w.__lastTouch&&Date.now()-w.__lastTouch<2500){clearTimeout(pushT);pushT=setTimeout(pushFit,2600);return}
+ const S2=w.Sandpiper,send=(k,v,fn)=>{const j=JSON.stringify(v);if(lastPush[k]===j)return;lastPush[k]=j;try{fn(v)}catch(e){}};
+ try{if(N&&N.permState)send('perm',JSON.parse(N.permState()),v=>S2.setPermissions(v))}catch(e){}
+ try{if(steps&&steps.ok){send('act',{steps:steps.steps,activeMin:steps.activeMin||0},v=>S2.setActivity(v));if(Array.isArray(steps.history))send('hist',steps.history,v=>S2.setHistory(v))}}catch(e){}
+ try{if(N&&N.brainrotToday)send('br',JSON.parse(N.brainrotToday()),v=>S2.setBrainrot(v))}catch(e){}
+ try{let D=null;try{D=JSON.parse(localStorage.getItem(FIT_KEY)||'null')}catch(e){}if(D&&D.set&&N&&N.setFitSettings){const j=JSON.stringify(D.set);if(lastPush.set!==j){lastPush.set=j;N.setFitSettings(j)}}}catch(e){}}
+let fitT=null;
+function openFit(){const sh=$('fitSheet');sh.classList.add('open');sh.setAttribute('aria-hidden','false');readSteps();pushFit();clearInterval(fitT);fitT=setInterval(()=>{readSteps();pushFit()},30000)}
+function closeFit(){const sh=$('fitSheet');sh.classList.remove('open');sh.setAttribute('aria-hidden','true');clearInterval(fitT);fitT=null;renderHome()}
+function fitBack(){try{const w=fitWin();if(w&&w.Sandpiper.handleBack&&w.Sandpiper.handleBack())return}catch(e){}closeFit()}
+function initFit(){const f=$('fitFrame');if(!f||f.getAttribute('src'))return;f.addEventListener('load',()=>{lastPush={};try{const w=fitWin();w&&w.flush&&w.flush()}catch(e){}reconcile();pushFit()});f.setAttribute('src','fitness.html')}
+/* ---------- home ---------- */
+function planRem(){let L=[];try{L=JSON.parse(localStorage.getItem('sandpiper_reminders')||'[]')}catch(e){}if(!Array.isArray(L))return[];const n=Date.now();return L.filter(r=>r&&!r.done&&r.date&&new Date(r.date+'T'+(r.time||'09:00')+':00').getTime()>=n).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
+function renderHome(){const h=new Date().getHours(),td=today();$('greeting').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(S.name?', '+S.name:'')+'.';
+ $('homeDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toUpperCase();$('dateLabel').textContent=$('homeDate').textContent;
+ const L=['Take today at your own pace.','A little progress is still progress.','Make space for what matters.','You do not have to do it all today.'];$('dailyLine').textContent=L[new Date().getDate()%L.length];
+ $('balance').textContent=money(sum(S.txs,t=>t.kind==='income')-sum(S.txs,t=>t.kind==='expense'));$('todaySpend').textContent=money(sum(S.txs,t=>t.kind==='expense'&&iso(new Date(t.ts))===td))+' spent today';
+ const pr=planRem(),nr=pr[0],hd=S.habits.filter(x=>x.done.includes(td)).length;
+ const row=(i,a,b,t)=>`<div class="rhythm-row"><span class="rhythm-icon">${i}</span><span class="rhythm-copy"><strong>${a}</strong><small>${b}</small></span><span class="tag">${t}</span></div>`;
+ $('rhythm').innerHTML=row('✦','Open your planner','Plan today, light a star',pr.length+' reminder'+(pr.length===1?'':'s'))+row('◷',nr?esc(nr.title):'Nothing urgent',nr?new Date(nr.date+'T'+(nr.time||'09:00')+':00').toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'Enjoy the space',nr?'Next':'Clear')+row('↗',S.habits.length?'Tiny habits':'Start a tiny habit',S.habits.length?hd+' of '+S.habits.length+' done today':'Add one in More',S.habits.length?Math.round(hd/S.habits.length*100)+'%':'New');
+ $('homeTree').textContent=STAGES[stage()][2];$('gardenLine').textContent=S.sessions.length?STAGES[stage()][1]+' · '+S.sessions.length+' sessions grown':'Your first seed is waiting.';
+document.querySelectorAll('.avatar').forEach(a=>a.textContent=(S.name||'•').charAt(0).toUpperCase());renderActivity()}
+/* ---------- calculator ---------- */
+let expr='',justEq=false;const OPS='+−×÷';
+function calc(k){const d=$('calcDisplay');
+ if(k==='C'){expr='';justEq=false}
+ else if(k==='⌫'){expr=justEq?'':expr.slice(0,-1);justEq=false}
+ else if(k==='='){if(!expr)return;try{const f=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!/^[0-9+\-*/.% ]+$/.test(f))throw 0;const v=Function('"use strict";return ('+f.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)')+')')();if(!Number.isFinite(v))throw 0;expr=String(parseFloat(v.toPrecision(12)));justEq=true}catch(e){d.value='Error';expr='';return}}
+ else{if(justEq&&!OPS.includes(k)&&k!=='%')expr='';justEq=false;if(OPS.includes(k)){if(!expr&&k!=='−')return;if(OPS.includes(expr.slice(-1)))expr=expr.slice(0,-1)}if(k==='.'){const last=expr.split(/[+−×÷]/).pop();if(last.includes('.'))return}expr+=k}
+ d.value=expr||'0'}
+/* ---------- csv / backup ---------- */
+const cell=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+function exportCSV(){if(!S.txs.length){toast('No transactions to export yet.');return}const rows=[['Date','Description','Category','Type','Amount','Currency'],...S.txs.map(t=>[iso(new Date(t.ts)),t.name,t.cat,t.kind,t.amount,S.cur])];saveFile('sandpiper-transactions.csv','text/csv',new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}))}
+/* ---------- events ---------- */
+(function(){const b=document.getElementById('themeBtn');if(!b)return;b.addEventListener('click',()=>{const r=document.documentElement,cur=r.getAttribute('data-theme')==='light'?'light':'dark',next=cur==='dark'?'light':'dark';r.setAttribute('data-theme',next);try{localStorage.setItem('sp-theme',next)}catch(e){}})})();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-page],[data-go],[data-open],[data-close],[data-toast],[data-mode],[data-water],[data-deltx],[data-alarm],[data-delalarm],[data-editnote],[data-delnote],[data-habit],[data-delhabit],[data-aprev],[data-delinv],[data-recsave],[data-recdel],[data-recplay],[data-ss],[data-stab],[data-pmode],[data-pgrant],[data-ssperm],[data-sact],[data-sfeat]');if(!t)return;const D=t.dataset;
+ if(D.page||D.go)go(D.page||D.go);if(D.open){if(D.close)close(D.close);if(D.open==='alarmModal')resetNewTone();open(D.open)}else if(D.close)close(D.close);if(D.toast)toast(D.toast);
+ if(D.mode){timerReset(D.mode)}
+ if(D.ss){openSettings(D.ss);return}
+ if(D.stab){stTab=D.stab;ssEnter();return}
+ if(D.pmode){pMode=D.pmode;renderPerms();return}
+ if(D.pgrant){permAct(D.pgrant);return}
+ if(D.ssperm){openSettings('perm',D.ssperm);return}
+ if(D.sact){const d=REG&&REG.settings.find(x=>x.id===D.sact);if(d&&ACT[d.key])ACT[d.key]();return}
+ if(D.sfeat){stFeat=D.sfeat;stQuery='';const q=$('stSearch');if(q)q.value='';renderSettingsNav();renderSettingsBody();return}
+ if(D.water){const k=today();S.water[k]=Math.max(0,(S.water[k]||0)+ +D.water);save();renderMore()}
+ if(D.deltx){ask('Delete this transaction?',()=>{S.txs=S.txs.filter(z=>z.id!==D.deltx);finDel(D.deltx);save();renderFinance();renderHome()})}
+ if(D.alarm){const a=S.alarms.find(z=>z.id===D.alarm);if(a){a.on=!a.on;const t=syncAlarm(a);if(a.on&&N&&!t){a.on=false;toast('Could not schedule this alarm.')}save();renderAlarms()}}
+ if(D.delalarm){nat('cancel',D.delalarm);dropFile((S.alarms.find(z=>z.id===D.delalarm)||{}).tone);S.alarms=S.alarms.filter(z=>z.id!==D.delalarm);save();renderAlarms()}
+ if(D.editnote){const n=S.notes.find(z=>z.id===D.editnote);if(n){$('noteId').value=n.id;$('noteTitle').value=n.title;$('noteBody').value=n.body;open('noteModal')}}
+ if(D.delnote){ask('Delete this note?',()=>{S.notes=S.notes.filter(z=>z.id!==D.delnote);save();renderNotes()})}
+ if(D.habit){const h=S.habits.find(z=>z.id===D.habit),k=today();if(h){h.done=t.checked?[...new Set([...h.done,k])]:h.done.filter(x=>x!==k);save();renderMore();renderHome()}}
+ if(D.delhabit){ask('Delete this habit and its streak?',()=>{S.habits=S.habits.filter(z=>z.id!==D.delhabit);save();renderMore();renderHome()})}
+ if(D.aprev){const a=S.alarms.find(z=>z.id===D.aprev);if(a)preview(a.tone);return}
+ if(D.delinv){S.invest=S.invest.filter(z=>z.id!==D.delinv);save();renderMore()}
+ if(D.recplay){playRec(D.recplay)}
+ if(D.recdel){ask('Delete this recording?',async()=>{try{if(VOICE_NATIVE())N.voiceDelete(D.recdel);else await idbDo('readwrite',s=>s.delete(D.recdel));if(N&&N.activityDelete)N.activityDelete('voice:'+D.recdel)}catch(x){}renderRecs()})}
+ if(D.recsave&&VOICE_NATIVE()){const n=N.voiceExport(D.recsave);toast(n?'Copied to Sandpiper/export: '+n:'Could not copy the recording.',4000)}
+ else if(D.recsave){idbDo('readonly',s=>s.get(D.recsave)).then(r=>{if(r)saveFile('sandpiper-voice-'+r.id+(/mp4/.test(r.blob.type)?'.m4a':'.webm'),r.blob.type||'audio/webm',r.blob)})}});
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+const form=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();fn();e.target.reset&&e.target.reset()});
+form('transactionForm',()=>{const a=parseFloat($('txAmount').value),n=$('txName').value.trim();if(!(a>0)||!Number.isFinite(a)||!n){toast('Enter a description and an amount above zero.');return}{const tx={id:uid(),name:n,cat:$('txCategory').value,amount:Math.round(a*100)/100,kind:$('txKind').value,ts:Date.now()};S.txs.unshift(tx);finPush(tx)}save();renderFinance();renderHome();close('transactionModal');toast('Transaction saved.')});
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));$('txKind').value=b.dataset.kind});
+form('noteForm',()=>{const id=$('noteId').value,t=$('noteTitle').value.trim(),b=$('noteBody').value;if(!t)return;if(id){const n=S.notes.find(z=>z.id===id);if(n){n.title=t;n.body=b}}else S.notes.unshift({id:uid(),title:t,body:b,ts:Date.now()});$('noteId').value='';save();renderNotes();close('noteModal');toast('Note saved.')});
+$('noteForm').addEventListener('reset',()=>setTimeout(()=>$('noteId').value='',0));
+form('alarmForm',()=>{const[h,m]=$('alarmTime').value.split(':').map(Number);if(isNaN(h))return;const a={id:'a'+uid(),label:$('alarmName').value.trim()||'Alarm',h,m,days:[...document.querySelectorAll('#alarmDays input:checked')].map(x=>+x.value),on:true,next:0,tone:newTone.tone,toneName:newTone.name};newTone={tone:S.defaultTone||'gentle_morning',name:''};askNotif();S.alarms.push(a);const t=syncAlarm(a);save();renderAlarms();fillToneSelect();close('alarmModal');toast(t?'Alarm set for '+new Date(t).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})+'.':'Could not schedule this alarm. Check alarm settings below.')});
+form('sleepForm',()=>{const[b1,b2]=$('sleepBed').value.split(':').map(Number),[w1,w2]=$('sleepWake').value.split(':').map(Number);let mins=(w1*60+w2)-(b1*60+b2);if(mins<=0)mins+=1440;S.sleep.push({date:today(),mins,feel:$('sleepFeel').value});save();renderMore();close('sleepModal');toast('Sleep entry saved.')});
+form('habitForm',()=>{const n=$('habitName').value.trim();if(!n)return;S.habits.push({id:uid(),name:n,cue:$('habitCue').value.trim(),done:[]});save();renderMore();renderHome();close('habitModal')});
+form('investForm',()=>{const c=parseFloat($('invCost').value),v=parseFloat($('invValue').value),n=$('invName').value.trim();if(!n||!(c>=0)||!(v>=0)){toast('Enter a name and valid amounts.');return}S.invest.push({id:uid(),name:n,type:$('invType').value,cost:c,value:v});save();renderMore();close('investModal')});
+$('noteSearch').addEventListener('input',renderNotes);if($('csvBtn'))$('csvBtn').onclick=exportCSV;$('restoreFile').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
+$('alarmTest').onclick=()=>{askNotif();if(!N){toast('Test alarms need the Android app.');return}const t=Number(nat('testAlarm',(S.alarms.find(a=>a.on)||S.alarms[0]||{}).tone||'gentle_morning'))||0;toast(t?'Test alarm rings in 10 seconds. Lock your screen to test that too.':'Could not schedule the test alarm.')};$('startBtn').onclick=()=>T().deadline?timerPause():timerStart();$('resetBtn').onclick=()=>timerReset();
+$('recordBtn').onclick=recToggle;$('recSave').onclick=()=>recStop(true);$('recDiscard').onclick=()=>recStop(false);
+$('stepBtn').onclick=()=>{if(steps&&steps.reason==='permission')needPerm('activity');else readSteps()};
+const keys=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='];
+keys.forEach(k=>{const b=document.createElement('button');b.className='btn secondary';b.textContent=k;b.style.padding='13px 5px';if(k==='0')b.style.gridColumn='span 2';b.onclick=()=>calc(k);$('calcKeys').append(b)});
+function triple(el){let n=0,tm;el.addEventListener('click',()=>{n++;clearTimeout(tm);if(n>=3){n=0;open('aboutModal')}else tm=setTimeout(()=>n=0,850)})}
+$('stSearch').addEventListener('input',e=>{stQuery=e.target.value.trim().toLowerCase();if(stQuery&&stTab!=='set'){stTab='set';ssEnter()}else{renderSettingsNav();renderSettingsBody()}});
+document.addEventListener('change',e=>{const t=e.target,id=t.dataset&&t.dataset.sid;if(!id||!REG)return;const d=REG.settings.find(x=>x.id===id);if(d)setSetting(d,t.type==='checkbox'?t.checked:t.value)});
+triple($('brandLogo'));triple($('homeLogo'));
+window.sandpiperBack=()=>{if(window.SpAssist&&SpAssist.back())return true;if($('trSheet').classList.contains('open')){closeTR();return true}if($('fitSheet').classList.contains('open')){fitBack();return true}if(cur==='finance'&&fnPro){try{const w=$('sproutFrame').contentWindow,sh=w.document.getElementById('addSheet');if(sh&&sh.classList.contains('open')){w.closeAdd();return true}}catch(e){}setFinanceMode(false);return true}if(cur==='planner'){try{const d=$('plannerFrame').contentDocument,o=d&&d.getElementById('ov');if(o&&o.classList.contains('on')){d.getElementById('cl').click();return true}}catch(e){}if(plPro){setPlannerMode(false);return true}}if(cur==='notes'&&notesMode==='piper'){try{const w=$('piperFrame').contentWindow;if(w&&w.sandpiperBack&&w.sandpiperBack())return true}catch(e){}}const m=document.querySelector('.modal.open');if(m){m.classList.remove('open');return true}if(cur!=='home'){go('home');return true}return false};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoCloseCheck();plPush();sprSmsTick();tickAll();renderTimer();renderHealth();renderHome()}});
+/* ---------- Settings & Permissions (everything below is driven by features.json) ---------- */
+const FIT_KEY2='sandpiper.fitness.v1',DEF_CATS='Food, Transport, Shopping, Bills, Health, Salary, Savings, Other';
+let REG=null,PERMS={},stTab='set',stFeat='general',pMode='list',stQuery='',permFocus=null;
+const regPerm=id=>REG&&REG.permissions.find(p=>p.id===id),regFeat=id=>REG&&REG.features.find(f=>f.id===id);
+const permState=id=>PERMS[id]||'unknown';
+const permOK=id=>{if(!N)return true;const s=permState(id);return s==='granted'||s==='na'||s==='unknown'};
+const parseCats=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).slice(0,30);
+const cats=()=>{const l=parseCats(S.catsText);return l.length?l:parseCats(DEF_CATS)};
+function fillCats(){const e=$('txCategory');if(!e)return;const c=e.value;e.innerHTML=cats().map(x=>`<option>${esc(x)}</option>`).join('');if(cats().includes(c))e.value=c}
+/* --- permissions: live state, shared "why" sheet, one action per row --- */
+function refreshPerms(log){
+ if(N&&N.permissions){try{const m={};JSON.parse(N.permissions(!!log)).forEach(x=>m[x.id]=x.state);PERMS=m}catch(e){}}else PERMS={};
+ renderChips();if(cur==='settings'){renderPerms();renderSettingsBody()}}
+const HINT={accessibility:'Open Sandpiper Brainy in the list and turn it on. If the switch is greyed out: App info > ⋮ menu > Allow restricted settings, then try again.',overlay:'Find Sandpiper and turn on “Allow display over other apps”.',usage:'Choose Sandpiper and turn on “Permit usage access”.',exact_alarm:'Allow Sandpiper to set alarms and reminders.',full_screen:'Allow Sandpiper to show full-screen notifications.',battery:'Choose Sandpiper and set it to “Not optimised” or “Unrestricted”.',notifications:'Turn notifications on for Sandpiper.'};
+function permAct(id){
+ if(!N){toast('Permissions are managed in the Android app.');return}
+ const r=nat('permissionAction',id);
+ if(r==='opened'&&HINT[id])toast(HINT[id],7000);else if(r==='appinfo')toast('Android will not ask again. Turn it on in App info, then come back.',6500);
+ setTimeout(()=>refreshPerms(true),900)}
+function needPerm(id,then){
+ const p=regPerm(id);if(!N||!p){if(then)then();return}
+ const s=permState(id);if(s==='granted'||s==='na'||s==='unknown'){if(then)then();return}
+ $('permTitle').textContent='Allow '+p.label+'?';
+ $('permWhy').textContent=p.enables+(s==='permanently_denied'?' Android will not ask again, so this opens App info where you can allow it.':s==='special'?' This opens the exact Android settings page for it.':'');
+ $('permGo').onclick=()=>{close('permModal');permAct(id)};open('permModal')}
+/* --- status chips on feature pages (required permissions only; optional ones never look like errors) --- */
+const missingReq=fid=>{const f=regFeat(fid);return f?f.requires.filter(id=>!permOK(id)):[]};
+function renderChips(){document.querySelectorAll('[data-chip]').forEach(el=>{
+ const f=regFeat(el.dataset.chip);if(!REG||!f||!N){el.innerHTML='';return}
+ if(el.dataset.optperm){const id=el.dataset.optperm;el.innerHTML=permOK(id)?'':`<button class="chip" type="button" data-ssperm="${id}">${esc(regPerm(id).label)} is off · Allow</button>`;return}
+ const miss=missingReq(f.id);
+ el.innerHTML=miss.length?`<button class="chip warn" type="button" data-ssperm="${miss[0]}">Needs ${esc(regPerm(miss[0]).label)}${miss.length>1?' +'+(miss.length-1):''} · Fix</button>`:'<span class="chip ok">✓ Ready</span>'});
+ const n=REG?REG.features.reduce((a,f)=>a+missingReq(f.id).length,0):0,m=$('moreSettingsChip');if(m)m.innerHTML=n&&N?`<span class="chip warn">${n} item${n===1?'':'s'} need attention</span>`:'<span class="chip ok">✓ All set</span>'}
+/* --- Permissions panel --- */
+const PSTL={granted:['Granted','ok'],not_granted:['Not granted','warn'],permanently_denied:['Permanently denied','bad'],special:['Special access','warn'],na:['Not applicable on this device',''],unknown:['Checking…','']};
+const usedBy=id=>REG.features.filter(f=>f.requires.includes(id)||f.optional.includes(id));
+function permBtn(p){const s=permState(p.id);if(!N)return'';
+ return s==='not_granted'?`<button class="b2 sm" type="button" data-pgrant="${p.id}">Grant</button>`:s==='permanently_denied'?`<button class="b2 sm" type="button" data-pgrant="${p.id}">Open App info</button>`:s==='special'?`<button class="b2 sm" type="button" data-pgrant="${p.id}">Open settings</button>`:''}
+function permRow(p,tag){const s=permState(p.id),[lab,cls]=PSTL[s]||PSTL.unknown;
+ return `<div class="prow${permFocus===p.id?' focus':''}" id="prow-${p.id}"><div class="pmeta"><strong>${esc(p.label)}</strong>${tag?` <span class="tag${tag==='Required'?' green':''}">${tag}</span>`:''}<small>${esc(p.enables)}</small>${tag?'':`<small>Used by: ${usedBy(p.id).map(f=>esc(f.label)+(f.requires.includes(p.id)?'':' (optional)')).join(', ')}</small>`}</div><div class="pctl"><span class="pill ${cls}">${lab}</span>${permBtn(p)}</div></div>`}
+function renderPerms(){const el=$('permList');if(!el||!REG)return;
+ document.querySelectorAll('[data-pmode]').forEach(b=>b.classList.toggle('active',b.dataset.pmode===pMode));
+ if(!N){el.innerHTML='<div class="empty">Permissions are managed in the Android app. This preview has nothing to grant.</div>';return}
+ if(pMode==='feat'){
+  el.innerHTML=REG.features.filter(f=>f.requires.length||f.optional.length).map(f=>{const miss=missingReq(f.id);
+   return `<div class="pgroup"><h3>${esc(f.label)} <span class="small ${miss.length?'warnt':'muted'}">${miss.length?'Needs: '+miss.map(i=>esc(regPerm(i).label)).join(', '):'Ready'}</span></h3>${f.requires.map(i=>permRow(regPerm(i),'Required')).join('')}${f.optional.map(i=>permRow(regPerm(i),'Optional')).join('')}</div>`}).join('')}
+ else{const grp=(k,title,note)=>{const L=REG.permissions.filter(p=>p.kind===k);return `<div class="pgroup"><h3>${title}</h3>${note?`<p class="small muted">${note}</p>`:''}${L.map(p=>permRow(p)).join('')}</div>`};
+  el.innerHTML=grp('runtime','Asked in a pop-up','Android shows a system prompt when you tap Grant.')+grp('special','Special access','Each opens the exact Android settings page. Sandpiper re-checks when you return.')+`<details class="pgroup"><summary><h3 style="display:inline">Granted when installed</h3></summary><p class="small muted">Nothing to turn on. Listed so every permission is visible.</p>${REG.permissions.filter(p=>p.kind==='install').map(p=>permRow(p)).join('')}</details>`}
+ if(permFocus){const r=$('prow-'+permFocus);if(r&&r.scrollIntoView)r.scrollIntoView({block:'center'});setTimeout(()=>{permFocus=null;document.querySelectorAll('.prow.focus').forEach(x=>x.classList.remove('focus'))},2600)}}
+/* --- settings adapters: one reader/writer per store. The registry says which store each setting lives in --- */
+const typed=(d,raw)=>{if(raw===null||raw===undefined)return undefined;
+ if(d.type==='toggle')return raw===true||raw==='true';
+ if(d.type==='number'){const n=Number(raw);return Number.isFinite(n)?n:undefined}
+ if(d.type==='choice'){const o=(d.options||[]).find(x=>String(x[0])===String(raw));return o?o[0]:undefined}
+ return String(raw)};
+function fitSet(){try{const D=JSON.parse(localStorage.getItem(FIT_KEY2)||'null');return D&&D.set&&typeof D.set==='object'?D.set:null}catch(e){return null}}
+function fitWrite(key,v){const w=fitWin();
+ if(w){try{w.eval('D.set['+JSON.stringify(key)+']='+JSON.stringify(v)+';flush();refresh()')}catch(e){}}
+ else{try{const D=JSON.parse(localStorage.getItem(FIT_KEY2)||'null');if(D&&D.set){D.set[key]=v;localStorage.setItem(FIT_KEY2,JSON.stringify(D))}}catch(e){}}
+ const c=fitSet();if(c&&N&&N.setFitSettings){N.setFitSettings(JSON.stringify(c));lastPush.set=JSON.stringify(c)}}
+const LEG={
+ state:{get:d=>d.key==='catsText'?(S.catsText||DEF_CATS):S[d.key],set:(d,v)=>{S[d.key]=v;save();if(d.alsoFit)fitWrite(d.alsoFit,v)}},
+ notesmode:{get:()=>notesMode,set:(d,v)=>setNotesMode(v)},
+ island:{get:d=>N&&N.islandGet?N.islandGet(d.key):null,set:(d,v)=>N&&N.islandSet?N.islandSet(d.key,String(v)):false},
+ app:{get:d=>N&&N.appGet?N.appGet(d.key):null,set:(d,v)=>N&&N.appSet?N.appSet(d.key,String(v)):false},
+ fit:{get:d=>{const s=fitSet();return s&&d.key in s?s[d.key]:null},set:(d,v)=>fitWrite(d.key,v)}};
+const central=d=>N&&N.settingGet?typed(d,N.settingGet(d.feature,d.id)):undefined;
+/* Reads: settings with authority "store" show the live store (Fitness and Brainy can change them from their own screens);
+   authority "central" settings read the central database first and fall back to the old store (dual-read). */
+function getSetting(d){const L=LEG[d.store];let v;
+ if(d.authority==='store'||!(N&&N.settingGet))v=L?typed(d,L.get(d)):undefined;
+ else{v=central(d);if(v===undefined)v=L?typed(d,L.get(d)):undefined}
+ if(v===undefined)v=central(d);if(v===undefined)v=d.default;return v}
+function coerce(d,raw){
+ if(d.type==='toggle')return{ok:true,v:!!raw};
+ if(d.type==='number'){const n=Number(raw);if(raw===''||!Number.isFinite(n))return{err:'Enter a number.'};const lo=d.min!==undefined?d.min:-Infinity,hi=d.max!==undefined?d.max:Infinity;if(n<lo||n>hi)return{err:'Enter a value from '+lo+' to '+hi+'.'};return{ok:true,v:Math.round(n)}}
+ if(d.type==='choice'){const o=(d.options||[]).find(x=>String(x[0])===String(raw));return o?{ok:true,v:o[0]}:{err:'Choose one of the options.'}}
+ if(d.type==='text'){let s=String(raw).trim();if(d.max)s=s.slice(0,d.max);if(d.pattern&&!new RegExp(d.pattern).test(s))return{err:'That is not a valid value.'};if(d.id==='finance.categories'&&!parseCats(s).length)return{err:'Add at least one category.'};return{ok:true,v:s}}
+ return{err:'This cannot be edited.'}}
+function cross(d,v){if(!['fit.warn1','fit.warn2','fit.daily'].includes(d.id))return null;
+ const g=id=>id===d.id?v:getSetting(REG.settings.find(s=>s.id===id));
+ return g('fit.warn1')<=g('fit.warn2')&&g('fit.warn2')<=g('fit.daily')?null:'Warnings must go up: first ≤ strong ≤ daily limit.'}
+function afterSet(d,v){
+ if(d.id==='finance.currency')renderAll();else if(d.id==='general.name')renderHome();else if(d.id==='finance.categories')fillCats();
+ else if(d.id==='steps.goal'){renderSteps(steps);renderHome()}else if(d.id==='water.goal')renderMore();
+ else if(d.id==='alarms.defaultTone'){newTone={tone:v,name:''};fillToneSelect()}else if(d.feature==='sprout'){SPRFP='';if(d.key==='sprProviders')sprProvidersSync(true);sprPush()}}
+function setSetting(d,raw){
+ const r=coerce(d,raw);if(!r.ok){toast(r.err);renderSettingsBody();return false}
+ const x=cross(d,r.v);if(x){toast(x);renderSettingsBody();return false}
+ if(d.id==='brainy.browser'&&r.v===true&&!window.__browserOK){ask('Count web reels in browsers? Brainy will read ONLY the browser address bar to tell whether you are on Instagram, YouTube, Facebook or TikTok. It is held in memory to recognise the site and is never stored or sent anywhere. Nothing else on the page is read. Chrome shows only the domain, so on those sites a stricter full-page swipe rule applies and normal scrolling can occasionally count.',()=>{window.__browserOK=true;try{setSetting(d,raw)}finally{window.__browserOK=false}});renderSettingsBody();return false}
+ const L=LEG[d.store];if(!L)return false;
+ if((d.store==='island'||d.store==='app')&&!N){toast('This setting is available in the Android app.');renderSettingsBody();return false}
+ if(L.set(d,r.v)===false){toast('Could not save that setting.');renderSettingsBody();return false}
+ if(N&&N.settingSet)N.settingSet(d.feature,d.id,String(r.v));
+ if(N&&N.logSettingChange)N.logSettingChange(d.feature);
+ afterSet(d,r.v);renderSettingsBody();renderChips();return true}
+/* One-way catch-up: seed the central DB from the old stores, and push central values (after a restore) back into them. */
+function reconcile(mode){if(!REG||!(N&&N.settingGet))return;let seeded=0,ALLS=null;try{ALLS=JSON.parse(N.settingsAll())}catch(e){}   /* one native call instead of one per setting */
+ /* mode undefined = start-up (central wins unless the setting is also edited from another screen, authority "store");
+    "central" = after restoring a backup that has settings; "legacy" = after restoring an older backup without settings */
+ REG.settings.forEach(d=>{if(['action','info','perm','card'].includes(d.type))return;const L=LEG[d.store];if(!L)return;
+  if(d.store==='fit'&&!fitSet())return;
+  const legacy=typed(d,L.get(d)),raw=ALLS?((ALLS[d.feature]||{})[d.id]??null):N.settingGet(d.feature,d.id),c=typed(d,raw);
+  const centralWins=mode==='central'||(mode!=='legacy'&&d.authority!=='store');
+  if(centralWins){if(c!==undefined){if(c!==legacy)L.set(d,c)}else{const v=legacy!==undefined?legacy:d.default;N.settingSet(d.feature,d.id,String(v));seeded++}}
+  else if(legacy!==undefined&&String(legacy)!==raw){N.settingSet(d.feature,d.id,String(legacy));if(raw===null)seeded++}});
+ if(seeded&&N.logSeeded)N.logSeeded(seeded);fillCats()}
+/* --- Settings panel --- */
+const ACT={
+ sproutPick(){sprDiscover()},
+ sproutScan(){if(!sprSmsGranted()){toast('Allow SMS access first (Settings → Permissions).');return}if(!sprProviderNames().length){toast('Choose at least one provider first.');return}
+  const n=N&&N.smsScan?N.smsScan(+S.sprSmsDays||30):-1;toast(n<0?'SMS permission is missing.':(n+' new message'+(n===1?'':'s')+' found. Sprout is recording them.'));sprSmsTick()},
+ sproutErase(){ask('Erase all Sprout data on this device? Your simple Finance transactions are not touched. This cannot be undone.',()=>{
+  try{const f=$('sproutFrame');if(f&&f.contentWindow&&f.contentWindow.__spDisable)f.contentWindow.__spDisable()}catch(e){}
+  let ok=true;try{if(N&&N.sproutSave)ok=N.sproutSave('')}catch(e){ok=false}
+  if(!ok){toast('Could not erase Sprout data.');return}
+  const f=$('sproutFrame');if(f&&f.getAttribute('src')){SPRFP='';try{f.contentWindow.location.reload()}catch(e){f.setAttribute('src','sprout.html')}}
+  toast('Sprout data erased.')})},
+ piperSettings(){setNotesMode('piper');go('notes');setTimeout(()=>{try{$('piperFrame').contentDocument.getElementById('settings-btn').click()}catch(e){toast('Open Piper, then tap its Settings button.')}},900)},
+ openPlanner(){go('planner')},exportCsv(){exportCSV()},
+ trackedApps(){if(N&&N.openAppPicker)nat('openAppPicker');else toast('Opens in the Android app.')},
+ brainyScreen(){if(N&&N.openBrainySettings)nat('openBrainySettings');else toast('Opens in the Android app.')},
+ pauseBrainy(){if(!(N&&N.pauseBrainy)){toast('Opens in the Android app.');return}
+  const ok=nat('pauseBrainy');toast(ok?'Brainy paused. Turn it back on from Accessibility settings when you’re done.':'Brainy is already off.',5000);
+  setTimeout(()=>{refreshPerms(true);renderChips();renderSettingsBody()},700)},
+ testAlarm(){$('alarmTest').click()},backupRun(){backup()},backupRestore(){$('restoreFile').click()},
+ openDiag(){if(N&&N.openDiagnostics)nat('openDiagnostics');else toast('Diagnostics open in the Android app.')},openAbout(){open('aboutModal')},
+ restoreFolder(){if(!(N&&N.folderList)){toast('Opens in the Android app.');return}let a=[];try{a=JSON.parse(N.folderList('backup')).map(x=>({sub:'backup',...x})).concat(JSON.parse(N.folderList('import')).map(x=>({sub:'import',...x})))}catch(e){}
+  a=a.filter(x=>/\.json$/i.test(x.name)).sort((x,y)=>y.mtime-x.mtime);if(!a.length){toast('No backup (.json) found in Sandpiper/backup or Sandpiper/import.',4500);return}
+  const f=a[0];ask('Restore from Sandpiper/'+f.sub+'/'+f.name+' ('+new Date(f.mtime).toLocaleString()+')?',()=>{const t=N.folderRead(f.sub,f.name);if(!t){toast('Could not read that file.');return}restoreText(t)})},
+ widgetTest(){if(!(N&&N.widgetSelfTest)){toast('Opens in the Android app.');return}let r=[];try{r=JSON.parse(N.widgetSelfTest())}catch(e){}
+  if(!r.length){toast('Test could not run.');return}const bad=r.filter(x=>!x.ok);
+  ask((bad.length?'Problem found: '+bad.map(x=>x.name+' ('+x.note+')').join('; ')+'. ':'All checks passed. ')+r.map(x=>(x.ok?'OK ':'FAIL ')+x.name+': '+x.note).join(' | '),()=>{})},
+ brainImport(){if(N&&N.llmImportPick)nat('llmImportPick');else toast('Opens in the Android app.')},
+ brainRemove(){if(!(N&&N.llmModels)){toast('Opens in the Android app.');return}let l=[];try{l=JSON.parse(N.llmModels())}catch(e){}
+  if(!l.length){toast('No model file to remove.');return}
+  ask('Remove the model file'+(l.length>1?'s':'')+' and free the space?',()=>{l.forEach(m=>{try{N.llmRemove(m.id)}catch(e){}});toast('Removed.');renderSettingsBody()})},
+ piperExport(){withPiper(w=>{const d=w.document;d.getElementById('settings-btn').click();setTimeout(()=>{const b=d.getElementById('settings-export');if(b)b.click();else toast('Piper is not ready yet.')},60)})},
+ piperImport(){$('piperImportFile').click()}};
+/* Piper's workspace backup/restore now live in Settings > Backup: run Piper's own handlers through its page, and hide its two settings rows */
+function withPiper(fn){const f=$('piperFrame');if(!f.getAttribute('src'))f.setAttribute('src','piper.html');let n=0;const poll=()=>{try{const w=f.contentWindow,d=w&&w.document;if(d&&d.readyState==='complete'&&d.getElementById('settings-btn')&&d.getElementById('import-file')){fn(w);return}}catch(e){}if(++n<48)setTimeout(poll,250);else toast('Piper did not finish loading. Open Notes > Piper Pro once and try again.')};poll()}
+function piperHide(){try{const d=$('piperFrame').contentDocument;if(!d||!d.body)return;new MutationObserver(()=>{['settings-export','settings-import'].forEach(id=>{const b=d.getElementById(id),r=b&&b.closest('.settings-row');if(r)r.style.display='none'})}).observe(d.body,{childList:true,subtree:true})}catch(e){}}
+function piperChrome(){try{const d=$('piperFrame').contentDocument;if(!d||!d.body||d.getElementById('sp-back'))return;const nav=d.getElementById('nav-btn');if(!nav)return;
+ const st=d.createElement('style');st.textContent='#sp-back{font-weight:700;white-space:nowrap;flex:none}@media(max-width:520px){#sp-back .sp-lbl{display:none}}';d.head.appendChild(st);
+ const b=d.createElement('button');b.id='sp-back';b.type='button';b.className='icon-btn label-btn';b.title='Back to Notes';b.setAttribute('aria-label','Back to Notes');b.innerHTML='\u2039<span class="sp-lbl"> Notes</span>';
+ b.addEventListener('click',()=>{flushPiper();setNotesMode('notes')});nav.parentNode.insertBefore(b,nav)}catch(e){}}
+$('piperFrame').addEventListener('load',()=>{piperHide();piperChrome()});
+$('piperImportFile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;withPiper(w=>{const inp=w.document.getElementById('import-file');try{const dt=new w.DataTransfer();fs.forEach(f=>dt.items.add(f));inp.files=dt.files}catch(x){Object.defineProperty(inp,'files',{value:fs,configurable:true})}inp.dispatchEvent(new w.Event('change',{bubbles:true}))})});
+function infoText(d){
+ if(d.id==='storage.status'){let i=null;try{i=N&&N.storageInfo?JSON.parse(N.storageInfo()):null}catch(e){}if(!i||!i.label)return N?'Unavailable':'Open in the Android app';
+  return i.label+(i.shared?(i.restart?' \u00b7 restart Sandpiper to move the database there':' \u00b7 database there'):' \u00b7 allow Files access to use Internal storage/Sandpiper')+' \u00b7 '+i.transactions+' transactions \u00b7 '+i.recordings+' voice notes'}
+ if(d.id==='widgets.status')return N?'Long-press the home screen, choose Widgets, then Sandpiper':'Open in the Android app';
+ if(d.id==='assist.limits'){let st=null;try{st=N&&N.llmStatus?JSON.parse(N.llmStatus()):null}catch(e){}if(!st)return N?'Unavailable':'Open in the Android app';return 'Pauses when warm, in Battery Saver or under 20% \u00b7 '+st.usageToday+'/'+st.budget+' calls today'+(st.guard&&!st.guard.ok?' \u00b7 paused now':'')}
+ if(d.id==='brain.status'||d.id==='assist.engine'){let st=null;try{st=N&&N.llmStatus?JSON.parse(N.llmStatus()):null}catch(e){}
+  if(!st||!st.provider)return N?'Unavailable':'Open in the Android app';
+  const E={AICORE:'Phone\u2019s built-in AI',LOCAL:'Your model file',NONE:'Normal rules (no brain active)'};
+  let t=E[st.provider]||'Normal rules';
+  if(st.provider==='NONE'){if(st.local==='NO_MODEL')t+=' \u00b7 no model file provided';else if(st.local==='NO_RUNTIME')t+=' \u00b7 no local engine in this version'}
+  if(st.model)t+=' \u00b7 '+st.model;
+  return t+' \u00b7 '+st.usageToday+'/'+st.budget+' calls today'}
+ if(d.id==='piper.status'){let st=null;try{const r=N&&N.piperStatus?N.piperStatus():null;st=r?JSON.parse(r):null}catch(e){}
+  if(!N)return'Browser storage (preview)';if(!st||!st.ok)return'Central database unavailable';const kb=Math.max(1,Math.round((st.bytes||0)/1024));return st.pages+' pages · '+(kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB')+' · stored on this device'}
+ return''}
+function settingRow(d){
+ if(d.type==='card')return `<div data-srow="${d.id}" data-mount="${d.key}"></div>`;
+ const miss=(d.requires||[]).filter(id=>!permOK(id)),v=d.type==='action'||d.type==='info'||d.type==='perm'?null:getSetting(d),off=(d.store==='island'||d.store==='app')&&!N;
+ let ctl='',help=d.help||'';
+ if(d.type==='toggle')ctl=`<label class="sw"><input type="checkbox" data-sid="${d.id}" ${v?'checked':''} ${off?'disabled':''} aria-label="${esc(d.label)}"><span></span></label>`;
+ else if(d.type==='number')ctl=`<input class="sin" type="number" inputmode="numeric" data-sid="${d.id}" min="${d.min}" max="${d.max}" step="${d.step||1}" value="${v}" ${off?'disabled':''} aria-label="${esc(d.label)}">`;
+ else if(d.type==='choice')ctl=`<select class="sin" data-sid="${d.id}" ${off?'disabled':''} aria-label="${esc(d.label)}">${d.options.map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(v)?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+ else if(d.type==='text')ctl=`<input class="sin wide" type="text" data-sid="${d.id}" maxlength="${d.max||80}" value="${esc(v)}" aria-label="${esc(d.label)}">`;
+ else if(d.type==='action'){let b=d.button||'Open';if(d.summary==='trackedAppsCount'&&N&&N.trackedAppsCount)b+=' ('+nat('trackedAppsCount')+')';ctl=`<button class="b2 sm" type="button" data-sact="${d.id}">${esc(b)}</button>`}
+ else if(d.type==='info')ctl=`<span class="small" data-sinfo="${d.id}">${esc(infoText(d))}</span>`;
+ else if(d.type==='perm'){const p=regPerm(d.key),s=permState(d.key),[lab,cls]=PSTL[s]||PSTL.unknown;ctl=N?`<span class="pill ${cls}">${lab}</span>${permBtn(p)}`:'<span class="small muted">Android app only</span>'}
+ if(off)help+=(help?' ':'')+'Available in the Android app.';
+ return `<div class="srow" data-srow="${d.id}"><div class="smeta"><strong>${esc(d.label)}</strong>${help?`<small>${esc(help)}</small>`:''}${miss.length&&d.type!=='perm'?`<button class="sfix" type="button" data-ssperm="${miss[0]}">Action required: ${miss.map(i=>esc(regPerm(i).label)).join(', ')} is off. Fix</button>`:''}</div><div class="sctl">${ctl}</div></div>`}
+function renderSettingsNav(){const el=$('stNav');if(!el||!REG)return;
+ el.innerHTML=REG.features.map(f=>`<button type="button" data-sfeat="${f.id}" class="${stFeat===f.id&&!stQuery?'active':''}">${esc(f.label)}${N&&missingReq(f.id).length?' <i class="dotw" title="Action required"></i>':''}</button>`).join('')}
+function parkCards(){const h=$('cardHolder');['dayLogCard','remoteSyncCard','cloudBackupCard'].forEach(id=>{const c=$(id);if(c&&h&&!h.contains(c))h.appendChild(c)})}
+function renderSettingsBody(){const el=$('stBody');if(!el||!REG)return;parkCards();
+ const q=stQuery;let html='';
+ if(q){const hits=REG.settings.filter(d=>(d.label+' '+(d.help||'')+' '+d.id+' '+regFeat(d.feature).label).toLowerCase().includes(q));
+  html=hits.length?REG.features.filter(f=>hits.some(d=>d.feature===f.id)).map(f=>`<div class="card"><div class="card-head"><h2>${esc(f.label)}</h2></div>${hits.filter(d=>d.feature===f.id&&d.type!=='card').map(settingRow).join('')}</div>${hits.filter(d=>d.feature===f.id&&d.type==='card').map(settingRow).join('')}`).join(''):'<div class="empty">No settings match “'+esc(q)+'”.</div>'}
+ else{const f=regFeat(stFeat)||REG.features[0];
+  html=`<div class="card"><div class="card-head"><div><h2>${esc(f.label)}</h2></div><div class="chips" data-chip="${f.id}"></div></div>${REG.settings.filter(d=>d.feature===f.id&&d.type!=='card').map(settingRow).join('')}</div>${REG.settings.filter(d=>d.feature===f.id&&d.type==='card').map(settingRow).join('')}`}
+ const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.sid;
+ el.innerHTML=html;el.querySelectorAll('[data-mount]').forEach(m=>{const c=$(m.dataset.mount);if(c)m.appendChild(c)});renderChips();if(keep){const n=el.querySelector('[data-sid="'+keep+'"]');if(n&&n.focus&&document.activeElement===document.body)n.focus()}}
+function ssEnter(){
+ $('permView').hidden=stTab!=='perm';$('setView').hidden=stTab!=='set';
+ document.querySelectorAll('[data-stab]').forEach(b=>b.classList.toggle('active',b.dataset.stab===stTab));
+ document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('active',cur==='settings'&&b.dataset.ss===stTab));
+ renderSettingsNav();renderSettingsBody();renderPerms();refreshPerms(stTab==='perm')}
+function openSettings(tab,focus){stTab=tab||stTab;if(focus){permFocus=focus;stTab='perm'}go('settings')}
+/* --- backup v3: data + Fitness + Planner reminders + central settings (+ optionally the Piper workspace) --- */
+const lsJson=(k,fb)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v===null?fb:v}catch(e){return fb}};
+function flushFrames(){try{const w=fitWin();w&&w.flush&&w.flush()}catch(e){}flushPiper()}
+function collectBackup(includePiper){flushFrames();
+ const o={app:'sandpiper',version:6,exported:new Date().toISOString(),state:S,planner_reminders:lsJson('sandpiper_reminders',[]),fitness:lsJson(FIT_KEY2,null),settings:{}};
+ try{if(N&&N.settingsAll)o.settings=JSON.parse(N.settingsAll())}catch(e){}
+ if(includePiper&&N&&N.piperLoad){try{const p=N.piperLoad();if(p)o.piper=JSON.parse(p)}catch(e){}}
+ try{if(N&&N.activityExport){const a=JSON.parse(N.activityExport());if(a&&Array.isArray(a.events))o.activity=a}}catch(e){}
+ try{if(N&&N.plannerBackupBlob){const pl=JSON.parse(N.plannerBackupBlob());if(pl&&Array.isArray(pl.tasks))o.planner=pl}}catch(e){}
+ try{if(N&&N.sproutLoad){const s=N.sproutLoad();if(s){const sj=JSON.parse(s);if(sj&&sj.app==='sprout')o.sprout=sj}}}catch(e){}
+ o.includes={piper:!!o.piper,activity:!!o.activity,planner:!!o.planner,sprout:!!o.sprout};return o}
+function backup(){const inc=S.backupPiper!==false,o=collectBackup(inc);
+ saveFile('sandpiper-backup-'+today()+'.json','application/json',new Blob([JSON.stringify(o)],{type:'application/json'}));
+ if(N&&N.logBackup)N.logBackup(false,true);toast(inc&&!o.piper&&N?'Backup saved (no Piper workspace found).':'Backup saved.')}
+function validateBackup(j){const e=[],isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ if(!isObj(j)||j.app!=='sandpiper')return['That file is not a Sandpiper backup.'];
+ if(![2,3,4,5,6].includes(j.version))e.push('This backup was made by a newer or unknown version.');
+ if(!isObj(j.state))e.push('The backup has no app data.');
+ else{for(const k of['txs','tasks','notes','reminders','alarms','habits','sleep','invest','sessions','days'])if(j.state[k]!==undefined&&!Array.isArray(j.state[k]))e.push('Backup data “'+k+'” is damaged.');
+  if(Array.isArray(j.state.alarms)&&j.state.alarms.some(a=>!a||typeof a.h!=='number'||typeof a.m!=='number'))e.push('An alarm in the backup is damaged.');
+  if(Array.isArray(j.state.txs)&&j.state.txs.some(t=>!t||!Number.isFinite(+t.amount)))e.push('A transaction in the backup is damaged.')}
+ if(j.planner_reminders!==undefined&&!Array.isArray(j.planner_reminders))e.push('Planner reminders are damaged.');
+ if(j.fitness!==undefined&&j.fitness!==null&&!isObj(j.fitness))e.push('Fitness data is damaged.');
+ if(j.settings!==undefined){if(!isObj(j.settings))e.push('Settings are damaged.');else for(const f in j.settings){if(!isObj(j.settings[f])){e.push('Settings are damaged.');break}for(const k in j.settings[f])if(typeof j.settings[f][k]==='object'){e.push('Settings are damaged.');break}}}
+ if(j.piper!==undefined&&!isObj(j.piper))e.push('The Piper workspace in the backup is damaged.');
+ if(j.activity!==undefined&&(!isObj(j.activity)||!Array.isArray(j.activity.events)))e.push('The activity history in the backup is damaged.');
+
+ if(j.sprout!==undefined&&(!isObj(j.sprout)||j.sprout.app!=='sprout'||!Array.isArray(j.sprout.accounts)))e.push('The Sprout data in the backup is damaged.');
+ if(j.planner!==undefined&&(!isObj(j.planner)||!Array.isArray(j.planner.tasks)||(j.planner.history!==undefined&&!Array.isArray(j.planner.history))))e.push('The Planner tasks in the backup are damaged.');
+ return e}
+function reloadFrame(id,src){const f=$(id);if(!f||!f.getAttribute('src'))return;f.setAttribute('src','about:blank');setTimeout(()=>f.setAttribute('src',src),60)}
+function restore(file){const fr=new FileReader();fr.onload=()=>restoreText(fr.result);fr.readAsText(file)}
+function restoreText(raw){let j;try{j=JSON.parse(raw)}catch(e){toast('That file is not a Sandpiper backup.');return}
+  const errs=validateBackup(j);if(errs.length){toast(errs[0]);if(N&&N.logBackup)N.logBackup(true,false);return}
+  ask('Replace everything in Sandpiper with this backup? A safety copy of your current data is kept first.'+(j.piper?' This includes the Piper workspace.':''),()=>{
+   try{flushFrames();localStorage.setItem('sp_pre_restore',JSON.stringify({at:Date.now(),state:S,planner_reminders:lsJson('sandpiper_reminders',[]),fitness:lsJson(FIT_KEY2,null),settings:N&&N.settingsAll?N.settingsAll():null}))}
+   catch(e){toast('Could not keep a safety copy, so nothing was changed.');return}
+   S=Object.assign(def(),j.state);for(const k of['txs','tasks','notes','reminders','alarms','habits','sleep','invest','sessions','days'])if(!Array.isArray(S[k]))S[k]=[];
+   if(!S.hub||typeof S.hub!=='object')S.hub={};if(!S.hub.banked)S.hub.banked={};if(!Array.isArray(S.hub.reports))S.hub.reports=[];if(!Array.isArray(S.hub.stars))S.hub.stars=[];if(!S.stepHist||typeof S.stepHist!=='object')S.stepHist={};if(!S.water||typeof S.water!=='object')S.water={};
+   S.alarms.forEach(a=>{if(!a.tone)a.tone='gentle_morning'});finSync();save();
+   if(Array.isArray(j.planner_reminders)){try{localStorage.setItem('sandpiper_reminders',JSON.stringify(j.planner_reminders))}catch(e){}}
+   if(j.fitness){try{const w=fitWin();if(w)w.flush=function(){};localStorage.setItem(FIT_KEY2,JSON.stringify(j.fitness))}catch(e){}reloadFrame('fitFrame','fitness.html')}
+   if(j.settings&&N&&N.settingsReplace)N.settingsReplace(JSON.stringify(j.settings));
+   if(j.activity&&N&&N.activityImport){try{N.activityImport(JSON.stringify(j.activity))}catch(e){}}
+   if(j.planner&&N&&N.plannerRestoreBlob){try{N.plannerRestoreBlob(JSON.stringify(j.planner),true)}catch(e){}}   // older backups have no planner key: nothing to do
+   if(j.sprout&&N&&N.sproutSave){try{N.sproutSave(JSON.stringify(j.sprout));const sf=$('sproutFrame');if(sf&&sf.getAttribute('src')){SPRFP='';sf.contentWindow.location.reload()}}catch(e){}}   // backups without a sprout key leave Sprout untouched
+   try{plLoad()}catch(e){}ACTS=new Map();ACTD=new Map();actSchedule();
+   reconcile(j.settings?'central':'legacy');S.alarms.forEach(syncAlarm);save();
+   let pn='';if(j.piper&&N&&N.piperSave){const ok=N.piperSave(JSON.stringify(j.piper));pn=ok?' Piper workspace restored.':' The Piper workspace could not be restored, so your current one is unchanged.';if(ok)reloadFrame('piperFrame','piper.html')}
+   if(N&&N.logBackup)N.logBackup(true,true);renderAll();lastPush={};toast('Backup restored.'+pn,5000)})}
+function initRegistry(){
+ const done=j=>{REG=j;fillCats();reconcile();refreshPerms(false);renderChips();if(cur==='settings')ssEnter()};
+ let p;try{p=fetch('features.json').then(r=>r.json())}catch(e){p=Promise.reject(e)}
+ return p.catch(()=>{const t=N&&N.registry?N.registry():'';if(t)return JSON.parse(t);throw new Error('no registry')}).then(done).catch(()=>{})}
+
+/* ---- Sprout SMS: real capture from the providers the user selected (native receiver + inbox scan), delivered to Sprout ---- */
+var sprSmsBusy=false,sprProvData=null,_smsG={t:0,v:false};
+function sprSmsGranted(){if(!(N&&N.permissions))return false;if(Date.now()-_smsG.t<3000)return _smsG.v;
+ try{const r=JSON.parse(N.permissions(false));_smsG.v=!!r.find(p=>p.id==='sms'&&p.state==='granted')}catch(e){_smsG.v=false}_smsG.t=Date.now();return _smsG.v}
+function sprProviderNames(){return String(S.sprProviders!==undefined?S.sprProviders:'').split(',').map(x=>x.split(':')[0].trim()).filter(x=>x.length>=3)}
+function sprProvidersSync(reset){try{if(N&&N.smsSetProviders)N.smsSetProviders(JSON.stringify(sprProviderNames()))}catch(e){}if(reset&&S.sprScanned){S.sprScanned=false;save()}}
+function sprSmsTick(){try{if(!(N&&N.smsPending))return;const g=sprSmsGranted();
+ if(g&&sprProviderNames().length&&!S.sprScanned){S.sprScanned=true;save();const n=N.smsScan(+S.sprSmsDays||30);if(n>0)toast(n+' bank message'+(n===1?'':'s')+' found. Sprout is recording them.')}
+ if(!g||sprSmsBusy||!N.smsPending())return;
+ const f=$('sproutFrame');if(!f)return;
+ if(!f.getAttribute('src')){f.setAttribute('src','sprout.html');return}      // Sprout loads in the background so the ledger updates without opening it
+ const w=f.contentWindow;if(!w||typeof w.__spIngest!=='function')return;
+ sprPush();                                                                  // Sprout must know SMS is allowed before it reads
+ const list=JSON.parse(N.smsTake(100));if(!list.length)return;
+ sprSmsBusy=true;setTimeout(()=>{sprSmsBusy=false},15000);
+ if(w.__spIngest(list)!==true)sprSmsBusy=false}catch(e){sprSmsBusy=false}}
+/* The user chooses which message threads (senders) go into the ledger. Sandpiper never assumes a provider list: it scans the inbox,
+   shows who sent transaction-looking messages (with counts and the latest message), and only the ticked threads are read afterwards. */
+var sprThreads=[];
+const SPR_BUILTIN=[['bkash','bKash'],['nagad','Nagad'],['rocket','Rocket'],['citybank','City Bank']];
+function sprNorm(t){return String(t).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function sprDefaultAccount(sender){const n=sprNorm(sender),b=SPR_BUILTIN.find(x=>n.includes(x[0]));if(b)return b[1];
+ const t=String(sender).replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();return /^[A-Z0-9 ]+$/.test(t)&&/[A-Z]/.test(t)?t.toLowerCase().replace(/\b[a-z]/g,m=>m.toUpperCase()):t}
+function sprSelectedMap(){const m={};String(S.sprProviders||'').split(',').forEach(x=>{const i=x.indexOf(':'),n=(i<0?x:x.slice(0,i)).trim(),l=i<0?'':x.slice(i+1).trim();if(n)m[sprNorm(n)]=l||n});return m}
+function sprDiscover(){
+ if(!sprSmsGranted()){toast('Allow SMS access first (Settings → Permissions).');return}
+ const days=+S.sprSmsDays||30;let r=null;try{r=JSON.parse(N.smsDiscover(days))}catch(e){}
+ if(!r||!r.ok){toast('SMS permission is missing.');return}
+ sprThreads=r.threads||[];
+ if(!sprThreads.length){toast('No bank or wallet style messages in the last '+days+' days.');return}
+ const sel=sprSelectedMap(),fmt=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ $('sprProvList').innerHTML=sprThreads.map((t,i)=>{const k=sprNorm(t.sender),on=k in sel;
+  return `<div class="spr-thread"><label class="pl-row-sel"><input type="checkbox" data-i="${i}" ${on?'checked':''}><span><b>${esc(t.sender)}</b> <span class="muted small">${t.tx} transaction message${t.tx===1?'':'s'} · last ${fmt(t.last)}</span><br><span class="muted small">${esc(t.preview)}</span></span></label>
+   <input type="text" class="spr-acc" data-a="${i}" maxlength="40" value="${esc(on?sel[k]:sprDefaultAccount(t.sender))}" aria-label="Account name for ${esc(t.sender)}"></div>`}).join('');
+ open('sprProvModal')}
+$('sprProvSave').onclick=()=>{const boxes=[...document.querySelectorAll('#sprProvList input[type=checkbox]')],picked=[];
+ boxes.forEach(b=>{if(!b.checked)return;const t=sprThreads[+b.dataset.i],acc=(document.querySelector('#sprProvList input[data-a="'+b.dataset.i+'"]').value||'').replace(/[,:]/g,' ').replace(/\s+/g,' ').trim()||sprDefaultAccount(t.sender),snd=String(t.sender).replace(/[,:]/g,' ').trim();
+  picked.push(acc&&acc!==snd?snd+':'+acc:snd)});
+ const listed=new Set(sprThreads.map(t=>sprNorm(t.sender))),typed=String(S.sprProviders||'').split(',').map(x=>x.trim()).filter(x=>x&&!listed.has(sprNorm(x.split(':')[0])));   // senders typed by hand that are not in this list stay
+ S.sprProviders=[...picked,...typed].join(', ');S.sprScanned=false;save();close('sprProvModal');sprProvidersSync();SPRFP='';sprPush();
+ toast(picked.length?(picked.length+' thread'+(picked.length===1?'':'s')+' chosen. Sprout is adding their transactions.'):'No threads chosen: nothing is read.')};
+/* ---------- Finance <-> Sprout (Sprout = pro finance, an iframe like the Sandpiper planner) ---------- */
+var fnPro=false,SPRFP='',sprT=null;
+const SPR_DEF={sprCountry:'BD',sprCurrency:'BDT',sprLang:'en',sprNavPos:'bottom',sprNavHide:false,sprFab:'right',sprProviders:'',sprDemo:false};
+function sprSettings(){const g=k=>S[k]!==undefined?S[k]:SPR_DEF[k];
+ return{country:g('sprCountry'),currency:g('sprCurrency'),lang:g('sprLang'),navPos:g('sprNavPos'),navHide:!!g('sprNavHide'),fab:g('sprFab'),demo:!!g('sprDemo'),providers:String(g('sprProviders')||''),
+  sms:sprSmsGranted()}}
+function sprList(){if(S.sprSync===false)return null;   // sync turned off: leave Sprout's ledger alone
+ return S.txs.filter(t=>t&&t.id&&+t.amount>0).map(t=>({id:t.id,ts:t.ts,name:t.name,cat:t.cat,kind:t.kind,amount:t.amount}))}
+function sprPush(){try{const f=$('sproutFrame'),w=f&&f.contentWindow;if(!w||typeof w.__spApply!=='function')return;
+ const st=sprSettings(),l=sprList(),fp=JSON.stringify(st)+'|'+(l?l.length+':'+(l[0]&&l[0].id)+':'+(l[l.length-1]&&l[l.length-1].id)+':'+l.reduce((a,t)=>a+(+t.amount||0),0):'off');
+ if(fp===SPRFP)return;SPRFP=fp;w.__spApply(st,l)}catch(e){}}
+function sprSchedule(){if(!S.sproutOn&&!($('sproutFrame')&&$('sproutFrame').getAttribute('src')))return;clearTimeout(sprT);sprT=setTimeout(sprPush,400)}
+function setFinanceMode(pro,persist){fnPro=!!pro;
+ if(persist!==false){S.sproutOn=fnPro;save()}
+ $('fnMode').classList.toggle('piper',fnPro);$('fnBtnBasic').setAttribute('aria-pressed',String(!fnPro));$('fnBtnPro').setAttribute('aria-pressed',String(fnPro));
+ document.body.classList.toggle('spr-full',cur==='finance'&&fnPro);
+ if(cur==='finance'&&fnPro){const f=$('sproutFrame');if(!f.getAttribute('src'))f.setAttribute('src','sprout.html');else{SPRFP='';sprPush()}}}
+$('fnBtnBasic').onclick=()=>setFinanceMode(false);$('fnBtnPro').onclick=()=>setFinanceMode(true);
+setInterval(()=>{if(fnPro)sprPush();sprSmsTick()},4000);
+setTimeout(()=>{sprProvidersSync();sprSmsTick()},1500);   // picks up a permission granted in Settings; cheap (nothing is sent unless something changed)
+/* ---------- Planner (Daily/Weekly/Monthly list)  <->  Sandpiper Pro (planner.html) ---------- */
+var plPeriod='daily',plPro=false,PLT=[];
+function plLocal(){try{const s=JSON.parse(localStorage.getItem('glass_todos_v1')||'{}');return s&&typeof s==='object'?s:{}}catch(e){return{}}}
+function plLocalSave(s){try{localStorage.setItem('glass_todos_v1',JSON.stringify(s))}catch(e){}}
+const PLAPI={   // native SQLite when running in the app; localStorage only in a plain browser preview
+ list(p){if(N&&N.plannerList){try{const r=JSON.parse(N.plannerList(p));return Array.isArray(r)?r:[]}catch(e){return[]}}const a=plLocal()[p];return Array.isArray(a)?a:[]},
+ add(p,t){if(N&&N.plannerAdd)return N.plannerAdd(p,t)||null;const s=plLocal(),a=s[p]||(s[p]=[]),id='t'+Date.now()+Math.random().toString(36).slice(2,7);a.push({id,period:p,text:t,done:false,createdAt:Date.now(),updatedAt:Date.now(),completedAt:null});plLocalSave(s);return id},
+ toggle(id,d){if(N&&N.plannerToggle)return N.plannerToggle(id,d);const s=plLocal();for(const p in s)(s[p]||[]).forEach(t=>{if(t.id===id){t.done=d;t.completedAt=d?Date.now():null;t.updatedAt=Date.now()}});plLocalSave(s);return true},
+ del(id){if(N&&N.plannerDelete)return N.plannerDelete(id);const s=plLocal();for(const p in s)s[p]=(s[p]||[]).filter(t=>t.id!==id);plLocalSave(s);return true}};
+/* completing a list task also files it under today in the day's task history (Track Record, automatic day submission) */
+function plLogDone(text,on){try{const nm=String(text).slice(0,60),d=today(),P=planStore(),L=P.log[d]||(P.log[d]=[]),i=L.findIndex(x=>x.n===nm);
+ if(on&&i<0)L.push({n:nm,w:1,tree:false,at:Date.now(),src:'list'});else if(!on&&i>=0)L.splice(i,1);
+ if(!L.length)delete P.log[d];save()}catch(e){}}
+function plLoad(){PLT=PLAPI.list(plPeriod);plRender()}
+function plRender(){
+ document.querySelectorAll('#plTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===plPeriod)));
+ const li=t=>`<li class="${t.done?'done':''}"><button type="button" class="pl-chk ${t.done?'done':''}" data-id="${esc(t.id)}" aria-label="${t.done?'Mark as not done':'Mark as done'}"></button><span class="pl-txt">${esc(t.text)}</span><button type="button" class="pl-del" data-del="${esc(t.id)}" aria-label="Delete task">✕</button></li>`;
+ const pend=PLT.filter(t=>!t.done).sort((a,b)=>a.createdAt-b.createdAt),done=PLT.filter(t=>t.done).sort((a,b)=>(b.completedAt||0)-(a.completedAt||0));
+ $('plPending').innerHTML=pend.length?pend.map(li).join(''):'<div class="pl-empty">All clear — add something to work toward</div>';
+ $('plDone').innerHTML=done.length?done.map(li).join(''):'<div class="pl-empty">Your wins will show up here</div>'}
+function plAddTask(){const v=$('plInp').value.trim().replace(/\s+/g,' ');if(!v)return;if(PLAPI.add(plPeriod,v)){$('plInp').value='';plLoad();plPush()}else toast('Could not add that task.')}
+function setPlannerMode(pro,persist){plPro=!!pro;
+ if(persist!==false){S.plannerProOn=plPro;save()}
+ $('plMode').classList.toggle('piper',plPro);$('plBtnBasic').setAttribute('aria-pressed',String(!plPro));$('plBtnPro').setAttribute('aria-pressed',String(plPro));
+ document.body.classList.toggle('plan-full',cur==='planner'&&plPro);
+ if(cur==='planner'&&plPro){const f=$('plannerFrame');if(!f.getAttribute('src'))f.setAttribute('src','planner.html');else plPush()}
+ if(!plPro)plLoad()}
+$('plBtnBasic').onclick=()=>setPlannerMode(false);$('plBtnPro').onclick=()=>setPlannerMode(true);
+$('plTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;plPeriod=b.dataset.p;plLoad()});
+$('plAdd').onclick=plAddTask;$('plInp').addEventListener('keydown',e=>{if(e.key==='Enter')plAddTask()});
+$('plBasic').addEventListener('click',e=>{
+ const c=e.target.closest('.pl-chk'),x=e.target.closest('.pl-del');
+ if(c){const t=PLT.find(q=>q.id===c.dataset.id);if(!t)return;const nd=!t.done;if(PLAPI.toggle(t.id,nd))plLogDone(t.text,nd);plLoad();plPush()}
+ else if(x){const t=PLT.find(q=>q.id===x.dataset.del);if(t&&PLAPI.del(t.id)){plLoad();plPush()}}});
+/* ---- Planner list -> Sandpiper Pro: automatic, keyed by the list task id, never duplicates ----
+   Only DAILY tasks belong in a day plan. Desired state = every pending daily task + every daily task finished today,
+   minus tasks the user removed from the Sandpiper plan today. Changes made on either side are mirrored to the other,
+   so a task is counted once. Host-side bookkeeping is one tiny entry per task touched today (older entries are pruned). */
+var PLINK_PREV=new Set();
+function proAccess(){return S.proAccess!==false}   // single hook for the future Pro licence check
+function plSyncOn(){return S.syncPro!==false&&proAccess()}
+function plLinks(){const P=planStore();return P.link||(P.link={})}
+function plDesired(){if(!plSyncOn()||!SpHub.canClose())return null;   // closed day or sync off: leave the plan alone
+ const td=today(),K=plLinks();Object.keys(K).forEach(k=>{if(K[k].d<td)delete K[k]});
+ const out=[];PLAPI.list('daily').forEach(t=>{const doneToday=t.done&&t.completedAt&&iso(new Date(t.completedAt))===td;
+  if(t.done&&!doneToday)return;                       // finished on an earlier day: already counted then
+  const k=K[t.id];if(k&&k.d===td&&k.h)return;          // removed from the Sandpiper plan today
+  out.push({lid:t.id,n:String(t.text).slice(0,60),done:!!t.done,w:(k&&k.d===td&&k.w)||2})});
+ return out}
+function plPush(){try{const f=$('plannerFrame'),w=f&&f.contentWindow;if(!w||typeof w.__spReconcile!=='function')return;const d=plDesired();if(d)w.__spReconcile(d)}catch(e){}}
+function plFromPro(s){try{if(!plSyncOn()||!s||!Array.isArray(s.tasks))return;
+ const td=today(),K=plLinks(),seen=new Set();let list=null,ch=false;
+ s.tasks.forEach(t=>{if(!t.lid)return;seen.add(t.lid);list=list||new Map(PLAPI.list('daily').map(x=>[x.id,x]));const lt=list.get(t.lid);if(!lt)return;
+  let k=K[t.lid];if(!k||k.d!==td){k=K[t.lid]={d:td,w:t.w|0||2,h:false};ch=true}
+  if(k.w!==(t.w|0)&&(t.w|0)){k.w=t.w|0;ch=true}
+  if(!!t.done!==!!lt.done&&PLAPI.toggle(lt.id,!!t.done)){plLogDone(lt.text,!!t.done);ch=true}});
+ PLINK_PREV.forEach(id=>{if(!seen.has(id)){const k=K[id];if(!k||k.d!==td||!k.h){K[id]={d:td,w:(k&&k.w)||2,h:true};ch=true}}});   // removed in the Sandpiper plan: stays out for today
+ PLINK_PREV=seen;if(ch){save();if(!plPro)plLoad()}}catch(e){}}
+/* ---------- Activity ledger sync: app data -> SQLite events (idempotent ids, only changes are sent) ---------- */
+var ACTS=new Map(),actT=null;
+function actEvents(){const E=[],add=(id,ts,day,metric,value)=>{if(Number.isFinite(+value))E.push({id,ts,day,metric,value:+value,source:'js'})},noon=k=>pd(k).getTime()+43200000,dk=ts=>iso(new Date(ts));
+ S.sessions.forEach(s=>{if(!s.ts)return;const d=dk(s.ts);add('focus:'+s.ts,s.ts,d,'focus.min',s.min||0);add('focus.n:'+s.ts,s.ts,d,'focus.sessions',1)});
+ Object.keys(S.water||{}).forEach(k=>add('water:'+k,noon(k),k,'water.ml',S.water[k]));
+ const sl={};S.sleep.forEach(z=>{if(z.date)sl[z.date]=(sl[z.date]||0)+(z.mins||0)});Object.keys(sl).forEach(k=>add('sleep:'+k,noon(k),k,'sleep.hours',Math.round(sl[k]/6)/10));
+ Object.keys(S.stepHist||{}).forEach(k=>add('steps:'+k,noon(k),k,'steps.count',S.stepHist[k]));
+ S.txs.forEach(t=>{if(!t.ts||!(+t.amount>=0))return;add('tx:'+(t.id||t.ts),t.ts,dk(t.ts),t.kind==='income'?'income':'spend',t.amount)});
+ S.habits.forEach(x=>(x.done||[]).forEach(k=>add('habit:'+x.id+':'+k,noon(k),k,'habit.done',1)));
+ S.notes.forEach(n=>{if(n.ts)add('note:'+(n.id||n.ts),n.ts,dk(n.ts),'notes.created',1)});
+ {const P=planStore(),ks=new Set([...Object.keys(P.log),...S.days.map(d=>d.date)]);ks.forEach(k=>{const r=S.days.find(d=>d.date===k),n=Math.max((P.log[k]||[]).length,r&&r.planner&&r.planner.tasks?r.planner.tasks.filter(t=>t.done).length:0);if(n>0)add('plantasks:'+k,noon(k),k,'planner.tasks',n)})}
+ S.days.forEach(d=>{const t=d.closedAt||noon(d.date);if(!d.auto||d.planner.pointsPlanned>0){add('plan:'+d.date,t,d.date,'planner.points',d.planner.pointsDone);add('planp:'+d.date,t,d.date,'planner.percent',d.planner.percent)}
+  add('fitw:'+d.date,t,d.date,'fit.workouts',(d.fitness.workouts||[]).length);add('fits:'+d.date,t,d.date,'fit.stars',d.fitness.starsNet||0)});
+ return E}
+function actSync(){try{if(!(N&&N.activityLog))return;const ev=actEvents(),cur=new Map(),send=[];
+ ev.forEach(e=>{const fp=e.value+'|'+e.day+'|'+e.metric;cur.set(e.id,fp);if(ACTS.get(e.id)!==fp)send.push(e)});
+ const gone=[];ACTS.forEach((_,id)=>{if(!cur.has(id))gone.push(id)});
+ for(let i=0;i<send.length;i+=500)N.activityLog(JSON.stringify(send.slice(i,i+500)));
+ gone.forEach(id=>N.activityDelete(id));ACTS=cur;BRc=null;
+ if(N.daySummarySave)S.days.forEach(d=>{const j=JSON.stringify(d);if(ACTD.get(d.date)!==j&&N.daySummarySave(d.date,true,j))ACTD.set(d.date,j)})}catch(e){}}
+function actSchedule(){clearTimeout(actT);actT=setTimeout(actSync,1500)}
+var ACTD=new Map(),DBc={};
+function actVoice(id,ts){try{if(N&&N.activityLog)N.activityLog(JSON.stringify([{id:'voice:'+id,ts,day:iso(new Date(ts)),metric:'voice.count',value:1}]))}catch(e){}}
+function actVoiceSeed(){try{if(!(N&&N.activityLog)||localStorage.getItem('sp_voice_seeded')==='1')return;idb().then(db=>{const ev=[],q=db.transaction('rec','readonly').objectStore('rec').openCursor();q.onsuccess=()=>{const c=q.result;if(c){const r=c.value;if(r&&r.created)ev.push({id:'voice:'+r.id,ts:r.created,day:iso(new Date(r.created)),metric:'voice.count',value:1,source:'seed'});c.continue()}else{if(ev.length)N.activityLog(JSON.stringify(ev));try{localStorage.setItem('sp_voice_seeded','1')}catch(e){}}}}).catch(()=>{})}catch(e){}}
+function dbSummary(k){if(!(N&&N.daySummaryGet))return null;try{const s=N.daySummaryGet(k);return s?JSON.parse(s):null}catch(e){return null}}
+function dbSeries(metric,from){if(!(N&&N.activitySeries))return null;try{return JSON.parse(N.activitySeries(metric,from,today()))}catch(e){return null}}
+function dbDay(k){if(!(N&&N.activityDay))return null;try{const r=JSON.parse(N.activityDay(k));return r&&r.metrics?r:null}catch(e){return null}}
+/* ---------- Auto day submission: a finished day is saved to Closed days by itself ---------- */
+function planTasks(k,rec){const P=planStore(),out=[],by=new Map();
+ const add=(n,w,done)=>{const x=by.get(n);if(x){if(done)x.done=true;return}const o={n,w:w|0,done:!!done};by.set(n,o);out.push(o)};
+ if(rec&&rec.planner&&rec.planner.tasks)rec.planner.tasks.forEach(t=>add(t.n,t.w,t.done));
+ (P.log[k]||[]).forEach(t=>add(t.n,t.w,true));
+ (P.open[k]||[]).forEach(t=>add(t.n,t.w,false));
+ return out}
+var lastAutoDay=today();
+function dayHasData(k){const X=dayIndex(),o=X[k],m=(dbDay(k)||{}).metrics||{};
+ return !!((o&&(o.focus||o.tx.length||o.sl.length||o.notes.length))||planTasks(k,null).length>0||S.stepHist[k]>0||S.water[k]>0||S.habits.some(x=>(x.done||[]).includes(k))||S.hub.reports.some(r=>r.date===k)||m.reels>0||m['steps.count']>0)}
+function autoCloseDay(k){BRc=null;brainy();   // reading Brainy also rolls its finished day into the ledger first
+ const z=zenDay(k),f=fitDay(k),m=(dbDay(k)||{}).metrics||{};
+ if(k!==today()){f.short=m.reels||0;f.reg=m['videos.reg']||0;f.feed=m.feed||0;f.activeMin=m['steps.active_min']||0;if(m['steps.count']>f.steps)f.steps=m['steps.count']}
+ const prev=S.days.find(d=>d.date<k);
+ S.days=S.days.filter(d=>d.date!==k);
+  const T=planTasks(k,null),pd0=T.reduce((a,t)=>a+(t.done?t.w:0),0),pl=T.length?Math.max(6,T.reduce((a,t)=>a+t.w,0)):0;
+ S.days.push({date:k,rev:1,closedAt:pd(k).getTime()+86399000,outcome:'auto',auto:true,planner:{pointsDone:pd0,pointsPlanned:pl,percent:pl?Math.round(pd0/pl*100):0,tasks:T.map(t=>({n:t.n,w:t.w,done:t.done})),streak:0,stars:0,mastered:0},zen:z,fitness:f,bonusPoints:0,bankedTotal:prev?prev.bankedTotal:0});
+ S.days.sort((a,c)=>c.date.localeCompare(a.date));if(S.days.length>400)S.days.length=400}
+function autoCloseCheck(){try{if(S.autoClose===false)return 0;let n=0;
+ for(let i=7;i>=1;i--){const k=dayAgo(i);if(S.autoThrough&&k<=S.autoThrough)continue;if(S.days.some(d=>d.date===k))continue;if(!dayHasData(k))continue;autoCloseDay(k);n++}
+ S.autoThrough=dayAgo(1);
+ if(n){save();renderDays();renderHome();toast(n===1?'Yesterday was submitted automatically.':n+' days were submitted automatically.')}else save();
+ return n}catch(e){return 0}}
+/* ---------- Activity card (Home) + Track Record (day history) ---------- */
+var actMet='reels',actRng=30,trDate=null,BRc=null,BRt=0;
+function dayAgo(n){const d=new Date();d.setDate(d.getDate()-n);return iso(d)}
+function brainy(){if(!(N&&N.brainrotToday))return null;if(BRc&&Date.now()-BRt<4000)return BRc;try{BRc=JSON.parse(N.brainrotToday())}catch(e){BRc=null}BRt=Date.now();return BRc}
+function reelsOn(k){const b=brainy();if(!b)return null;if(k===today())return b.short||0;const r=b.rh&&b.rh[k];return r?(r.s||0):null}
+function limitGoal(){try{const d=REG&&REG.settings.find(s=>s.id==='fit.daily');const v=d?+getSetting(d):0;return v>0?v:null}catch(e){return null}}
+function dayIndex(){const X={};const g=k=>X[k]||(X[k]={focus:0,sess:[],spend:0,tx:[],sl:[],notes:[]});
+ S.sessions.forEach(s=>{const o=g(iso(new Date(s.ts)));o.focus+=s.min||0;o.sess.push(s)});
+ S.txs.forEach(t=>{const o=g(iso(new Date(t.ts)));o.tx.push(t);if(t.kind==='expense')o.spend+=+t.amount||0});
+ S.sleep.forEach(z=>{if(z.date)g(z.date).sl.push(z)});
+ S.notes.forEach(n=>{if(n.ts)g(iso(new Date(n.ts))).notes.push(n)});return X}
+var DBK={tasks:'planner.tasks',focus:'focus.min',steps:'steps.count',water:'water.ml',sleep:'sleep.hours',reels:'reels',spend:'spend'};
+var ACTM={tasks:{l:'Tasks',u:'tasks done',v:(k)=>{const n=planTasks(k,S.days.find(d=>d.date===k)).filter(t=>t.done).length;return n||null}},
+ focus:{l:'Focus',u:'min',v:(k,X)=>X[k]&&X[k].focus?X[k].focus:null},
+ steps:{l:'Steps',u:'steps',v:k=>S.stepHist[k]!=null?S.stepHist[k]:null,g:()=>S.stepGoal},
+ water:{l:'Water',u:'ml',v:k=>S.water[k]!=null?S.water[k]:null,g:()=>S.waterGoal},
+ sleep:{l:'Sleep',u:'h',v:(k,X)=>X[k]&&X[k].sl.length?Math.round(X[k].sl.reduce((a,z)=>a+(z.mins||0),0)/6)/10:null,g:()=>8},
+ reels:{l:'Reels',u:'reels',v:k=>reelsOn(k),g:()=>limitGoal(),lim:true},
+ spend:{l:'Spend',u:'spent',v:(k,X)=>X[k]&&X[k].tx.some(t=>t.kind==='expense')?X[k].spend:null,money:true}};
+function renderActivity(){try{
+ if(!$('actCard'))return;
+ if(!$('actRng').firstChild){$('actRng').innerHTML=[7,30,90].map(n=>`<button class="act-chip" type="button" data-ar="${n}" aria-pressed="${n===actRng}">${n}d</button>`).join('');
+  $('actMets').innerHTML=Object.keys(ACTM).map(k=>`<button class="act-chip" type="button" data-am="${k}" aria-pressed="${k===actMet}">${ACTM[k].l}</button>`).join('')}
+ const X=dayIndex(),m=ACTM[actMet],keys=Array.from({length:actRng},(_,i)=>dayAgo(actRng-1-i)),DB=dbSeries(DBK[actMet],keys[0])||{},td0=today(),vals=keys.map(k=>{const l=m.v(k,X),d=DB[k]!=null?(actMet==='sleep'?Math.round(DB[k]*10)/10:DB[k]):null;return k===td0?(l!=null?l:d):(d!=null?d:l)}),have=vals.filter(v=>v!=null),g=m.g?m.g():null,max=Math.max(g||0,...have,1)*1.1;
+ const fv=v=>m.money?money(v):(Math.round(v*10)/10).toLocaleString('en-US');
+ $('actChart').innerHTML=(g?`<div class="act-goal" style="bottom:${g/max*100}%"><i>${m.lim?'limit':'goal'} ${g.toLocaleString('en-US')}</i></div>`:'')+keys.map((k,i)=>{const v=vals[i],over=m.lim&&g&&v>g;
+  return `<button class="col" type="button" data-ak="${k}" title="${k}: ${v==null?'no data':fv(v)+' '+(m.money?'':m.u)}" aria-label="${k}, ${v==null?'no data':fv(v)+' '+m.u}"><span class="bar ${v==null?'none':over?'over':''}" style="height:${v==null?0:Math.max(v/max*100,2)}%"></span></button>`}).join('');
+ const last=vals[vals.length-1],avg=have.length?have.reduce((a,b)=>a+b,0)/have.length:0;
+ $('actVal').textContent=last==null?'–':fv(last);
+ $('actSub').textContent=have.length?(m.money?'spent today':m.u+' today')+' · '+fv(avg)+' avg':(actMet==='reels'&&!(N&&N.brainrotToday)?'Reels are counted in the Android app':'No data in this range yet');
+ const f=k=>pd(k).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ $('actAxis').innerHTML=`<span>${f(keys[0])}</span><span>${f(keys[Math.floor(keys.length/2)])}</span><span>Today</span>`;
+ const fs=streakOf(new Set(Object.keys(X).filter(k=>X[k].focus>0))),best=Math.max(0,...Object.values(S.stepHist).map(Number));
+ $('actStreaks').innerHTML=`<div><b>${fs} day${fs===1?'':'s'}</b><span>Focus streak</span></div><div><b>${S.days.length}</b><span>Days closed</span></div><div><b>${best.toLocaleString('en-US')}</b><span>Best steps day</span></div>`}catch(e){}}
+function tm(ts){return new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})}
+function openTR(k,per){trDate=k||today();if(window.SpInsights)SpInsights.reset(per);renderTR();const sh=$('trSheet');sh.classList.add('open');sh.setAttribute('aria-hidden','false');sh.querySelector('.tr-scroll').scrollTop=0}
+function closeTR(){const sh=$('trSheet');sh.classList.remove('open');sh.setAttribute('aria-hidden','true')}
+function renderTR(){if(window.SpInsights&&SpInsights.active()){SpInsights.render();return}const k=trDate,X=dayIndex(),o=X[k]||{focus:0,sess:[],spend:0,tx:[],sl:[],notes:[]},rec=S.days.find(d=>d.date===k)||dbSummary(k),b=brainy(),rl=reelsOn(k),isT=k===today();
+ const all=[...Object.keys(X),...S.days.map(d=>d.date),...Object.keys(S.stepHist),...Object.keys(S.water),...Object.keys((b&&b.rh)||{})].sort(),first=all[0]||k;
+ $('trTitle').textContent=pd(k).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});$('trSub').textContent=isT?'Today, still in progress':'';
+ $('trPick').value=k;$('trPick').max=today();$('trPrev').disabled=k<=first;$('trNext').disabled=k>=today();
+ const DBd=dbDay(k),M=(DBd&&DBd.metrics)||{},EV=(DBd&&DBd.events)||[],hd=S.habits.filter(x=>x.done.includes(k));
+ const steps=S.stepHist[k]!=null?S.stepHist[k]:(M['steps.count']!=null?M['steps.count']:null),water=S.water[k]!=null?S.water[k]:(M['water.ml']!=null?M['water.ml']:null);
+ if(!o.focus&&M['focus.min'])o.focus=M['focus.min'];
+ const RL=isT?rl:(M.reels!=null?M.reels:rl);
+ const hrs=Array(24).fill(0);if(isT&&b&&b.hb){for(const q in b.hb)if(+q>=0&&+q<24)hrs[+q]=b.hb[q]}else EV.forEach(e=>{if(e.m==='reels'){const q=/^reels:[\d-]+:(\d+)$/.exec(e.i);if(q&&+q[1]<24)hrs[+q[1]]+=e.v}});
+ const hrMax=Math.max(...hrs),plat={};if(isT&&b&&b.ps){for(const q in b.ps)plat[q]=b.ps[q]}else EV.forEach(e=>{if(e.m==='reels.platform'&&e.meta&&e.meta.p)plat[e.meta.p]=(plat[e.meta.p]||0)+e.v});
+ const has=o.focus||o.tx.length||o.sl.length||o.notes.length||rec||planTasks(k,rec).length||hd.length||steps!=null||water!=null||RL||Object.keys(M).length;
+ if(!has){$('trBody').innerHTML='<div class="card"><div class="empty"><b style="display:block;margin-bottom:4px">Nothing recorded</b>Sandpiper has no entries for this day. It is not counted as a zero.</div></div>';return}
+ const sec=(t,tag,body)=>`<div class="card"><div class="card-head"><h2 style="font-size:15px">${t}</h2>${tag||''}</div>${body}</div>`,row=(a,v,x)=>`<div class="tr-row"><span class="g">${a}</span><span class="v">${v}</span>${x||''}</div>`;
+ const pt=planTasks(k,rec),pdn=pt.filter(t=>t.done).length,lim=limitGoal(),hasPlan=rec&&(!rec.auto||rec.planner.pointsPlanned>0);
+ let H=`<div class="tr-strip"><div><b>${hasPlan?rec.planner.percent+'%':'–'}</b><span>Day score</span></div><div><b>${pt.length?pdn+'/'+pt.length:'–'}</b><span>Tasks done</span></div><div><b>${o.focus}</b><span>Focus min</span></div><div><b${lim&&RL>lim?' style="color:var(--rose)"':''}>${RL==null?'–':RL}</b><span>Reels</span></div></div>`;
+ if(rec||S.habits.length||pt.length)H+=sec('Accomplished',rec?`<span class="tag green">${rec.auto?'Submitted automatically':'Day closed'}</span>`:`<span class="tag">Not closed</span>`,
+  pt.map(t=>`<div class="tr-row"><span class="tr-tick ${t.done?'y':''}">${t.done?'✓':''}</span><span class="g">${esc(t.n)}</span><span class="tag">weight ${t.w}</span></div>`).join('')+
+  S.habits.map(x=>`<div class="tr-row"><span class="tr-tick ${x.done.includes(k)?'y':''}">${x.done.includes(k)?'✓':''}</span><span class="g">${esc(x.name)}</span><span class="tag">habit</span></div>`).join('')+
+  (rec?(rec.auto&&!rec.planner.pointsPlanned?'':row('Planner points',rec.planner.pointsDone+' / '+rec.planner.pointsPlanned))+(rec.fitness.workouts.length?row('Workouts',rec.fitness.workouts.length+' · '+rec.fitness.workouts.reduce((a,w)=>a+w.min,0)+' min'):'')+(rec.fitness.starsNet?row('Fitness stars',rec.fitness.starsNet+'★'):'')+(rec.bonusPoints?row('Bonus points','+'+rec.bonusPoints):''):''));
+ if(RL!=null){const reg=isT?b.reg:M['videos.reg'],feed=isT?b.feed:M.feed,bp=Math.round((feed||0)*.85+(RL||0)*3.4+(reg||0)*1.7),rl=RL,PL={tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook',youtube:'YouTube'};
+  H+=sec('Reels',lim?(rl>lim?`<span class="tag bad">Over limit of ${lim}</span>`:`<span class="tag green">Within limit</span>`):'',(hrMax>0?`<div class="tr-hours" role="img" aria-label="Reels per hour">${hrs.map((v,i)=>`<i class="${v===hrMax?'pk':''}" style="height:${v/hrMax*100}%" title="${String(i).padStart(2,'0')}:00 · ${v}"></i>`).join('')}</div><div class="act-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>`:'')+(Object.keys(plat).length?`<div class="tr-plat">${Object.keys(plat).map(q=>`<div><b>${plat[q]}</b>${PL[q]||esc(q)}</div>`).join('')}</div>`:'')+row('Reels (short videos)',rl)+row('Regular videos',reg||0)+row('Feed items',feed||0)+row('Brainrot points',bp||0)+(isT&&b.usageMin!=null?row('Time in tracked apps',Math.floor(b.usageMin/60)+'h '+b.usageMin%60+'m'):'')+'<p class="small muted" style="margin:8px 0 0">Counts are estimated from swipe detection.</p>')}
+ if(o.sess.length)H+=sec('Focus',`<span class="tag">${o.focus} min</span>`,o.sess.map(s=>row('Finished '+tm(s.ts),(s.min||0)+' min')).join(''));
+ if(steps!=null||water!=null||o.sl.length||M['sleep.hours']!=null)H+=sec('Body','',(steps!=null?row('Steps',steps.toLocaleString('en-US')+' <span class="muted small">/ '+S.stepGoal.toLocaleString('en-US')+'</span>'):'')+(rec&&rec.fitness.activeMin?row('Active minutes (est.)',rec.fitness.activeMin):'')+(water!=null?row('Water',water+' <span class="muted small">/ '+S.waterGoal+' ml</span>'):'')+(o.sl.length?o.sl.map(z=>row('Sleep',(Math.round(z.mins/6)/10)+' h · '+esc(z.feel||''))).join(''):(M['sleep.hours']!=null?row('Sleep',M['sleep.hours']+' h'):'')));
+ if(o.tx.length)H+=sec('Money','',o.tx.map(t=>`<div class="tr-row"><span class="muted small">${tm(t.ts)}</span><span class="g">${esc(t.name)}</span><span class="v" style="color:${t.kind==='expense'?'var(--rose)':'var(--mint)'}">${money(t.kind==='expense'?-t.amount:+t.amount)}</span></div>`).join('')+row('<b>Net</b>',money(o.tx.reduce((a,t)=>a+(t.kind==='expense'?-t.amount:+t.amount),0))));
+ if(M['alarm.fired']||M['alarm.snoozed']||M['alarm.dismissed'])H+=sec('Alarms','',row('Rang',M['alarm.fired']||0)+row('Snoozed',M['alarm.snoozed']||0)+row('Dismissed',M['alarm.dismissed']||0));
+ if(o.notes.length||M['voice.count'])H+=sec('Notes','',o.notes.map(n=>row(esc(n.title||'Untitled'),tm(n.ts))).join('')+(M['voice.count']?row('Voice notes',M['voice.count']):''));
+ const tl=[...o.sess.map(s=>[s.ts,'Focus session, '+(s.min||0)+' min']),...o.tx.map(t=>[t.ts,(t.kind==='expense'?'Spent ':'Received ')+money(+t.amount)+' · '+esc(t.name)]),...o.notes.map(n=>[n.ts,'Note: '+esc(n.title||'Untitled')]),...(planStore().log[k]||[]).map(t=>[t.at,'Task done: '+esc(t.n)]),...(hrMax>0?[[pd(k).getTime()+hrs.indexOf(hrMax)*3600000+300000,'Reels peak: '+hrMax+' in this hour']]:[]),...(rec?[[rec.closedAt,rec.auto?'Day submitted automatically':'Day closed in Planner']]:[])].sort((a,c)=>a[0]-c[0]);
+ if(tl.length)H+=sec('Timeline','',`<ul class="tr-tl">${tl.map(e=>`<li><time>${tm(e[0])}</time>${e[1]}</li>`).join('')}</ul>`);
+ $('trBody').innerHTML=H}
+$('actCard').addEventListener('click',e=>{const c=e.target.closest('[data-ar],[data-am],[data-ak],#trOpen');if(!c)return;
+ if(c.id==='trOpen'){openTR(today());return}if(c.dataset.ak){openTR(c.dataset.ak);return}
+ if(c.dataset.ar){actRng=+c.dataset.ar;document.querySelectorAll('[data-ar]').forEach(b=>b.setAttribute('aria-pressed',String(b===c)))}
+ else{actMet=c.dataset.am;document.querySelectorAll('[data-am]').forEach(b=>b.setAttribute('aria-pressed',String(b===c)))}renderActivity()});
+$('trBack').onclick=closeTR;$('trPrev').onclick=()=>{if(window.SpInsights&&SpInsights.active()){SpInsights.step(-1);return}const d=pd(trDate);d.setDate(d.getDate()-1);trDate=iso(d);renderTR()};
+$('trNext').onclick=()=>{if(window.SpInsights&&SpInsights.active()){SpInsights.step(1);return}const d=pd(trDate);d.setDate(d.getDate()+1);trDate=iso(d);renderTR()};
+$('trPick').onchange=e=>{if(e.target.value&&e.target.value<=today()){trDate=e.target.value;renderTR()}};$('trToday').onclick=()=>{if(window.SpInsights&&SpInsights.active()){SpInsights.step(0);return}trDate=today();renderTR()};
+function renderAll(){fillCats();renderHome();renderFinance();renderAlarms();renderNotes();renderMore();renderZen();renderTimer();renderNotif();renderSteps(steps)}
+$('nmNotes').onclick=()=>setNotesMode('notes');$('nmPiper').onclick=()=>setNotesMode('piper');setNotesMode(notesMode,false);
+$('dayCsv').onclick=daysCSV;$('fitOpen').onclick=openFit;if($('diagOpen'))$('diagOpen').onclick=()=>{if(N&&N.openDiagnostics)nat('openDiagnostics');else toast('Diagnostics open in the Android app.')};
+if($('brainyOpen'))$('brainyOpen').onclick=()=>{if(N&&N.openBrainySettings)nat('openBrainySettings');else toast('Brainy Island settings open in the Android app')};$('tonePrev').onclick=()=>preview(newTone.tone);fillToneSelect();
+/* Live refresh: re-read the saved state (another screen, Assist or the desktop changed it) and redraw, without saving back. */
+function fixS(){if(!S.hub||typeof S.hub!=='object')S.hub={};if(!Array.isArray(S.days))S.days=[];if(!S.hub.banked)S.hub.banked={};if(!Array.isArray(S.hub.reports))S.hub.reports=[];if(!Array.isArray(S.hub.stars))S.hub.stars=[];if(!S.stepHist||typeof S.stepHist!=='object')S.stepHist={};
+ for(const k of['txs','tasks','notes','reminders','alarms','habits','sleep','invest','sessions'])if(!Array.isArray(S[k]))S[k]=[];if(!S.water||typeof S.water!=='object')S.water={}}
+function reloadState(){let n;try{n=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return}
+ for(const k of Object.keys(S))delete S[k];Object.assign(S,n);fixS();refreshAll()}
+function pokePlanner(){try{const f=$('plannerFrame');if(f&&f.contentWindow)f.contentWindow.dispatchEvent(new StorageEvent('storage',{key:'sandpiper_reminders'}))}catch(e){}}
+/* scope keeps a refresh cheap: 'tx' money, 'task' planner list, 'reminder', or omitted = everything (used when other data changed) */
+function refreshAll(scope){
+ if(scope==='tx'){try{renderFinance();renderHome()}catch(e){}return}
+ if(scope==='task'){try{plLoad();plPush();renderHome()}catch(e){}return}
+ if(scope==='reminder'){try{renderHome()}catch(e){}pokePlanner();return}
+ try{renderAll()}catch(e){}try{finReload()}catch(e){}try{plLoad();plPush()}catch(e){}try{renderHome()}catch(e){}try{renderRecs()}catch(e){}pokePlanner()}
+window.SpApp={reloadState,refresh:refreshAll,plLoad:()=>{try{plLoad()}catch(e){}},get S(){return S},N,save,toast,go,money,today,iso,pd,esc,uid,ask,cats,openTR,renderTR,renderMore,renderHome,renderAll,renderFinance,finPush,finDel,dayIndex,reelsOn,limitGoal,dbDay,dbSeries,planTasks,planRem,saveFile,permOK,needPerm,collectBackup,restoreText};
+finLoad();actVoiceSeed();renderAll();renderDays();initFit();setTimeout(autoCloseCheck,2500);initRegistry();tickAll();S.alarms.forEach(a=>{if(a.on)syncAlarm(a)});save();renderAlarms();setInterval(()=>{tickAll();if(T().deadline)renderTimer()},1000);
+})();
+
+</script>
+<script src="assist.js"></script>
+<script src="insights.js"></script>
+<script src="net.js"></script>
+</body>
+</html>

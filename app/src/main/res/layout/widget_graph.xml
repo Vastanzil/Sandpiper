@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_bg" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="Focus (min)" android:textColor="@color/w_text" android:textSize="15sp" android:textStyle="bold" android:maxLines="1"/>
+        <TextView android:id="@+id/w_progress" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/w_muted" android:textSize="12sp" android:maxLines="1"/>
+    </LinearLayout>
+    <ImageView android:id="@+id/w_img" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="6dp" android:scaleType="fitXY" android:contentDescription="Activity graph"/>
+</LinearLayout>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">sandpiper</string>
+    <string name="a11y_label">Sandpiper Brainy</string>
+    <string name="a11y_description">Counts short videos and feed items in the apps you track (TikTok, Instagram, Facebook and YouTube by default) so Sandpiper can show your counter, warn you and apply your focus lock. It reads only which app is open, scroll events and which screen type is showing. If you switch on Web reels in browsers, it also reads only the browser address bar to recognise those sites. It never reads messages, passwords or other content, and nothing leaves your phone.</string>
+    <string name="w_planner">Planner</string>
+    <string name="w_planner_desc">Today, this week or this month. Tick tasks off and add new ones without opening Sandpiper.</string>
+    <string name="w_todo">To-do (daily)</string>
+    <string name="w_todo_desc">Your daily checklist. Tap to tick, tap + to type a new task. Sandpiper stays closed.</string>
+    <string name="w_finance">Add transaction</string>
+    <string name="w_finance_desc">Keypad, category and Save. The transaction is recorded without opening Sandpiper.</string>
+    <string name="w_graph">Activity graph</string>
+    <string name="w_graph_desc">The last 7 days of focus, steps, spending, water or voice notes. Tap the title to switch.</string>
+    <string name="w_pomodoro">Focus timer (25 min)</string>
+    <string name="w_pomodoro_desc">Start, pause and reset a focus session. The finished session is recorded on its own.</string>
+    <string name="w_voice">Voice note</string>
+    <string name="w_voice_desc">Tap to record, tap to stop and save. No time limit. Asks for the microphone the first time.</string>
+</resources>

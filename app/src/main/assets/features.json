@@ -1,0 +1,1885 @@
+{
+ "version": 1,
+ "permissions": [
+  {
+   "id": "notifications",
+   "kind": "runtime",
+   "label": "Notifications",
+   "enables": "Alarms, reminders and Brainy warnings can appear.",
+   "manifest": [
+    "android.permission.POST_NOTIFICATIONS"
+   ]
+  },
+  {
+   "id": "microphone",
+   "kind": "runtime",
+   "label": "Microphone",
+   "enables": "Voice notes. Used only while you record, never in the background.",
+   "manifest": [
+    "android.permission.RECORD_AUDIO"
+   ]
+  },
+  {
+   "id": "activity",
+   "kind": "runtime",
+   "label": "Activity recognition",
+   "enables": "Step counting and active minutes.",
+   "manifest": [
+    "android.permission.ACTIVITY_RECOGNITION"
+   ]
+  },
+  {
+   "id": "exact_alarm",
+   "kind": "special",
+   "label": "Exact alarms",
+   "enables": "Reminders fire at the exact minute. Alarms already ring on time without it.",
+   "manifest": [
+    "android.permission.SCHEDULE_EXACT_ALARM"
+   ],
+   "minApi": 31
+  },
+  {
+   "id": "full_screen",
+   "kind": "special",
+   "label": "Full-screen alarm",
+   "enables": "The alarm screen opens over the lock screen.",
+   "manifest": [
+    "android.permission.USE_FULL_SCREEN_INTENT"
+   ],
+   "minApi": 34
+  },
+  {
+   "id": "battery",
+   "kind": "special",
+   "label": "Battery optimisation",
+   "enables": "Fewer delayed alarms on phones that restrict background apps. Optional.",
+   "manifest": [],
+   "info": true
+  },
+  {
+   "id": "accessibility",
+   "kind": "special",
+   "label": "Accessibility service",
+   "enables": "Counts short videos and feed items for Brainy Island. Reads only the app name, scroll events and screen type, never text.",
+   "manifest": []
+  },
+  {
+   "id": "usage",
+   "kind": "special",
+   "label": "Usage access",
+   "enables": "Real time spent in video apps, shown in Fitness > Mental.",
+   "manifest": [
+    "android.permission.PACKAGE_USAGE_STATS"
+   ]
+  },
+  {
+   "id": "overlay",
+   "kind": "special",
+   "label": "Display over other apps",
+   "enables": "The island, the floating counter and the focus lock.",
+   "manifest": [
+    "android.permission.SYSTEM_ALERT_WINDOW"
+   ]
+  },
+  {
+   "id": "boot",
+   "kind": "install",
+   "label": "Start after reboot",
+   "enables": "Alarms are re-armed after the phone restarts.",
+   "manifest": [
+    "android.permission.RECEIVE_BOOT_COMPLETED"
+   ]
+  },
+  {
+   "id": "vibrate",
+   "kind": "install",
+   "label": "Vibration",
+   "enables": "Alarm and warning vibration.",
+   "manifest": [
+    "android.permission.VIBRATE"
+   ]
+  },
+  {
+   "id": "wake_lock",
+   "kind": "install",
+   "label": "Keep awake while ringing",
+   "enables": "The CPU stays on while an alarm rings.",
+   "manifest": [
+    "android.permission.WAKE_LOCK"
+   ]
+  },
+  {
+   "id": "fgs",
+   "kind": "install",
+   "label": "Foreground service for alarms",
+   "enables": "Lets a ringing alarm keep playing.",
+   "manifest": [
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+   ]
+  },
+  {
+   "id": "audio_settings",
+   "kind": "install",
+   "label": "Audio settings",
+   "enables": "Needed by Android for voice-note capture.",
+   "manifest": [
+    "android.permission.MODIFY_AUDIO_SETTINGS"
+   ]
+  },
+  {
+   "id": "sms",
+   "kind": "runtime",
+   "label": "SMS access (Sprout)",
+   "enables": "Sprout lists the message threads that look like banks or wallets, and reads ONLY the threads you choose: it ignores OTPs and anything that is not a transaction, and records credited / debited / cash out / ATM amounts in your Sprout ledger. Nothing leaves your phone: Sandpiper has no internet permission.",
+   "manifest": [
+    "android.permission.RECEIVE_SMS",
+    "android.permission.READ_SMS"
+   ]
+  },
+  {
+   "id": "fgs_mic",
+   "kind": "install",
+   "label": "Voice-note widget recording",
+   "enables": "Lets the Voice note widget record while the screen is off or the app is closed.",
+   "manifest": [
+    "android.permission.FOREGROUND_SERVICE_MICROPHONE"
+   ]
+  },
+  {
+   "id": "all_files",
+   "kind": "special",
+   "label": "Files access (Sandpiper folder)",
+   "enables": "Lets Sandpiper keep your database, recordings, planner copy, finance copy and backups in Internal storage/Sandpiper, where you can see, copy and back them up. Without it Sandpiper keeps everything in private app storage.",
+   "manifest": [
+    "android.permission.MANAGE_EXTERNAL_STORAGE",
+    "android.permission.WRITE_EXTERNAL_STORAGE"
+   ]
+  },
+  {
+   "id": "network",
+   "kind": "install",
+   "label": "Network (Local Sync, Cloud Backup)",
+   "enables": "Lets a desktop browser on your Wi-Fi reach this phone while Local Sync is on, and lets Sandpiper upload an encrypted backup to your own Google Drive when you run Cloud backup. Nothing else ever uses the network.",
+   "manifest": [
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_WIFI_STATE"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "id": "general",
+   "label": "General",
+   "requires": [],
+   "optional": []
+  },
+  {
+   "id": "notes",
+   "label": "Notes and Piper",
+   "requires": [],
+   "optional": [
+    "microphone",
+    "audio_settings"
+   ]
+  },
+  {
+   "id": "planner",
+   "label": "Planner",
+   "requires": [],
+   "optional": [
+    "notifications",
+    "exact_alarm"
+   ]
+  },
+  {
+   "id": "finance",
+   "label": "Finance",
+   "requires": [],
+   "optional": []
+  },
+  {
+   "id": "sprout",
+   "label": "Sprout",
+   "requires": [],
+   "optional": [
+    "sms"
+   ]
+  },
+  {
+   "id": "steps",
+   "label": "Fitness and steps",
+   "requires": [
+    "activity"
+   ],
+   "optional": [
+    "usage",
+    "notifications"
+   ]
+  },
+  {
+   "id": "brainy",
+   "label": "Brainy Island",
+   "requires": [
+    "accessibility"
+   ],
+   "optional": [
+    "overlay",
+    "notifications",
+    "usage",
+    "vibrate"
+   ]
+  },
+  {
+   "id": "brain",
+   "label": "Little brain",
+   "requires": [],
+   "optional": []
+  },
+  {
+   "id": "assist",
+   "label": "Assist",
+   "requires": [],
+   "optional": [
+    "microphone",
+    "usage"
+   ]
+  },
+  {
+   "id": "widgets",
+   "label": "Home-screen widgets",
+   "requires": [],
+   "optional": [
+    "microphone",
+    "notifications",
+    "exact_alarm",
+    "fgs_mic"
+   ]
+  },
+  {
+   "id": "storage",
+   "label": "Sandpiper folder",
+   "requires": [
+    "all_files"
+   ],
+   "optional": []
+  },
+  {
+   "id": "alarms",
+   "label": "Alarms and clock",
+   "requires": [
+    "notifications"
+   ],
+   "optional": [
+    "exact_alarm",
+    "full_screen",
+    "battery",
+    "boot",
+    "vibrate",
+    "wake_lock",
+    "fgs"
+   ]
+  },
+  {
+   "id": "habits",
+   "label": "Habits, hydration and sleep",
+   "requires": [],
+   "optional": []
+  },
+  {
+   "id": "backup",
+   "label": "Backup and sync",
+   "requires": [],
+   "optional": [
+    "network"
+   ]
+  },
+  {
+   "id": "diagnostics",
+   "label": "Diagnostics",
+   "requires": [],
+   "optional": []
+  },
+  {
+   "id": "about",
+   "label": "About",
+   "requires": [],
+   "optional": []
+  }
+ ],
+ "settings": [
+  {
+   "id": "general.name",
+   "feature": "general",
+   "type": "text",
+   "label": "Display name",
+   "help": "Shown in your greeting.",
+   "store": "state",
+   "authority": "central",
+   "key": "name",
+   "default": "",
+   "max": 30
+  },
+  {
+   "id": "notes.defaultMode",
+   "feature": "notes",
+   "type": "choice",
+   "label": "Open Notes in",
+   "help": "The Notes / Piper switch on the Notes page still works any time.",
+   "store": "notesmode",
+   "authority": "central",
+   "key": "sp_notes_mode",
+   "default": "notes",
+   "options": [
+    [
+     "notes",
+     "Notes"
+    ],
+    [
+     "piper",
+     "Piper Pro"
+    ]
+   ]
+  },
+  {
+   "id": "piper.status",
+   "feature": "notes",
+   "type": "info",
+   "label": "Piper workspace storage",
+   "help": "",
+   "store": "piper",
+   "authority": "central",
+   "key": "status"
+  },
+  {
+   "id": "piper.openEditor",
+   "feature": "notes",
+   "type": "action",
+   "label": "Piper editor settings",
+   "help": "Theme, import and AI options live inside Piper itself.",
+   "store": "action",
+   "authority": "central",
+   "key": "piperSettings",
+   "button": "Open"
+  },
+  {
+   "id": "planner.open",
+   "feature": "planner",
+   "type": "action",
+   "label": "Planner",
+   "help": "Plan your day, light stars, close the day.",
+   "store": "action",
+   "authority": "central",
+   "key": "openPlanner",
+   "button": "Open Planner"
+  },
+  {
+   "id": "planner.notify",
+   "feature": "planner",
+   "type": "perm",
+   "label": "Reminder notifications",
+   "help": "Planner reminders are delivered by Android even when the app is closed.",
+   "store": "perm",
+   "authority": "central",
+   "key": "notifications",
+   "requires": [
+    "notifications"
+   ]
+  },
+  {
+   "id": "planner.autoClose",
+   "feature": "planner",
+   "type": "toggle",
+   "label": "Submit each day automatically",
+   "help": "When a day ends, Sandpiper saves it to Closed days and Track Record by itself (focus, fitness, steps, reels). If the app was closed at midnight, it happens the next time you open it. Planner tasks are only recorded when you press Close the day.",
+   "store": "state",
+   "authority": "central",
+   "key": "autoClose",
+   "default": true
+  },
+  {
+   "id": "planner.syncPro",
+   "feature": "planner",
+   "type": "toggle",
+   "label": "Sync Planner tasks to Sandpiper",
+   "help": "Today’s Daily tasks from the simple Planner appear in the Sandpiper plan by themselves, and finishing one on either side updates the other, so it earns points once. Nothing is copied twice.",
+   "store": "state",
+   "authority": "central",
+   "key": "syncPro",
+   "default": true
+  },
+  {
+   "id": "planner.dayEnd",
+   "feature": "planner",
+   "type": "toggle",
+   "label": "Day-end reminder",
+   "help": "A notification before the day ends, so you can add the tasks you finished. Skipped if you already closed the day. Needs notification permission.",
+   "store": "app",
+   "authority": "central",
+   "key": "dayEnd",
+   "default": true
+  },
+  {
+   "id": "planner.dayEndHours",
+   "feature": "planner",
+   "type": "choice",
+   "label": "Remind me",
+   "help": "How long before midnight the reminder arrives.",
+   "store": "app",
+   "authority": "central",
+   "key": "dayEndHrs",
+   "default": 2,
+   "options": [
+    [
+     1,
+     "1 hour before the day ends"
+    ],
+    [
+     2,
+     "2 hours before the day ends"
+    ],
+    [
+     3,
+     "3 hours before the day ends"
+    ]
+   ]
+  },
+  {
+   "id": "finance.currency",
+   "feature": "finance",
+   "type": "choice",
+   "label": "Currency",
+   "help": "Used for every amount in the app.",
+   "store": "state",
+   "authority": "central",
+   "key": "cur",
+   "default": "BDT",
+   "options": [
+    [
+     "BDT",
+     "BDT (৳)"
+    ],
+    [
+     "USD",
+     "USD ($)"
+    ],
+    [
+     "EUR",
+     "EUR (€)"
+    ]
+   ]
+  },
+  {
+   "id": "finance.categories",
+   "feature": "finance",
+   "type": "text",
+   "label": "Categories",
+   "help": "Comma-separated list shown when you add a transaction.",
+   "store": "state",
+   "authority": "central",
+   "key": "catsText",
+   "default": "Food, Transport, Shopping, Bills, Health, Salary, Savings, Other",
+   "max": 200
+  },
+  {
+   "id": "sprout.sync",
+   "feature": "sprout",
+   "type": "toggle",
+   "label": "Sync Finance transactions into Sprout",
+   "help": "Transactions you add in the simple Finance page appear in Sprout by themselves (in an account called Sandpiper), and deleting one removes it there. Nothing is copied twice.",
+   "store": "state",
+   "authority": "central",
+   "key": "sprSync",
+   "default": true
+  },
+  {
+   "id": "sprout.sms",
+   "feature": "sprout",
+   "type": "perm",
+   "label": "SMS access",
+   "help": "Needed to list your message threads and read the ones you select. OTPs and other threads are ignored.",
+   "store": "perm",
+   "authority": "central",
+   "key": "sms",
+   "requires": [
+    "sms"
+   ]
+  },
+  {
+   "id": "sprout.country",
+   "feature": "sprout",
+   "type": "choice",
+   "label": "Region",
+   "help": "Sets the currency and which SMS providers are shown first.",
+   "store": "state",
+   "authority": "central",
+   "key": "sprCountry",
+   "default": "BD",
+   "options": [
+    [
+     "GLOBAL",
+     "Other / International"
+    ],
+    [
+     "US",
+     "United States"
+    ],
+    [
+     "GB",
+     "United Kingdom"
+    ],
+    [
+     "EU",
+     "Eurozone"
+    ],
+    [
+     "CA",
+     "Canada"
+    ],
+    [
+     "AU",
+     "Australia"
+    ],
+    [
+     "IN",
+     "India"
+    ],
+    [
+     "PK",
+     "Pakistan"
+    ],
+    [
+     "BD",
+     "Bangladesh"
+    ],
+    [
+     "AE",
+     "United Arab Emirates"
+    ],
+    [
+     "SA",
+     "Saudi Arabia"
+    ],
+    [
+     "SG",
+     "Singapore"
+    ],
+    [
+     "MY",
+     "Malaysia"
+    ],
+    [
+     "PH",
+     "Philippines"
+    ],
+    [
+     "NG",
+     "Nigeria"
+    ],
+    [
+     "KE",
+     "Kenya"
+    ],
+    [
+     "ZA",
+     "South Africa"
+    ]
+   ]
+  },
+  {
+   "id": "sprout.currency",
+   "feature": "sprout",
+   "type": "choice",
+   "label": "Currency",
+   "help": "Only changes how amounts are displayed; it does not convert existing amounts.",
+   "store": "state",
+   "authority": "central",
+   "key": "sprCurrency",
+   "default": "BDT",
+   "options": [
+    [
+     "USD",
+     "USD"
+    ],
+    [
+     "EUR",
+     "EUR"
+    ],
+    [
+     "GBP",
+     "GBP"
+    ],
+    [
+     "BDT",
+     "BDT"
+    ],
+    [
+     "INR",
+     "INR"
+    ],
+    [
+     "PKR",
+     "PKR"
+    ],
+    [
+     "AED",
+     "AED"
+    ],
+    [
+     "SAR",
+     "SAR"
+    ],
+    [
+     "CAD",
+     "CAD"
+    ],
+    [
+     "AUD",
+     "AUD"
+    ],
+    [
+     "NZD",
+     "NZD"
+    ],
+    [
+     "SGD",
+     "SGD"
+    ],
+    [
+     "MYR",
+     "MYR"
+    ],
+    [
+     "PHP",
+     "PHP"
+    ],
+    [
+     "NGN",
+     "NGN"
+    ],
+    [
+     "KES",
+     "KES"
+    ],
+    [
+     "ZAR",
+     "ZAR"
+    ],
+    [
+     "IDR",
+     "IDR"
+    ],
+    [
+     "THB",
+     "THB"
+    ],
+    [
+     "JPY",
+     "JPY"
+    ],
+    [
+     "CNY",
+     "CNY"
+    ],
+    [
+     "KRW",
+     "KRW"
+    ],
+    [
+     "LKR",
+     "LKR"
+    ],
+    [
+     "NPR",
+     "NPR"
+    ],
+    [
+     "EGP",
+     "EGP"
+    ],
+    [
+     "QAR",
+     "QAR"
+    ],
+    [
+     "KWD",
+     "KWD"
+    ],
+    [
+     "TRY",
+     "TRY"
+    ],
+    [
+     "BRL",
+     "BRL"
+    ],
+    [
+     "MXN",
+     "MXN"
+    ],
+    [
+     "CHF",
+     "CHF"
+    ],
+    [
+     "SEK",
+     "SEK"
+    ],
+    [
+     "NOK",
+     "NOK"
+    ],
+    [
+     "DKK",
+     "DKK"
+    ]
+   ]
+  },
+  {
+   "id": "sprout.lang",
+   "feature": "sprout",
+   "type": "choice",
+   "label": "Language",
+   "help": "",
+   "store": "state",
+   "authority": "central",
+   "key": "sprLang",
+   "default": "en",
+   "options": [
+    [
+     "en",
+     "English"
+    ],
+    [
+     "bn",
+     "বাংলা (partial)"
+    ]
+   ]
+  },
+  {
+   "id": "sprout.navPos",
+   "feature": "sprout",
+   "type": "choice",
+   "label": "Navigation bar position",
+   "help": "Which edge of the Sprout screen the navigation bar sits on.",
+   "store": "state",
+   "authority": "central",
+   "key": "sprNavPos",
+   "default": "bottom",
+   "options": [
+    [
+     "top",
+     "Top"
+    ],
+    [
+     "bottom",
+     "Bottom"
+    ],
+    [
+     "left",
+     "Left"
+    ],
+    [
+     "right",
+     "Right"
+    ]
+   ]
+  },
+  {
+   "id": "sprout.navHide",
+   "feature": "sprout",
+   "type": "toggle",
+   "label": "Auto-hide navigation bar",
+   "help": "Hides while you scroll down, returns when you scroll up.",
+   "store": "state",
+   "authority": "central",
+   "key": "sprNavHide",
+   "default": false
+  },
+  {
+   "id": "sprout.fab",
+   "feature": "sprout",
+   "type": "choice",
+   "label": "Add button corner",
+   "help": "Which bottom corner holds the + button for adding transactions.",
+   "store": "state",
+   "authority": "central",
+   "key": "sprFab",
+   "default": "right",
+   "options": [
+    [
+     "left",
+     "Left"
+    ],
+    [
+     "right",
+     "Right"
+    ]
+   ]
+  },
+  {
+   "id": "sprout.providers",
+   "feature": "sprout",
+   "type": "text",
+   "label": "Selected senders",
+   "help": "The message threads Sprout reads, comma separated, filled in by Find bank and wallet messages. You can also type a sender yourself, for example CityBank:City Bank account. Nothing is read until at least one is listed.",
+   "store": "state",
+   "authority": "central",
+   "key": "sprProviders",
+   "default": "",
+   "max": 300
+  },
+  {
+   "id": "sprout.pickProviders",
+   "feature": "sprout",
+   "type": "action",
+   "label": "Find bank and wallet messages",
+   "help": "Scans your inbox for senders that look like banks or wallets and shows them with a preview. You tick which threads go into the ledger; threads you leave unticked are never read.",
+   "store": "action",
+   "authority": "central",
+   "key": "sproutPick",
+   "button": "Find"
+  },
+  {
+   "id": "sprout.smsDays",
+   "feature": "sprout",
+   "type": "choice",
+   "label": "Look back",
+   "help": "How far back Find messages and Scan read your inbox.",
+   "store": "state",
+   "authority": "central",
+   "key": "sprSmsDays",
+   "default": 30,
+   "options": [
+    [
+     7,
+     "7 days"
+    ],
+    [
+     30,
+     "30 days"
+    ],
+    [
+     90,
+     "90 days"
+    ],
+    [
+     180,
+     "180 days"
+    ]
+   ]
+  },
+  {
+   "id": "sprout.smsScan",
+   "feature": "sprout",
+   "type": "action",
+   "label": "Scan existing messages now",
+   "help": "Reads your inbox once for transactions from the selected threads and adds them to the Sprout ledger. Duplicates are skipped.",
+   "store": "action",
+   "authority": "central",
+   "key": "sproutScan",
+   "button": "Scan"
+  },
+  {
+   "id": "sprout.demo",
+   "feature": "sprout",
+   "type": "toggle",
+   "label": "Demo mode",
+   "help": "Shows the Simulate incoming SMS tool inside Sprout. Never a real capture path.",
+   "store": "state",
+   "authority": "central",
+   "key": "sprDemo",
+   "default": false
+  },
+  {
+   "id": "sprout.erase",
+   "feature": "sprout",
+   "type": "action",
+   "label": "Erase Sprout data",
+   "help": "Deletes every Sprout account, transaction, budget and goal from this device. Your simple Finance transactions are not touched.",
+   "store": "action",
+   "authority": "central",
+   "key": "sproutErase",
+   "button": "Erase"
+  },
+  {
+   "id": "steps.goal",
+   "feature": "steps",
+   "type": "number",
+   "label": "Daily step goal",
+   "help": "Used by the Move card and the Fitness page.",
+   "store": "state",
+   "authority": "central",
+   "key": "stepGoal",
+   "default": 10000,
+   "min": 100,
+   "max": 100000,
+   "step": 500,
+   "alsoFit": "goal"
+  },
+  {
+   "id": "fit.limit",
+   "feature": "brainy",
+   "type": "number",
+   "label": "Reel budget (videos)",
+   "help": "Over this many short videos inside the window, the focus lock can start.",
+   "store": "fit",
+   "authority": "store",
+   "key": "limit",
+   "default": 20,
+   "min": 1,
+   "max": 500,
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "fit.win",
+   "feature": "brainy",
+   "type": "choice",
+   "label": "Reel budget window",
+   "help": "",
+   "store": "fit",
+   "authority": "store",
+   "key": "win",
+   "default": 120,
+   "options": [
+    [
+     60,
+     "1 hour"
+    ],
+    [
+     120,
+     "2 hours"
+    ],
+    [
+     240,
+     "4 hours"
+    ]
+   ],
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "fit.warn1",
+   "feature": "brainy",
+   "type": "number",
+   "label": "First warning at (short videos today)",
+   "help": "",
+   "store": "fit",
+   "authority": "store",
+   "key": "warn1",
+   "default": 10,
+   "min": 1,
+   "max": 500,
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "fit.warn2",
+   "feature": "brainy",
+   "type": "number",
+   "label": "Strong warning at (short videos today)",
+   "help": "",
+   "store": "fit",
+   "authority": "store",
+   "key": "warn2",
+   "default": 20,
+   "min": 1,
+   "max": 500,
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "fit.daily",
+   "feature": "brainy",
+   "type": "number",
+   "label": "Daily limit (short videos)",
+   "help": "",
+   "store": "fit",
+   "authority": "store",
+   "key": "daily",
+   "default": 25,
+   "min": 1,
+   "max": 1000,
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "fit.block",
+   "feature": "brainy",
+   "type": "toggle",
+   "label": "Focus lock when over budget",
+   "help": "Covers part of the screen until you rest your eyes.",
+   "store": "fit",
+   "authority": "store",
+   "key": "block",
+   "default": false,
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "fit.float",
+   "feature": "brainy",
+   "type": "toggle",
+   "label": "Floating Brainy",
+   "help": "A small counter over supported apps.",
+   "store": "fit",
+   "authority": "store",
+   "key": "float",
+   "default": true,
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "fit.notif",
+   "feature": "brainy",
+   "type": "toggle",
+   "label": "Status notification",
+   "help": "Shows your count while a video app is open.",
+   "store": "fit",
+   "authority": "store",
+   "key": "notif",
+   "default": true,
+   "requires": [
+    "notifications"
+   ]
+  },
+  {
+   "id": "fit.vib",
+   "feature": "brainy",
+   "type": "toggle",
+   "label": "Vibrate on warnings",
+   "help": "",
+   "store": "fit",
+   "authority": "store",
+   "key": "vib",
+   "default": true
+  },
+  {
+   "id": "fit.quiet",
+   "feature": "brainy",
+   "type": "toggle",
+   "label": "Quiet hours",
+   "help": "No warnings or lock during these hours.",
+   "store": "fit",
+   "authority": "store",
+   "key": "quiet",
+   "default": false
+  },
+  {
+   "id": "fit.qs",
+   "feature": "brainy",
+   "type": "text",
+   "label": "Quiet hours start",
+   "help": "24-hour time, for example 22:00.",
+   "store": "fit",
+   "authority": "store",
+   "key": "qs",
+   "default": "22:00",
+   "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+   "max": 5
+  },
+  {
+   "id": "fit.qe",
+   "feature": "brainy",
+   "type": "text",
+   "label": "Quiet hours end",
+   "help": "24-hour time, for example 07:00.",
+   "store": "fit",
+   "authority": "store",
+   "key": "qe",
+   "default": "07:00",
+   "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+   "max": 5
+  },
+  {
+   "id": "brainy.advanced",
+   "feature": "brainy",
+   "type": "action",
+   "label": "Brainy Island",
+   "help": "Short-video counter, warnings and focus lock.",
+   "store": "action",
+   "authority": "central",
+   "key": "brainyScreen",
+   "button": "Open"
+  },
+  {
+   "id": "brainy.pause",
+   "feature": "brainy",
+   "type": "action",
+   "label": "Pause Brainy for one app",
+   "help": "Turns Brainy off from inside Sandpiper, right before opening a banking or wallet app that refuses to run while an accessibility service is on. Android will not let any app turn its own accessibility service back on, so turn it back on from Accessibility settings when you're done.",
+   "store": "action",
+   "authority": "central",
+   "key": "pauseBrainy",
+   "button": "Pause now"
+  },
+  {
+   "id": "brainy.tracking",
+   "feature": "brainy",
+   "type": "toggle",
+   "label": "Count videos",
+   "help": "Pauses or resumes counting. Quick toggle also in the island.",
+   "store": "island",
+   "authority": "store",
+   "key": "tracking",
+   "default": true,
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "brainy.always",
+   "feature": "brainy",
+   "type": "toggle",
+   "label": "Show the island all the time",
+   "help": "Off = only while a tracked app is open.",
+   "store": "island",
+   "authority": "store",
+   "key": "always",
+   "default": false,
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "brainy.style",
+   "feature": "brainy",
+   "type": "choice",
+   "label": "Island style",
+   "help": "",
+   "store": "island",
+   "authority": "store",
+   "key": "style",
+   "default": "AUTO",
+   "options": [
+    [
+     "AUTO",
+     "Automatic"
+    ],
+    [
+     "ISLAND",
+     "Camera island"
+    ],
+    [
+     "STATUS_BAR",
+     "Status bar band"
+    ],
+    [
+     "FLOAT",
+     "Floating pill"
+    ]
+   ],
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "brainy.look",
+   "feature": "brainy",
+   "type": "choice",
+   "label": "Island look",
+   "help": "",
+   "store": "island",
+   "authority": "store",
+   "key": "look",
+   "default": "DARK_GLASS",
+   "options": [
+    [
+     "DARK_GLASS",
+     "Liquid Glass – Dark"
+    ],
+    [
+     "SKY_GLASS",
+     "Liquid Glass – Sky"
+    ],
+    [
+     "CLASSIC",
+     "Solid Black"
+    ]
+   ],
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "brainy.gap",
+   "feature": "brainy",
+   "type": "choice",
+   "label": "Gap below the camera",
+   "help": "",
+   "store": "island",
+   "authority": "store",
+   "key": "gap",
+   "default": 2,
+   "options": [
+    [
+     0,
+     "Small"
+    ],
+    [
+     1,
+     "Medium"
+    ],
+    [
+     2,
+     "Large"
+    ],
+    [
+     3,
+     "Extra large"
+    ]
+   ],
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "brainy.browser",
+   "feature": "brainy",
+   "type": "toggle",
+   "label": "Count videos in web browsers",
+   "help": "Opt-in. Reads only the page address bar to recognise video sites.",
+   "store": "island",
+   "authority": "store",
+   "key": "browser",
+   "default": false,
+   "requires": [
+    "accessibility"
+   ]
+  },
+  {
+   "id": "brainy.apps",
+   "feature": "brainy",
+   "type": "action",
+   "label": "Tracked apps",
+   "help": "Choose which apps Brainy counts.",
+   "store": "action",
+   "authority": "central",
+   "key": "trackedApps",
+   "button": "Choose apps",
+   "summary": "trackedAppsCount"
+  },
+  {
+   "id": "brain.status",
+   "feature": "brain",
+   "type": "info",
+   "label": "Engine",
+   "help": "Everything runs on this phone. The brain has no internet access at all.",
+   "store": "brain",
+   "authority": "central",
+   "key": "status"
+  },
+  {
+   "id": "brain.mode",
+   "feature": "brain",
+   "type": "choice",
+   "label": "Which brain to use",
+   "help": "Automatic uses the phone's built-in AI when it has one, then a model file you provided, then the normal rules. The brain only works while Sandpiper is open on screen.",
+   "store": "app",
+   "authority": "central",
+   "key": "brainMode",
+   "default": "auto",
+   "options": [
+    [
+     "auto",
+     "Automatic"
+    ],
+    [
+     "system",
+     "Phone's built-in AI only"
+    ],
+    [
+     "local",
+     "My model file only"
+    ],
+    [
+     "off",
+     "Off (normal rules only)"
+    ]
+   ]
+  },
+  {
+   "id": "brain.import",
+   "feature": "brain",
+   "type": "action",
+   "label": "Provide a model file",
+   "help": "Pick a model file that is already on your phone. It is copied into Sandpiper's private storage; nothing is downloaded or sent anywhere.",
+   "store": "action",
+   "authority": "central",
+   "key": "brainImport",
+   "button": "Choose file"
+  },
+  {
+   "id": "brain.remove",
+   "feature": "brain",
+   "type": "action",
+   "label": "Remove my model file",
+   "help": "Deletes the model file and frees the space.",
+   "store": "action",
+   "authority": "central",
+   "key": "brainRemove",
+   "button": "Remove"
+  },
+  {
+   "id": "brain.ask",
+   "feature": "brain",
+   "type": "toggle",
+   "label": "Ask me to provide a model when needed",
+   "help": "When you tap a brain feature and no model is available, Sandpiper asks once whether you want to pick a file. Off = it stays silent and uses the normal rules.",
+   "store": "app",
+   "authority": "central",
+   "key": "brainAsk",
+   "default": true
+  },
+  {
+   "id": "brain.sms",
+   "feature": "brain",
+   "type": "toggle",
+   "label": "Read unreadable bank messages",
+   "help": "Adds a Read with the brain button in Sprout's Review inbox. You still Approve or Dismiss every result.",
+   "store": "app",
+   "authority": "central",
+   "key": "brainSms",
+   "default": false
+  },
+  {
+   "id": "brain.cat",
+   "feature": "brain",
+   "type": "toggle",
+   "label": "Suggest categories",
+   "help": "Suggests a category for uncategorised payments. You approve each one.",
+   "store": "app",
+   "authority": "central",
+   "key": "brainCat",
+   "default": false
+  },
+  {
+   "id": "brain.summary",
+   "feature": "brain",
+   "type": "toggle",
+   "label": "Day summary",
+   "help": "A short summary written from your own numbers, when you open the app.",
+   "store": "app",
+   "authority": "central",
+   "key": "brainSummary",
+   "default": false
+  },
+  {
+   "id": "brain.rewrite",
+   "feature": "brain",
+   "type": "toggle",
+   "label": "Tidy my notes",
+   "help": "Fixes spelling and grammar in a note when you ask.",
+   "store": "app",
+   "authority": "central",
+   "key": "brainRewrite",
+   "default": false
+  },
+  {
+   "id": "brain.budget",
+   "feature": "brain",
+   "type": "number",
+   "label": "Daily call limit",
+   "help": "Most brain calls per day. Protects battery and heat.",
+   "store": "app",
+   "authority": "central",
+   "key": "brainBudget",
+   "default": 40,
+   "min": 5,
+   "max": 200
+  },
+  {
+   "id": "assist.useBrain",
+   "feature": "assist",
+   "type": "toggle",
+   "label": "Understand free sentences with the brain",
+   "help": "Only for sentences the rules do not recognise. The brain picks one intent; the app checks it and does the work. Needs a working brain (see Little brain).",
+   "store": "app",
+   "authority": "central",
+   "key": "brainChat",
+   "default": false
+  },
+  {
+   "id": "assist.trust",
+   "feature": "assist",
+   "type": "choice",
+   "label": "What Assist may do",
+   "help": "Careful: everything asks first. Balanced: safe actions run with Undo. Hands-off: also saves your daily plan on its own. Money amounts always ask, in every mode.",
+   "store": "state",
+   "authority": "central",
+   "key": "assistTrust",
+   "default": "balanced",
+   "options": [
+    [
+     "careful",
+     "Careful"
+    ],
+    [
+     "balanced",
+     "Balanced"
+    ],
+    [
+     "hands",
+     "Hands-off"
+    ]
+   ]
+  },
+  {
+   "id": "assist.lang",
+   "feature": "assist",
+   "type": "choice",
+   "label": "Voice language",
+   "help": "Used for the microphone and for reading replies aloud.",
+   "store": "state",
+   "authority": "central",
+   "key": "assistLang",
+   "default": "auto",
+   "options": [
+    [
+     "auto",
+     "Auto"
+    ],
+    [
+     "en",
+     "English"
+    ],
+    [
+     "bn",
+     "বাংলা"
+    ]
+   ]
+  },
+  {
+   "id": "assist.speak",
+   "feature": "assist",
+   "type": "toggle",
+   "label": "Read replies aloud",
+   "help": "Uses the phone's own text-to-speech.",
+   "store": "state",
+   "authority": "central",
+   "key": "assistSpeak",
+   "default": false
+  },
+  {
+   "id": "assist.mic",
+   "feature": "assist",
+   "type": "perm",
+   "label": "Microphone",
+   "help": "Needed only when you tap the mic button in Assist.",
+   "store": "perm",
+   "authority": "central",
+   "key": "microphone",
+   "requires": [
+    "microphone"
+   ]
+  },
+  {
+   "id": "assist.sleepAuto",
+   "feature": "assist",
+   "type": "toggle",
+   "label": "Estimate sleep from phone idle time",
+   "help": "Uses how long the screen stayed off. An estimate, not a medical measurement; your own entry always wins.",
+   "store": "state",
+   "authority": "central",
+   "key": "sleepAuto",
+   "default": true
+  },
+  {
+   "id": "assist.usage",
+   "feature": "assist",
+   "type": "perm",
+   "label": "Usage Access",
+   "help": "Needed for the sleep estimate.",
+   "store": "perm",
+   "authority": "central",
+   "key": "usage",
+   "requires": [
+    "usage"
+   ]
+  },
+  {
+   "id": "assist.weekly",
+   "feature": "assist",
+   "type": "toggle",
+   "label": "Prepare the weekly report when I open the app",
+   "help": "Shows a short notice when last week's report is ready in Track Record.",
+   "store": "state",
+   "authority": "central",
+   "key": "weeklyPrep",
+   "default": true
+  },
+  {
+   "id": "widgets.status",
+   "feature": "widgets",
+   "type": "info",
+   "label": "How to add",
+   "help": "Widgets write to Sandpiper on their own. Tapping them never opens the app.",
+   "store": "widgets",
+   "authority": "central",
+   "key": "status"
+  },
+  {
+   "id": "widgets.test",
+   "feature": "widgets",
+   "type": "action",
+   "label": "Test widgets",
+   "help": "Checks that the widgets can reach Sandpiper's storage, the focus timer and the recorder. Writes nothing to your data.",
+   "store": "action",
+   "authority": "central",
+   "key": "widgetTest",
+   "button": "Run test"
+  },
+  {
+   "id": "widgets.pomMin",
+   "feature": "widgets",
+   "type": "choice",
+   "label": "Focus timer length",
+   "help": "Minutes in one focus session on the Focus timer widget.",
+   "store": "app",
+   "authority": "central",
+   "key": "pomMin",
+   "default": 25,
+   "options": [
+    [
+     15,
+     "15 minutes"
+    ],
+    [
+     25,
+     "25 minutes"
+    ],
+    [
+     45,
+     "45 minutes"
+    ],
+    [
+     50,
+     "50 minutes"
+    ]
+   ]
+  },
+  {
+   "id": "widgets.pomNotify",
+   "feature": "widgets",
+   "type": "toggle",
+   "label": "Notify when a focus session ends",
+   "help": "One quiet notification when the widget timer finishes.",
+   "store": "app",
+   "authority": "central",
+   "key": "pomNotify",
+   "default": true
+  },
+  {
+   "id": "storage.status",
+   "feature": "storage",
+   "type": "info",
+   "label": "Where your data lives",
+   "help": "Database, recordings, planner and finance copies, backups, imports and exports. Open the Files app and look for the Sandpiper folder.",
+   "store": "storage",
+   "authority": "central",
+   "key": "status"
+  },
+  {
+   "id": "storage.restore",
+   "feature": "storage",
+   "type": "action",
+   "label": "Restore from the Sandpiper folder",
+   "help": "Restores the newest backup found in Sandpiper/backup or Sandpiper/import. A safety copy of your current data is kept first.",
+   "store": "action",
+   "authority": "central",
+   "key": "restoreFolder",
+   "button": "Restore"
+  },
+  {
+   "id": "alarms.defaultTone",
+   "feature": "alarms",
+   "type": "choice",
+   "label": "Default alarm sound",
+   "help": "Used for new alarms. Each alarm can still have its own sound.",
+   "store": "state",
+   "authority": "central",
+   "key": "defaultTone",
+   "default": "gentle_morning",
+   "options": [
+    [
+     "gentle_morning",
+     "Gentle Morning"
+    ],
+    [
+     "classic_tick",
+     "Classic Tick"
+    ],
+    [
+     "bell",
+     "Traditional Bell"
+    ],
+    [
+     "digital_beep",
+     "Digital Beep"
+    ],
+    [
+     "birds",
+     "Nature / Birds"
+    ],
+    [
+     "system",
+     "Phone default tone"
+    ]
+   ]
+  },
+  {
+   "id": "alarms.snoozeMin",
+   "feature": "alarms",
+   "type": "choice",
+   "label": "Snooze length",
+   "help": "",
+   "store": "app",
+   "authority": "central",
+   "key": "snoozeMin",
+   "default": 10,
+   "options": [
+    [
+     5,
+     "5 minutes"
+    ],
+    [
+     10,
+     "10 minutes"
+    ],
+    [
+     15,
+     "15 minutes"
+    ]
+   ]
+  },
+  {
+   "id": "alarms.ringMax",
+   "feature": "alarms",
+   "type": "choice",
+   "label": "Stop ringing after",
+   "help": "If you do not respond.",
+   "store": "app",
+   "authority": "central",
+   "key": "ringMax",
+   "default": 10,
+   "options": [
+    [
+     1,
+     "1 minute"
+    ],
+    [
+     5,
+     "5 minutes"
+    ],
+    [
+     10,
+     "10 minutes"
+    ],
+    [
+     15,
+     "15 minutes"
+    ]
+   ]
+  },
+  {
+   "id": "alarms.ramp",
+   "feature": "alarms",
+   "type": "toggle",
+   "label": "Rising volume",
+   "help": "Starts quiet and gets louder.",
+   "store": "app",
+   "authority": "central",
+   "key": "ramp",
+   "default": true
+  },
+  {
+   "id": "alarms.test",
+   "feature": "alarms",
+   "type": "action",
+   "label": "Test an alarm",
+   "help": "Rings in 10 seconds. Lock your phone first to test the lock-screen path.",
+   "store": "action",
+   "authority": "central",
+   "key": "testAlarm",
+   "button": "Test",
+   "requires": [
+    "notifications"
+   ]
+  },
+  {
+   "id": "water.goal",
+   "feature": "habits",
+   "type": "number",
+   "label": "Daily water goal (ml)",
+   "help": "Your own target, not medical advice.",
+   "store": "state",
+   "authority": "central",
+   "key": "waterGoal",
+   "default": 2000,
+   "min": 250,
+   "max": 10000,
+   "step": 250
+  },
+  {
+   "id": "backup.includePiper",
+   "feature": "backup",
+   "type": "toggle",
+   "label": "Include Piper workspace in backups",
+   "help": "Makes one file restore everything. Larger file.",
+   "store": "state",
+   "authority": "central",
+   "key": "backupPiper",
+   "default": true
+  },
+  {
+   "id": "backup.run",
+   "feature": "backup",
+   "type": "action",
+   "label": "Back up now",
+   "help": "Saves a JSON file (settings, data and optionally Piper) to Downloads/Sandpiper. Voice notes are not included.",
+   "store": "action",
+   "authority": "central",
+   "key": "backupRun",
+   "button": "Back up"
+  },
+  {
+   "id": "backup.restore",
+   "feature": "backup",
+   "type": "action",
+   "label": "Restore from a backup",
+   "help": "Checks the file first and keeps a safety copy of your current data.",
+   "store": "action",
+   "authority": "central",
+   "key": "backupRestore",
+   "button": "Restore"
+  },
+  {
+   "id": "backup.piperExport",
+   "feature": "backup",
+   "type": "action",
+   "label": "Export Piper workspace",
+   "help": "One JSON file with every Piper page, image and whiteboard.",
+   "store": "action",
+   "authority": "central",
+   "key": "piperExport",
+   "button": "Export"
+  },
+  {
+   "id": "backup.piperImport",
+   "feature": "backup",
+   "type": "action",
+   "label": "Import into Piper",
+   "help": "Restore a Piper backup, or import Markdown, CSV or HTML files. Piper asks before replacing anything.",
+   "store": "action",
+   "authority": "central",
+   "key": "piperImport",
+   "button": "Import"
+  },
+  {
+   "id": "backup.exportCsv",
+   "feature": "backup",
+   "type": "action",
+   "label": "Export transactions",
+   "help": "Saves a CSV file to Downloads/Sandpiper.",
+   "store": "action",
+   "authority": "central",
+   "key": "exportCsv",
+   "button": "Export CSV"
+  },
+  {
+   "id": "backup.closedDays",
+   "feature": "backup",
+   "type": "card",
+   "label": "Closed days",
+   "help": "Saved automatically when you press Close the day in the Planner.",
+   "store": "card",
+   "authority": "central",
+   "key": "dayLogCard"
+  },
+  {
+   "id": "backup.cloud",
+   "feature": "backup",
+   "type": "card",
+   "label": "Cloud backup (Google Drive)",
+   "help": "An encrypted copy in your own Google Drive app folder. Encrypted on this phone before it leaves.",
+   "store": "card",
+   "authority": "central",
+   "key": "cloudBackupCard"
+  },
+  {
+   "id": "backup.cloudWeekly",
+   "feature": "backup",
+   "type": "toggle",
+   "label": "Remind me weekly to back up to Drive",
+   "help": "Sandpiper never stores your passphrase, so it cannot back up by itself. It reminds you when a week has passed.",
+   "store": "state",
+   "authority": "central",
+   "key": "cloudWeekly",
+   "default": false
+  },
+  {
+   "id": "local_sync.panel",
+   "feature": "backup",
+   "type": "card",
+   "label": "Desktop pairing",
+   "help": "Open Sandpiper in a desktop browser on the same Wi-Fi. The phone stays the only source of truth; nothing goes through the internet.",
+   "store": "card",
+   "authority": "central",
+   "key": "remoteSyncCard"
+  },
+  {
+   "id": "local_sync.port",
+   "feature": "backup",
+   "type": "number",
+   "label": "Port",
+   "help": "Used the next time Local Sync starts.",
+   "store": "state",
+   "authority": "central",
+   "key": "remotePort",
+   "default": 8787,
+   "min": 1024,
+   "max": 65535
+  },
+  {
+   "id": "local_sync.remember",
+   "feature": "backup",
+   "type": "toggle",
+   "label": "Remember paired browsers while Sandpiper is running",
+   "help": "Pairings live in memory only: restarting Sandpiper forgets them. Off: a browser is forgotten after 30 minutes without use.",
+   "store": "state",
+   "authority": "central",
+   "key": "remoteRemember",
+   "default": true
+  },
+  {
+   "id": "diag.open",
+   "feature": "diagnostics",
+   "type": "action",
+   "label": "Diagnostics",
+   "help": "Self-test, module health and a privacy-safe log (events and counts only).",
+   "store": "action",
+   "authority": "central",
+   "key": "openDiag",
+   "button": "Open"
+  },
+  {
+   "id": "about.open",
+   "feature": "about",
+   "type": "action",
+   "label": "About Sandpiper",
+   "help": "Made by Tanzil Hasan.",
+   "store": "action",
+   "authority": "central",
+   "key": "openAbout",
+   "button": "Open"
+  }
+ ]
+}

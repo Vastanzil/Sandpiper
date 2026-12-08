@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sandpiper — Your Universe</title>
+<meta name="theme-color" content="#080d1d">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050710;
+  --ink:#f4f6ff;
+  --dim:rgba(225,231,255,.64);
+  --muted:rgba(225,231,255,.42);
+  --line:rgba(226,235,255,.18);
+  --line-strong:rgba(236,243,255,.30);
+  --glass:rgba(19,25,48,.46);
+  --glass-deep:rgba(11,16,34,.72);
+  --blue:#a9d9ff;
+  --cyan:#8eeaff;
+  --violet:#c5a8ff;
+  --pink:#f2b8eb;
+  --gold:#ffda9b;
+  --ok:#a5f2d0;
+  --bad:#ff9f9a;
+  --radius-xl:30px;
+  --radius-lg:22px;
+  --radius-md:16px;
+  --shadow:0 24px 80px rgba(0,0,0,.38);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{min-height:100%;scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{
+  min-height:100vh;
+  margin:0;
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,#10152a 0%,#070a16 46%,#04060d 100%);
+  overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  -webkit-tap-highlight-color:transparent;
+}
+body::before{
+  content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(36% 28% at 17% 16%,rgba(110,126,255,.30),transparent 72%),
+    radial-gradient(34% 30% at 84% 28%,rgba(230,132,218,.19),transparent 72%),
+    radial-gradient(40% 34% at 70% 84%,rgba(91,202,255,.20),transparent 72%),
+    radial-gradient(34% 28% at 12% 84%,rgba(124,238,209,.12),transparent 72%);
+  filter:blur(22px);
+  animation:ambient-drift 30s ease-in-out infinite alternate;
+}
+@keyframes ambient-drift{to{transform:translate3d(2.5%,-2%,0) scale(1.06)}}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:pan-y;pointer-events:none}
+.scene-spacer{display:none}
+/* Shared Liquid Glass material: blur, saturation, luminous edge and inner reflection. */
+.panel,.hud,.ov,.toast,.status,.sk-card{
+  background:linear-gradient(135deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.055) 34%,rgba(167,202,255,.045) 64%,rgba(255,255,255,.105) 100%),var(--glass);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.07),0 18px 55px rgba(0,0,0,.28);
+  -webkit-backdrop-filter:blur(30px) saturate(165%);
+  backdrop-filter:blur(30px) saturate(165%);
+}
+.panel,.hud{position:fixed;z-index:4}
+.panel{
+  left:22px;top:22px;bottom:22px;width:384px;
+  display:flex;flex-direction:column;gap:17px;
+  padding:23px 21px 20px;border-radius:var(--radius-xl);
+  overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent;
+}
+.panel::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.18),transparent 22%,transparent 72%,rgba(255,255,255,.08));
+  opacity:.75;
+}
+.panel>*{position:relative;z-index:1;min-width:0}
+.brand-row{display:flex;align-items:center;gap:12px;min-height:44px}
+.brand-mark{
+  width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:15px;
+  color:#f7fbff;font-size:21px;
+  background:linear-gradient(145deg,rgba(255,255,255,.38),rgba(158,188,255,.10) 55%,rgba(208,163,255,.20));
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 8px 22px rgba(120,147,255,.20);
+  text-shadow:0 0 16px rgba(194,218,255,.8);
+}
+.brand-copy{min-width:0;flex:1}
+.brand-copy h1{margin:0;font-size:15px;font-weight:750;letter-spacing:.18em;line-height:1.15}
+.brand-copy p{margin:4px 0 0;color:var(--dim);font-size:11px;letter-spacing:.02em}
+.day-pill{
+  display:inline-flex;align-items:center;gap:7px;flex:none;padding:8px 11px;border-radius:999px;
+  color:var(--dim);font-size:10px;font-weight:700;letter-spacing:.12em;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);
+}
+.day-pill b{color:var(--ink);font-size:13px;letter-spacing:0}
+.ring-row{display:flex;align-items:center;gap:16px;padding:15px 15px;border-radius:23px;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.025));
+  border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.20)}
+.ring{--p:0;position:relative;width:82px;height:82px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(from -90deg,var(--cyan) calc(var(--p)*1%),rgba(255,255,255,.10) 0);
+  box-shadow:0 0 24px rgba(142,234,255,.13)}
+.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:rgba(13,19,39,.94);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 7px rgba(0,0,0,.55)}
+.ring b{position:relative;z-index:1;font-size:19px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ring-row p{margin:0;color:var(--dim);font-size:12px;line-height:1.5}
+h2{margin:1px 0 0;color:var(--dim);font-size:10px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+#plan{display:flex;flex-direction:column;gap:9px}
+.task{
+  display:grid;grid-template-columns:20px minmax(0,1fr) 54px 30px;align-items:center;gap:10px;
+  min-width:0;padding:11px 10px;border:1px solid rgba(255,255,255,.14);border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 7px 18px rgba(0,0,0,.12);
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.task:hover{background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border-color:rgba(255,255,255,.23)}
+.task.done{border-color:rgba(165,242,208,.42);background:linear-gradient(145deg,rgba(165,242,208,.17),rgba(255,255,255,.035));box-shadow:inset 0 1px 0 rgba(255,255,255,.23),0 0 22px rgba(111,231,188,.08)}
+.task .box{width:19px;height:19px;border-radius:7px;border:1.4px solid rgba(231,239,255,.45);display:grid;place-items:center;color:#061c19;font-size:12px;font-weight:800;cursor:pointer;transition:.2s}
+.task.done .box{background:var(--ok);border-color:var(--ok);box-shadow:0 0 13px rgba(165,242,208,.28)}
+.tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.tx span{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.tx small{font-size:10px;line-height:1.35;color:var(--dim)}
+.st{padding:5px 2px!important;color:var(--gold)!important;font-size:12px!important;letter-spacing:1px;white-space:nowrap}
+.x{width:28px;min-width:28px!important;padding:2px!important;color:var(--muted)!important;font-size:19px!important}
+#coach{padding:13px 14px;border-radius:19px;border:1px solid rgba(164,212,255,.22);
+  background:linear-gradient(145deg,rgba(142,234,255,.12),rgba(183,165,255,.055) 62%,rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);font-size:12px;line-height:1.55}
+#coach b{font-weight:700}
+#coach small{display:inline-block;margin-top:3px;color:var(--dim);font-size:10.5px;line-height:1.5}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center}
+.add input{width:100%;min-width:0;height:44px;padding:0 14px;border-radius:14px;color:var(--ink);font:inherit;font-size:13px;outline:none;
+  border:1px solid rgba(255,255,255,.18);background:rgba(5,10,25,.32);box-shadow:inset 0 2px 8px rgba(0,0,0,.16)}
+.add input::placeholder{color:var(--muted)}
+.add input:focus{border-color:rgba(142,234,255,.58);box-shadow:0 0 0 3px rgba(142,234,255,.10),inset 0 2px 8px rgba(0,0,0,.16)}
+button{
+  min-height:40px;padding:9px 13px;border-radius:14px;cursor:pointer;color:var(--ink);font:inherit;font-size:12px;font-weight:650;
+  border:1px solid rgba(255,255,255,.19);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.055));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.27),0 5px 14px rgba(0,0,0,.12);
+  transition:background .18s,border-color .18s,transform .18s,box-shadow .18s;
+}
+button:hover{background:linear-gradient(180deg,rgba(255,255,255,.23),rgba(255,255,255,.075));border-color:rgba(255,255,255,.30)}
+button:active{transform:scale(.97)}
+button:focus-visible,.task .box:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.add #ns{min-width:49px;color:var(--gold);letter-spacing:1px}
+.add #na{min-width:54px}
+.tiles{display:grid;grid-template-columns:1.15fr .85fr;gap:9px;margin-top:auto;padding-top:2px}
+.tile{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:19px;font-size:11px}
+.tile svg{width:20px;height:20px;opacity:.9}
+button.main{color:#08111d;border:1px solid rgba(255,255,255,.58);
+  background:linear-gradient(135deg,#d9f4ff 0%,#a9d9ff 38%,#c7b4ff 76%,#f0c7ed 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.92),0 9px 25px rgba(143,183,255,.20);text-shadow:none}
+button.main:hover{background:linear-gradient(135deg,#effaff 0%,#bce5ff 38%,#d6c9ff 76%,#f7d8f1 100%)}
+.hud{
+  top:22px;right:22px;width:min(760px,calc(100vw - 450px));max-height:calc(100vh - 44px);
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:9px;
+  padding:13px;border-radius:25px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;
+}
+.hud::before{content:"UNIVERSE OVERVIEW";grid-column:1/-1;padding:3px 4px 2px;color:var(--dim);font-size:9px;font-weight:800;letter-spacing:.18em}
+.chip{min-width:0;padding:11px 10px;border-radius:16px;text-align:left;
+  border:1px solid rgba(255,255,255,.14);background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 15px rgba(0,0,0,.12)}
+.chip b{display:block;margin-bottom:4px;font-size:17px;font-weight:680;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.chip i{display:block;color:var(--dim);font-size:9px;font-style:normal;line-height:1.3;letter-spacing:.025em}
+.pie{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin:0;max-width:none;padding:12px 14px}
+.pc{width:62px;height:62px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 20px rgba(255,255,255,.05)}
+.pie table{width:100%;border-collapse:collapse;font-size:10px}
+.pie td,.pie th{padding:3px 7px;text-align:left;color:var(--ink)}
+.pie th{color:var(--dim);font-size:9px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.pie i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.pie .tot td{border-top:1px solid var(--line);font-weight:700;padding-top:5px}
+.status{position:fixed;z-index:3;left:430px;right:22px;bottom:22px;width:max-content;max-width:calc(100vw - 470px);
+  margin-left:auto;padding:10px 16px;border-radius:999px;color:rgba(245,248,255,.86);font-size:12px;line-height:1.4;text-align:center;pointer-events:none}
+.status:empty{display:none}
+.toast{position:fixed;z-index:50;top:22px;left:50%;transform:translate(-50%,-12px);padding:11px 17px;border-radius:999px;
+  color:var(--ink);font-size:12px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:normal;max-width:min(90vw,520px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;z-index:30;inset:0;display:none;overflow:auto;padding:calc(25px + env(safe-area-inset-top,0px)) 26px calc(30px + env(safe-area-inset-bottom,0px));
+  background:rgba(5,8,19,.70);-webkit-backdrop-filter:blur(34px) saturate(160%);backdrop-filter:blur(34px) saturate(160%)}
+.ov.on{display:block}
+.ov-head{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:1200px;margin:0 auto}
+.ov-head h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.04em}
+.sub{max-width:1200px;margin:8px auto 0;color:var(--dim);font-size:12px;line-height:1.5}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;max-width:1200px;margin:24px auto 0}
+.cols h2{margin:0 0 10px;font-size:11px}
+.nd{display:block;width:100%;min-height:38px;margin:5px 0;padding:8px 11px;text-align:left;font-size:11px;line-height:1.35;border-radius:12px;
+  border:1px solid var(--c);background:rgba(255,255,255,.045);box-shadow:none}
+.nd.m{background:color-mix(in srgb,var(--c) 82%,transparent);color:#09111c;font-weight:750}
+.nd.a{border-color:color-mix(in srgb,var(--c) 78%,white);box-shadow:0 0 16px color-mix(in srgb,var(--c) 24%,transparent)}
+ .nd.l{opacity:.38;cursor:not-allowed}
+.nd:disabled{cursor:not-allowed}
+.nd.a,.nd.selected{display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.nd.a small,.nd.selected small,.nd.in-plan small,.nd.m small,.nd.l small{display:block;font-size:9px;line-height:1.3;opacity:.78}
+.nd.advanced{border-style:dashed;border-color:rgba(255,255,255,.28);opacity:.86}
+.nd.advanced:hover{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.09)}
+.nd.selected{background:linear-gradient(135deg,rgba(142,234,255,.28),rgba(197,168,255,.17));border-color:rgba(174,231,255,.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 0 20px rgba(142,234,255,.22);color:#fff}
+.nd.in-plan{opacity:.55;border-style:dashed}
+.tree-tools{max-width:1200px;margin:18px auto 0;padding:13px;border:1px solid rgba(255,255,255,.18);border-radius:20px;background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.035));box-shadow:inset 0 1px 0 rgba(255,255,255,.2);display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:10px;align-items:center}
+.tree-search{height:42px;min-width:0;padding:0 13px;border-radius:13px;border:1px solid rgba(255,255,255,.18);background:rgba(4,9,23,.35);color:var(--ink);font:inherit;font-size:12px;outline:none}
+.tree-search:focus{border-color:rgba(142,234,255,.7);box-shadow:0 0 0 3px rgba(142,234,255,.1)}
+.tree-tools-meta{display:flex;flex-direction:column;gap:3px;min-width:120px;color:var(--dim);font-size:10px;line-height:1.35}
+.tree-tools-meta b{color:var(--ink);font-size:11px}
+.tree-actions{display:flex;align-items:center;gap:8px}
+#tree-priority{min-width:98px;white-space:nowrap;color:var(--gold)}
+#tree-add{min-width:132px;background:linear-gradient(135deg,#d9f4ff,#b9d8ff 48%,#d5c4ff);border-color:rgba(255,255,255,.55);color:#091321;font-weight:800}
+#tree-add:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.4)}
+@media(max-width:560px){.tree-tools{grid-template-columns:1fr;gap:9px;margin-top:14px;padding:11px}.tree-tools-meta{flex-direction:row;justify-content:space-between;align-items:center}.tree-actions>*{flex:1}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .panel,.hud,.ov,.toast,.status,.sk-card{background:rgba(13,18,38,.96)}
+}
+@media(max-width:1220px) and (min-width:981px){
+  .panel{width:350px;left:16px;top:16px;bottom:16px;padding:19px 17px;gap:13px}
+  .hud{left:390px;right:16px;top:16px;width:auto;grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(100vh - 95px)}
+  .status{left:390px;right:16px;bottom:16px;max-width:none}
+  .pie{grid-column:1/-1}
+}
+@media(max-width:980px){
+  body{position:relative;min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  /* Keep the animated universe inside its own visible hero stage on narrow screens.
+     The previous full-viewport canvas placed its center behind the task panel. */
+  canvas#c{position:absolute;inset:0 auto auto 0;width:100%;height:46svh;min-height:280px;max-height:520px;z-index:0;border-radius:0 0 32px 32px}
+  .scene-spacer{display:block;height:46svh;min-height:280px;max-height:520px}
+  .panel,.hud{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:calc(100% - 28px);max-width:680px;margin-left:auto;margin-right:auto}
+  .panel{height:auto;max-height:none;margin-top:10px;margin-bottom:13px;padding:19px;overflow:visible;gap:15px}
+  .hud{max-height:none;margin-top:0;margin-bottom:20px;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px;overflow:visible}
+  .hud::before{grid-column:1/-1}
+  .pie{grid-column:1/-1}
+  .status{position:relative;left:auto;right:auto;bottom:auto;width:calc(100% - 36px);max-width:640px;margin:0 auto 9px;padding:9px 13px}
+  .toast{top:calc(14px + env(safe-area-inset-top,0px))}
+}
+@media(max-width:560px){
+  canvas#c{height:43svh;min-height:245px}
+  .scene-spacer{height:43svh;min-height:245px}
+  .panel{width:calc(100% - 20px);padding:16px 14px;border-radius:25px;gap:13px}
+  .hud{width:calc(100% - 20px);grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;border-radius:22px}
+  .hud::before,.pie{grid-column:1/-1}
+  .chip{padding:10px 9px;border-radius:14px}
+  .chip b{font-size:16px}
+  .chip i{font-size:9px}
+  .ring-row{padding:12px;gap:13px}
+  .ring{width:72px;height:72px}
+  .ring-row p{font-size:11px}
+  .task{grid-template-columns:19px minmax(0,1fr) 47px 28px;gap:7px;padding:10px 8px}
+  .tx span{font-size:11.5px}
+  .tx small{font-size:9.5px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile{min-height:66px}
+  .add{grid-template-columns:minmax(0,1fr) 45px 52px;gap:6px}
+  .add input{height:42px;padding:0 11px;font-size:12px}
+  .add #ns,.add #na{min-width:0;padding:8px 7px}
+  .status{width:calc(100% - 24px);font-size:11px}
+  .ov{padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(22px + env(safe-area-inset-bottom,0px))}
+  .ov-head h1{font-size:21px}
+  .cols{grid-template-columns:1fr;gap:16px;margin-top:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  body::before{animation:none}
+}
+
+
+
+.calendar-manager{width:100%;padding:15px;border:1px solid rgba(255,255,255,.18);border-radius:23px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 28px rgba(0,0,0,.16)}
+.cm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.cm-title{font-size:13px;font-weight:750;letter-spacing:.02em}.cm-month{display:flex;align-items:center;gap:7px}.cm-month strong{font-size:11px;min-width:104px;text-align:center}.cm-month button{min-width:31px;min-height:31px;padding:3px;border-radius:10px}
+.cm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cm-weekday{text-align:center;color:var(--muted);font-size:9px;font-weight:750;padding:3px 0}.cm-day{position:relative;min-height:36px;padding:3px!important;border-radius:11px!important;font-size:11px!important;background:rgba(255,255,255,.045)!important;box-shadow:none!important}.cm-day.muted{opacity:.28}.cm-day.today{border-color:rgba(142,234,255,.65);color:var(--cyan)}.cm-day.selected{background:linear-gradient(145deg,rgba(142,234,255,.35),rgba(183,165,255,.25))!important;border-color:rgba(210,230,255,.7)}.cm-day.has-reminder:after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;border-radius:50%;background:#ffd58a;transform:translateX(-50%)}
+.cm-selected{margin:12px 0 8px;color:var(--dim);font-size:10px}.cm-form{display:grid;grid-template-columns:minmax(0,1fr) 1fr;gap:7px;margin-top:10px}.cm-form input{width:100%;min-width:0;height:39px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.17);background:rgba(5,10,25,.38);color:var(--ink);font:inherit;font-size:11px;color-scheme:dark}.cm-form input:first-child{grid-column:1/-1}.cm-form button{grid-column:auto;min-height:39px;width:100%;white-space:nowrap}.cm-form #cm-notify{font-size:10px;padding:7px 9px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.055));border:1px solid rgba(255,255,255,.25);border-radius:13px;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}.cm-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.cm-actions button{min-height:34px;padding:6px 10px;font-size:10px}.cm-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}.cm-reminder{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(255,255,255,.055)}.cm-reminder.done{opacity:.48}.cm-reminder b{display:block;font-size:11px;line-height:1.35}.cm-reminder small{display:block;margin-top:3px;color:var(--dim);font-size:9px}.cm-reminder .cm-r-actions{display:flex;gap:4px}.cm-reminder button{min-height:29px;min-width:29px;padding:3px 7px;font-size:10px}.cm-empty{padding:12px 8px;text-align:center;color:var(--muted);font-size:10px;border:1px dashed rgba(255,255,255,.15);border-radius:12px}.cm-note{margin-top:8px;color:var(--muted);font-size:9px;line-height:1.45}
+@media(max-width:760px){.calendar-manager{padding:13px}.cm-day{min-height:38px}.cm-form{grid-template-columns:1fr 1fr}}
+
+
+
+/* Liquid-glass skill detail card: tap a skill, read, then select/unselect and it closes. */
+.sk-scrim{position:fixed;inset:0;z-index:39;background:rgba(3,6,16,.46);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sk-scrim.on{opacity:1;visibility:visible;transition:opacity .28s ease}
+.sk-card{position:fixed;z-index:40;inset:0;margin:auto;width:min(420px,calc(100vw - 28px));height:fit-content;max-height:calc(100vh - 56px);overflow:auto;padding:24px 22px 20px;border-radius:var(--radius-xl);
+  opacity:0;visibility:hidden;transform:scale(.55);transition:transform .38s cubic-bezier(.2,.9,.25,1.08),opacity .24s ease,visibility 0s linear .38s;outline:none}
+.sk-card.on{opacity:1;visibility:visible;transform:none;transition:transform .38s cubic-bezier(.2,.9,.25,1.08),opacity .24s ease}
+.sk-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.22),transparent 24%,transparent 70%,rgba(255,255,255,.10))}
+.sk-card>*{position:relative}
+.sk-x{position:absolute!important;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.sk-cat{margin:0 40px 6px 0;font-size:10px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+.sk-card h3{margin:0 40px 10px 0;font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.sk-state{display:inline-block;margin-bottom:12px;padding:5px 10px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--dim);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07)}
+.sk-state.sel{color:var(--ok);border-color:rgba(165,242,208,.5);background:rgba(165,242,208,.12)}
+.sk-card p{margin:0 0 18px;font-size:14px;line-height:1.6;color:rgba(240,244,255,.9)}
+.sk-go{width:100%;min-height:46px;padding:12px 16px;border-radius:16px;border:1px solid rgba(190,228,255,.55);background:linear-gradient(135deg,rgba(177,226,255,.36),rgba(199,177,255,.26));box-shadow:inset 0 1px 0 rgba(255,255,255,.4);color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.sk-go.un{border-color:rgba(255,159,154,.55);background:linear-gradient(135deg,rgba(255,159,154,.26),rgba(255,255,255,.07))}
+.sk-go:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.5)}
+@media(prefers-reduced-motion:reduce){.sk-card,.sk-card.on,.sk-scrim{transition:none}}
+
+/* Per-practice learning briefs expand directly inside each skill card. */
+.skill-source{margin:-5px 0 12px;color:var(--muted);font-size:9px;line-height:1.45}
+.skill-entry{min-width:0;margin:6px 0 10px}
+.skill-entry .nd{margin:0}
+.skill-brief{margin:4px 2px 0;padding:0 8px;border-left:2px solid color-mix(in srgb,var(--line-strong) 70%,transparent);color:var(--dim)}
+.skill-entry{margin-bottom:9px}.skill-entry-head{display:block}.skill-entry-head .nd{width:100%;text-align:left}.skill-entry .nd[aria-expanded=true]{border-bottom-left-radius:8px;border-bottom-right-radius:8px}
+.skill-brief summary{padding:5px 0;cursor:pointer;font-size:9px;font-weight:700;letter-spacing:.03em;list-style-position:inside;color:rgba(220,235,255,.78)}
+.skill-brief[open] summary{color:var(--cyan)}
+.skill-brief p{margin:2px 0 6px;font-size:10px;line-height:1.55;color:rgba(240,244,255,.88)}
+.skill-brief small{display:block;margin:0 0 7px;font-size:8px;line-height:1.4;color:var(--muted)}
+.skill-actions{display:flex;justify-content:flex-start;margin:9px 0 4px}
+.skill-add{min-height:34px;padding:8px 13px;border-radius:12px;border:1px solid rgba(190,228,255,.48);background:linear-gradient(135deg,rgba(177,226,255,.28),rgba(199,177,255,.20));color:var(--ink);font:inherit;font-size:10px;font-weight:750;cursor:pointer}
+.skill-add:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.5)}
+
+/* Skill tree as an Android-style app drawer: slides up, opaque surface, universe recedes behind it. */
+.ov{display:block;visibility:hidden;top:max(12px,env(safe-area-inset-top,0px));padding:0 26px calc(30px + env(safe-area-inset-bottom,0px));
+  border-radius:var(--radius-xl) var(--radius-xl) 0 0;border-bottom:0;overscroll-behavior:contain;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 110px),#090d1c;
+  -webkit-backdrop-filter:none;backdrop-filter:none;transform:translateY(104%);
+  transition:transform .46s cubic-bezier(.2,.85,.25,1),visibility 0s linear .46s;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 -18px 60px rgba(0,0,0,.5)}
+.ov.on{visibility:visible;transform:none;transition:transform .46s cubic-bezier(.2,.85,.25,1)}
+.ov::before{content:"";display:block;width:44px;height:5px;margin:10px auto 0;border-radius:3px;background:rgba(255,255,255,.28)}
+.ov-head{position:sticky;top:0;z-index:5;padding:12px 0 10px;background:#090d1c;box-shadow:0 10px 18px -12px rgba(0,0,0,.7)}
+canvas#c,.panel,.hud{transition:transform .46s cubic-bezier(.2,.85,.25,1),opacity .46s ease,filter .46s ease;transform-origin:50% 35%}
+body.tree-open{overflow:hidden}
+body.tree-open canvas#c{transform:scale(.94);opacity:.35;filter:brightness(.55)}
+body.tree-open .panel,body.tree-open .hud{transform:scale(.95);opacity:.4;filter:brightness(.7)}
+@media(max-width:560px){.ov{padding:0 14px calc(22px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.ov,.ov.on,canvas#c,.panel,.hud{transition:none}}
+
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Your universe"></canvas>
+<div class="scene-spacer" aria-hidden="true"></div>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="status" id="status"></div>
+<aside class="panel">
+  <div class="brand-row">
+    <div class="brand-mark" aria-hidden="true">✧</div>
+    <div class="brand-copy"><h1>SANDPIPER</h1><p>Your universe, one day at a time</p></div>
+    <span class="day-pill">DAY <b id="day">1</b></span>
+  </div>
+  <div class="ring-row"><div class="ring" id="ring"><b id="pct">0%</b></div><p id="hint">Reach 70% of today’s points to light a star.</p></div>
+  <h2>Today’s plan · stars set the weight</h2><div id="plan"></div>
+  <div id="coach"></div><datalist id="pr"></datalist>
+  <div class="add"><input id="ni" maxlength="60" list="pr" placeholder="Type your own task"><button type="button" id="ns" aria-label="Priority stars">★★</button><button type="button" id="na">Add</button></div>
+  <div class="tiles"><button type="button" class="main tile" id="end"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Close the day</button><button type="button" class="tile" id="tree"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12M12 12l-7 4.5M12 12l7 4.5"/></svg>Skill tree</button></div>
+  <section class="calendar-manager" id="calendar-manager" aria-label="Calendar and reminders">
+    <div class="cm-head"><div><div class="cm-title">Smart calendar</div><div class="cm-selected" id="cm-summary">Plan ahead, one day at a time</div></div><div class="cm-month"><button type="button" id="cm-prev" aria-label="Previous month">‹</button><strong id="cm-month-label"></strong><button type="button" id="cm-next" aria-label="Next month">›</button></div></div>
+    <div class="cm-grid" id="cm-grid"></div>
+    <div class="cm-selected" id="cm-selected-label"></div>
+    <div class="cm-form"><input id="cm-title-input" maxlength="80" placeholder="Reminder title" aria-label="Reminder title"><input id="cm-date-input" type="date" aria-label="Reminder date"><input id="cm-time-input" type="time" aria-label="Reminder time" value="09:00"><button type="button" class="main" id="cm-add">＋ Add reminder</button><button type="button" id="cm-notify">Notify me</button></div>
+    <div class="cm-actions"><span class="cm-title">Reminders</span></div>
+    <div class="cm-list" id="cm-list"></div>
+    <div class="cm-note">Reminders are saved on this device. Notifications can alert you while this page is open; browser or device settings may limit background alerts.</div>
+  </section>
+</aside>
+<div class="hud" id="hud"></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+  <div class="ov-head"><h1 id="ov-title">Skill tree</h1><button id="cl" type="button">Close</button></div>
+  <div class="sub" id="ovs">Choose any practice you want to work on. Prerequisites are guidance, not selection locks. Add up to 9 practices to your daily plan at a time.</div>
+  <div class="tree-tools">
+    <input class="tree-search" id="tree-search" type="search" placeholder="Search practices or categories…" aria-label="Search skill tree">
+    <div class="tree-tools-meta"><b id="tree-selection-count">Tap a practice to explore</b><span id="tree-slots">Open its card to add it to today’s plan · 9 per day</span></div>
+  </div>
+  <div class="cols" id="cols"></div>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,cx,cy,T=0,last=performance.now(),rafId=0,pixelRatio=1;
+const R=Math.random,TAU=Math.PI*2;
+function rs(){
+ const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();
+ if(W&&Math.abs(r.width-W)<1&&Math.abs(r.height-H)<1&&d===pixelRatio)return;
+ W=r.width;H=r.height;pixelRatio=d;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);
+ cx=W/2;cy=H/2;
+}
+addEventListener('resize',rs);
+if('ResizeObserver' in window){new ResizeObserver(rs).observe(cv)}
+rs();
+
+/* ---------- state ---------- */
+const S={day:1,streak:0,inactive:0,life:0,stars:[],gal:[],hole:null,recover:false,galLife:0,phen:[],shock:[],coll:null,comp:null,flash:0,br:.2,smg:null,smgLvl:0,phenLife:0,merge:null,prog:0,pts:0,chk:false,comets:[],pal:0,mast:new Set(),cnt:{},ph:{},pin:0,ease:false,tier:{1:0,2:0,3:0}};
+const tasks=[
+ {n:'Start small: the 2-minute version of your main habit',c:'After my morning coffee, at my desk, I will begin.',w:3,g:1,ch:0,miss:0,h:[]},{n:'Habit stack: add one new habit to an existing one',c:'After brushing my teeth, I will move for 2 minutes.',w:2,g:1,ch:0,miss:0,h:[]},{n:'Shape your space: set up tomorrow’s first cue',c:'After dinner, I will lay out tomorrow’s first step.',w:1,g:1,ch:0,miss:0,h:[]},
+ {n:'',w:3,g:2,e:1},{n:'',w:2,g:2,e:1},{n:'',w:1,g:2,e:1}];
+const TOTAL=12,THRESH=.7;
+const K0=90000;
+const hues=[205,215,45,32,18,330,275,170];
+
+/* ---------- ui ---------- */
+const $=id=>document.getElementById(id);
+function renderTasks(){
+ ['t1','t2'].forEach((id,i)=>{const el=$(id);el.innerHTML='';
+  tasks.filter(t=>t.g==i+1).forEach(t=>{
+   const d=document.createElement('div');d.className='task'+(t.done?' done':'');d.tabIndex=0;d.setAttribute('role','checkbox');d.setAttribute('aria-checked',!!t.done);
+   d.innerHTML='<div class="box">'+(t.done?'✓':'')+'</div><div class="tx">'+(t.e?'<input maxlength="60" list="pr" placeholder="Priority '+t.w+': type your own task" value="'+t.n.replace(/"/g,'&quot;')+'">':'<span>'+t.n+'</span><small>'+t.c+'</small><small class="ch">'+dots(t)+'</small>')+'</div><div class="w">+'+t.w+'</div>';
+   const tog=ev=>{if(ev.target.tagName=='INPUT')return;if(t.e&&!t.n.trim()){d.querySelector('input').focus();return}t.done=!t.done;renderTasks();score()};
+   d.addEventListener('click',tog);d.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key==' '||e.key=='Enter'){e.preventDefault();tog(e)}});
+   const inp=d.querySelector('input');if(inp)inp.addEventListener('input',()=>t.n=inp.value);
+   el.appendChild(d)})});coach()}
+function pts(){return tasks.reduce((a,t)=>a+(t.done?t.w:0),0)}
+function score(){const p=Math.round(pts()/TOTAL*100);$('ring').style.setProperty('--p',p);$('pct').textContent=p+'%';
+ $('hint').textContent=p>=THRESH*100?'A star is ready. Close the day to light it.':p>0?'Reach 70% of today’s points to light a star.':'Complete anything today to keep your universe safe.'}
+function hud(){const n=S.stars.length;
+ const items=[[S.streak,'day streak'],[Math.floor(n/7),'constellations'],[S.mast.size+'/105','practices mastered'],[21-S.prog%21,'days to galaxy'],[S.galLife,'galaxies'],[S.phenLife,'mega galaxies'],[S.smgLvl,'supermassive'],[Math.max(0,336-(S.phenLife%4*84+S.gal.length*21+S.prog%21))+'d','to supermassive'],[Math.floor(S.life/42),'planets'],[Math.floor(S.life/84),'living worlds']].concat(S.smgLvl?[[Math.round(brT()*100)+'%','core brightness']]:[]);
+ $('hud').innerHTML=items.map(a=>'<div class="chip"><b>'+a[0]+'</b><i>'+a[1]+'</i></div>').join('')+pieHTML();$('day').textContent=S.day;
+ let s='';if(S.hole)s=S.recover?'You’re back. The black hole is losing its grip.':'The black hole is consuming your oldest stars. Come back to stop it.';
+ else if(S.inactive==2)s='Gravity is bending around your stars. Complete one task to steady it.';
+ else if(S.inactive==1)s='Dormant. Never miss twice: one small task today keeps your chain alive.';
+ else if(!n)s='Your universe is empty. Win a day to light the first star.';
+ $('status').textContent=s}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- physics objects ---------- */
+const bg=[...Array(260)].map(()=>({x:R(),y:R(),s:R()*1.3+.2,p:R()*TAU,h:R()<.2?210:R()<.3?40:0}));
+const parts=[];let shoot=null;
+function burst(x,y,h,n=40,sp=90){for(let i=0;i<n;i++){const a=R()*TAU,v=R()*sp+10;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.5+R()*.9,h:h+R()*30-15,s:R()*2+.6})}}
+function addStar(){const r=70+R()*Math.min(W/2,H/2)*.78,a=R()*TAU,v=Math.sqrt(K0/r)*(.85+R()*.25);
+ const s={x:Math.cos(a)*r,y:Math.sin(a)*r,vx:-Math.sin(a)*v,vy:Math.cos(a)*v,h:hues[(R()*hues.length)|0],sz:2+R()*1.8,ph:R()*TAU,born:0,doom:false,id:S.life};
+ S.stars.push(s);burst(cx+s.x,cy+s.y,s.h,50,120);return s}
+function addGalaxy(){const slots=[[-.62,-.55],[.7,-.45],[.62,.58],[-.7,.6],[.05,.84],[-.88,.02]],sl=slots[S.gal.length%6],hw=(W>760?(W-346)/2:W/2)*.9,hh=H*.4;
+ const g={x:sl[0]*hw,y:sl[1]*hh,R:Math.min(110,Math.min(hw,hh)*.5),t:0,tilt:R()*1.2-.6,p:[]};
+ for(let i=0;i<520;i++){const r=Math.pow(R(),.65),arm=(i%2)*Math.PI,a=arm+r*5+(R()-.5)*.5*(1-r*.4);g.p.push({r,a,z:(R()-.5)*.08,s:R()*1.6+.4,h:40+r*190+R()*20})}
+ if(S.smg)g.orb={a:S.gal.length*1.05+.4};S.galLife++;S.gal.push(g);burst(cx,cy,45,120,220);S.shock.push({t:0,x:cx,y:cy,h:45,v:380})}
+
+/* ---------- day logic ---------- */
+function resolve(kind){ // 'win' | 'part' | 'none'
+ const hadHole=!!S.hole;
+ if(kind=='win'){S.streak++;S.life++;S.inactive=0;addStar();if(hadHole)S.recover=true;
+  if(++S.prog%21==0){if(!S.comp)S.comp={t:0};toast('21 successful days: your stars collapse into a galaxy')}
+  else if(S.stars.length%7==0)toast('A constellation forms')
+  else if(S.life%42==0)toast('A planet takes shape')
+  else toast('A new star ignites')}
+ else if(kind=='part'){S.streak=0;S.inactive=0;if(hadHole)S.recover=true;toast('No star today, but you showed up. Streak reset.')}
+ else{S.streak=0;S.inactive++;
+  if(S.inactive==3){S.hole={r:0,tr:26,ang:0,disk:[...Array(220)].map(()=>({a:R()*TAU,k:1.25+R()*2.4,h:R()}))};S.recover=false;toast('A black hole has formed')}
+  else if(S.inactive>3&&S.hole){const o=S.stars.find(s=>!s.doom);if(o)o.doom=true;toast('The black hole consumes your oldest star')}
+  else toast(S.inactive==1?'Dormancy':'Gravitational disturbance')}
+ S.day++;closeDay(kind);renderTasks();score();hud()}
+$('end').onclick=()=>{const p=pts();resolve(p==0?'none':p/TOTAL>=THRESH?'win':'part')};
+
+
+
+
+/* ---------- render ---------- */
+function nebula(){const P=[['120,80,255','255,90,190','60,190,255'],['255,150,60','255,70,90','255,210,120'],['60,255,170','40,160,255','150,255,120']][S.pal||0],bl=[[.25,.3,380,P[0],.16],[.8,.7,420,P[1],.11],[.55,.15,320,P[2],.10]];
+ bl.forEach((b,i)=>{const x=cx+(b[0]-.5)*W*.9+Math.sin(T*.05+i*2)*40,y=H*b[1]+Math.cos(T*.04+i)*30;const g=ctx.createRadialGradient(x,y,0,x,y,b[2]);
+  g.addColorStop(0,'rgba('+b[3]+','+b[4]+')');g.addColorStop(1,'rgba('+b[3]+',0)');ctx.fillStyle=g;ctx.fillRect(x-b[2],y-b[2],b[2]*2,b[2]*2)})}
+function glow(x,y,r,h,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'hsla('+h+',100%,80%,'+a+')');g.addColorStop(.35,'hsla('+h+',100%,60%,'+a*.35+')');g.addColorStop(1,'hsla('+h+',100%,50%,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+function drawStar(s,dim){const x=cx+s.x,y=cy+s.y,tw=1+.18*Math.sin(T*3+s.ph),z=Math.min(1,(T-s.born)*1.2+.2),r=s.sz*tw*z*(S.comp?Math.max(.25,1.2-S.comp.t/2.2):1),a=dim*(s.doom?.7:1);
+ glow(x,y,r*9,s.h,.55*a);ctx.fillStyle='hsla('+s.h+',100%,96%,'+a+')';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+ ctx.strokeStyle='hsla('+s.h+',100%,90%,'+.4*a+')';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-r*6,y);ctx.lineTo(x+r*6,y);ctx.moveTo(x,y-r*6);ctx.lineTo(x,y+r*6);ctx.stroke()}
+function planet(host,i,living){const o=host.o||22+i*6+host.sz*2,a=T*(.5-i*.02)+i*2,x=cx+host.x+Math.cos(a)*o,y=cy+host.y+Math.sin(a)*o*.55,r=living?6:4.5;
+ const lx=cx+host.x-x,ly=cy+host.y-y,l=Math.hypot(lx,ly)||1;
+ if(living){glow(x,y,r*3.4,150,.5)}
+ const g=ctx.createRadialGradient(x+lx/l*r*.5,y+ly/l*r*.5,0,x,y,r);
+ if(living){g.addColorStop(0,'#bdfcc9');g.addColorStop(.5,'#2fa7a0');g.addColorStop(1,'#0b2a55')}else{g.addColorStop(0,'#ffd9a8');g.addColorStop(.55,'#c77d5a');g.addColorStop(1,'#2a1420')}
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=.6;ctx.beginPath();ctx.ellipse(cx+host.x,cy+host.y,o,o*.55,0,0,TAU);ctx.stroke()}
+function drawHole(h){const x=cx,y=cy,r=h.r;if(r<1)return;
+ glow(x,y,r*6,25,.35);
+ h.disk.forEach(d=>{const rr=r*d.k,w=1/Math.sqrt(d.k);d.a+=.03*w*1.6;const px=x+Math.cos(d.a)*rr*1.5,py=y+Math.sin(d.a)*rr*.42;
+  ctx.fillStyle='hsla('+(20+d.h*35)+',100%,'+(60+30/d.k)+'%,'+(.9/d.k+.15)+')';ctx.fillRect(px,py,2.2,1.6)});
+ const g=ctx.createRadialGradient(x,y,r*.6,x,y,r*1.35);g.addColorStop(0,'#000');g.addColorStop(.74,'#000');g.addColorStop(.8,'rgba(255,220,170,.9)');g.addColorStop(1,'rgba(255,160,80,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*1.35,0,TAU);ctx.fill()}
+function drawGal(g,i){g.t+=.0016;if(g.orb){g.x=Math.cos(g.orb.a+T*.05)*(W>760?(W-346)/2:W/2)*.82;g.y=Math.sin(g.orb.a+T*.05)*H*.36}g.m=Math.min(1,(g.m||0)+.008);const em=1-Math.pow(1-g.m,3);let bx=g.x*em,by=g.y*em;if(g.pull){const a=g.pull*5,ca=Math.cos(a),sa=Math.sin(a),f=1-g.pull;bx=(g.x*ca-g.y*sa)*f;by=(g.x*sa+g.y*ca)*f}const mini=false,GR=g.R*(1-(g.pull||0)*.4),gx=cx+bx,gy=cy+by,c=Math.cos(g.tilt),s=Math.sin(g.tilt);g.sx=gx;g.sy=gy;
+ glow(gx,gy,GR*.9,40,(mini?.12:.16)*Math.min(1,g.t*40));
+ g.p.forEach((p,pi)=>{if(mini&&pi%4)return;const a=p.a+T*.35/(.3+p.r),X=Math.cos(a)*p.r*GR,Y=Math.sin(a)*p.r*GR*.42;
+  const x=gx+X*c-Y*s,y=gy+X*s+Y*c;ctx.fillStyle='hsla('+p.h+',100%,'+(88-p.r*30)+'%,'+(.7-p.r*.45)+')';ctx.fillRect(x,y,p.s,p.s)});
+ const k=g.t;}
+const brT=()=>Math.min(1,.2+.8*S.streak/84)*(S.hole?.5:1);
+function mkSmg(tier,lvl){const n=tier==2?1500:760,p=[];for(let i=0;i<n;i++){const r=Math.pow(R(),.6),arm=(i%4)*Math.PI/2;p.push({r,a:arm+r*6+(R()-.5)*.45,h:[45,200,300,170,20,330,260,60][(R()*8)|0]+R()*24-12,s:R()*1.8+.6,ph:R()*TAU})}return{p,tier:tier||1,lvl:lvl||0}}
+function drawSmg(sm,sc){if(!sm)return;S.br+=(brT()-S.br)*.01;const b=S.br,Rb=(78+Math.min(sm.lvl,6)*14)*(sm.tier==2?1.6:1)*(sc||1),k=.35+.65*b,cr=Math.cos(-.35),sr=Math.sin(-.35);
+ glow(cx,cy,Rb*3.2,300,.16*k);glow(cx,cy,Rb*2,45,.26*k);glow(cx,cy,Rb*1.1,45,.5*k);
+ sm.p.forEach((p,i)=>{const a=p.a+T*.3/(.35+p.r),X=Math.cos(a)*p.r*Rb*2.2,Y=Math.sin(a)*p.r*Rb*2.2*.55,x=cx+X*cr-Y*sr,y=cy+X*sr+Y*cr,tw=.6+.4*Math.sin(T*2+p.ph);
+  ctx.fillStyle='hsla('+p.h+',100%,'+(70+20*(1-p.r))+'%,'+(k*tw*(.95-p.r*.4))+')';const z=p.s*(.8+b);ctx.fillRect(x-z/2,y-z/2,z,z);
+  if(i<30){glow(x,y,14+10*b,p.h,.6*k*tw);ctx.strokeStyle='hsla('+p.h+',100%,90%,'+.5*k*tw+')';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-9*(1+b),y);ctx.lineTo(x+9*(1+b),y);ctx.moveTo(x,y-9*(1+b));ctx.lineTo(x,y+9*(1+b));ctx.stroke()}});
+ for(let i=0;i<8;i++){const a=T*.12+i*Math.PI/4,L=Rb*(2.2+1.4*b),ex=cx+Math.cos(a)*L,ey=cy+Math.sin(a)*L,g=ctx.createLinearGradient(cx,cy,ex,ey);g.addColorStop(0,'hsla(45,100%,85%,'+.35*k+')');g.addColorStop(1,'hsla(45,100%,85%,0)');ctx.strokeStyle=g;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke()}
+ glow(cx,cy,Rb*.55,50,.95*k);ctx.fillStyle='rgba(255,255,255,'+k+')';ctx.beginPath();ctx.arc(cx,cy,5+6*b,0,TAU);ctx.fill()}
+function drawWeb(){if(!S.smg)return;const ns=S.phen.concat(S.gal).filter(n=>n.sx!=null).slice(0,7),b=S.br;
+ ns.forEach((n,i)=>{const mega=S.phen.includes(n),dx=n.sx-cx,dy=n.sy-cy,len=Math.hypot(dx,dy)||1,bend=(i%2?1:-1)*len*.18,mx=cx+dx/2-dy/len*bend,my=cy+dy/2+dx/len*bend;
+  ctx.strokeStyle='hsla('+(mega?285:200)+',100%,75%,'+(mega?.28:.14)*(.4+.6*b)+')';ctx.lineWidth=mega?1.6:.9;ctx.beginPath();ctx.moveTo(cx,cy);ctx.quadraticCurveTo(mx,my,n.sx,n.sy);ctx.stroke();
+  for(let k=0;k<3;k++){const u=(T*.18+k/3+i*.13)%1,q=1-u,x=q*q*cx+2*q*u*mx+u*u*n.sx,y=q*q*cy+2*q*u*my+u*u*n.sy;glow(x,y,9,mega?285:200,.5*(.4+.6*b))}});
+ const ms=S.phen.filter(n=>n.sx!=null);if(false)for(let i=0;i<ms.length;i++){const a=ms[i],c=ms[(i+1)%ms.length];ctx.strokeStyle='hsla(285,100%,80%,'+.14*(.4+.6*b)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.quadraticCurveTo(((a.sx+c.sx)/2+cx)/2,((a.sy+c.sy)/2+cy)/2,c.sx,c.sy);ctx.stroke()}}
+function drawStellarNursery(){
+ if(S.gal.length||S.phen.length||S.smg)return;
+ const pulse=.82+.18*Math.sin(T*1.35),r=Math.min(W,H)*.19;
+ glow(cx,cy,r*1.8,215,.12);
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(-.22+Math.sin(T*.08)*.025);
+ for(let i=0;i<3;i++){
+  ctx.beginPath();ctx.ellipse(0,0,r*(.62+i*.25),r*(.22+i*.09),0,0,TAU);
+  ctx.strokeStyle='rgba(160,205,255,'+(.10-i*.02)+')';ctx.lineWidth=1;ctx.stroke();
+ }
+ for(let i=0;i<54;i++){
+  const a=i*2.399963+T*.035,rr=r*(.32+(i%9)/12),x=Math.cos(a)*rr,y=Math.sin(a)*rr*.46;
+  ctx.fillStyle='hsla('+(190+(i%7)*18)+',100%,'+(72+(i%3)*7)+'%,'+(.18+(i%4)*.07)+')';
+  ctx.fillRect(x,y,1.2+(i%3)*.35,1.2+(i%3)*.35);
+ }
+ ctx.restore();
+ glow(cx,cy,21*pulse,205,.55);glow(cx,cy,8*pulse,45,.75);
+ ctx.fillStyle='rgba(255,255,255,.96)';ctx.beginPath();ctx.arc(cx,cy,2.4*pulse,0,TAU);ctx.fill();
+}
+function dots(t){const q=t.ph,c=S.cnt[t.id]|0;return 'mastery '+c+'/4 · chain '+q.ch+'  '+q.h.slice(-7).map(x=>x?'●':'○').join('')}
+function drawAllSmg(){const r=S.rift;if(!r){drawSmg(S.smg);return}
+ const t=r.t,p=t<2?t/2:Math.pow(Math.max(0,1-(t-2)/7),1.6),D=Math.min(W>760?(W-346)/2:W/2,H/2)*.62,ox=cx;
+ cx=ox-p*D;drawSmg(S.smg,.8);cx=ox+p*D;drawSmg(S.smg2,.8);cx=ox;
+ const w=Math.min(1,t/2)*(1-Math.max(0,(t-7)/2));if(w>0)for(let k=0;k<3;k++){ctx.strokeStyle=k<2?'hsla(290,100%,'+(70+k*10)+'%,'+.35*w+')':'rgba(255,255,255,'+.9*w+')';ctx.lineWidth=k<2?10*w-k*4:1.5;ctx.beginPath();for(let y=-10;y<H+30;y+=24){const x=cx+(Math.sin(y*.05+T)+Math.sin(y*.13+1.3))*14*w+(k-1)*3;y<0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}}
+const BK={A:['Atomic Habits','#e8913a'],E:['Essentialism','#2ba39b'],M:['Psychology of Money','#4c9b4c'],F:['Win Friends','#d0558a'],L:['48 Laws','#7a62d6']};
+const GD={A:['Do only the first two minutes. Starting is the whole win.','Each repetition is a vote for the person you want to become.'],E:['Name what this lets you say no to, then act on it for two minutes.','Fewer, better commitments leave you time and energy to be present for others.'],M:['Open your notes and take just the first small money step.','Being content with enough protects you, your family and your peace of mind.'],F:['Do it with one real person today. One genuine moment counts.','People remember how you made them feel. Kindness compounds.'],L:['Observe for two minutes before you act, and keep your integrity.','Understanding people helps you protect yourself and lead fairly. Never use it to deceive or harm.']};
+const PR=`1|A|2-minute habits|0
+2|A|Habit stacking|1
+3|A|Visible cues|1
+4|A|Lay out gym clothes|3
+5|A|Calendar X streak|2
+6|A|Never miss twice|5
+7|A|Write your identity|2
+8|A|Daily identity vote|7,6
+9|A|Phone out of bedroom|3,27
+10|A|Remove a temptation|9
+11|A|Add friction to bad habit|10
+12|A|Reduce friction for good|3
+13|A|Temptation bundling|12
+14|A|Implementation intention|2
+15|A|Prep tomorrow tonight|14,4
+16|A|Weekly habit review|6,35
+17|A|Accountability group|8,71
+18|A|Instant reward|5
+19|A|20-second rule|12
+20|A|Streak gamify|18,5
+21|A|Monthly habit audit|16,37
+22|E|Daily Top 1|0
+23|E|Not-to-do list|22
+24|E|Graceful no|22
+25|E|90% rule|24
+26|E|Weekly cull|23,25
+27|E|Sleep 7-8h|0
+28|E|20-min think time|27
+29|E|50% time buffer|22
+30|E|Journal what mattered|28
+31|E|Ask the trade-off|24
+32|E|Unsubscribe 5 things|23
+33|E|Weekly declutter|32
+34|E|2h deep work|22,9
+35|E|Weekly review|30,22
+36|E|Decline pointless meeting|24,86
+37|E|Essential intent|30,26
+38|E|Phone-free walk|28
+39|E|Weekly rest day|27,29
+40|E|Celebrate progress|34,18
+41|E|Drop a draining thing|26
+42|E|Essential vs urgent|31,29
+43|M|Pay yourself first|0
+44|M|Monthly spend review|43
+45|M|Emergency fund|43
+46|M|No lifestyle creep|44,48
+47|M|Don’t check daily|45
+48|M|Define enough|0
+49|M|Freedom or stuff?|48
+50|M|Save for flexibility|45
+51|M|48-hour wait|49
+52|M|Quarterly net worth|44
+53|M|Live below means|46
+54|M|Learn from money mistake|44,69
+55|M|Remember luck and risk|47
+56|M|Don’t compare wealth|49,55
+57|M|Automate savings|43,5
+58|M|Diversify|47,52
+59|M|Fun money budget|57
+60|M|10-year lens|47,29
+61|M|Monthly money lesson|52
+62|M|Margin of safety|45,60
+63|M|Teach a money lesson|61,81
+64|F|Remember names|0
+65|F|Daily compliment|64,67
+66|F|Listen, don’t interrupt|64
+67|F|Smile first|0
+68|F|No criticize/complain|67
+69|F|Admit mistakes fast|68
+70|F|Frame their gain|66
+71|F|Weekly check-in message|65
+72|F|Talk their interests|66
+73|F|Make them feel important|65,72
+74|F|Avoid arguments|68
+75|F|“You may be right”|74
+76|F|Praise before feedback|65,69
+77|F|Correct indirectly|76
+78|F|Own your mistakes first|69
+79|F|Ask, don’t order|70
+80|F|Let them save face|77,75
+81|F|Praise small wins|76
+82|F|Give a fine reputation|81
+83|F|Make faults easy to fix|77,81
+84|F|Their point of view|66,80
+85|L|Credit your mentor|65
+86|L|Say less|91
+87|L|Actions beat arguments|74,86
+88|L|Act with self-respect|8
+89|L|Re-create yourself|88,37
+90|L|Plan to the end|60,42
+91|L|Observe motives|0
+92|L|Verify trust|91
+93|L|Don’t over-explain|86
+94|L|Visible good work|85,87
+95|L|Avoid negative people|92,41
+96|L|Practice absence|93,38
+97|L|Know who you deal with|92,84
+98|L|Stay humble if underestimated|55,94
+99|L|Act boldly|88,25
+100|L|Sense people’s hopes|84,97
+101|L|Master timing|96,90
+102|L|Nothing is free|92,51
+103|L|Mirror tone|72,100
+104|L|Quit while ahead|101,53
+105|L|Stay adaptable|89,104`;
+const N={0:{id:0,b:'',t:'YOU',p:[]}};
+PR.split('\n').forEach(l=>{const[a,b,t,p]=l.split('|');N[a]={id:+a,b,t,p:p.split(',').map(Number)}});
+const dep=i=>{const n=N[i];return n.d!=null?n.d:(n.d=i==0?0:1+Math.max(...n.p.map(dep)))};
+const ids=Object.keys(N).map(Number);ids.forEach(dep);
+const SKILL_BRIEFS={"1": "Shrink any new habit until it takes two minutes or less: read one page, do five pushups, write one sentence. The goal is not the result but showing up. Once starting feels effortless, you can scale up naturally without relying on motivation.", "2": "Attach the new habit to something you already do every day. After pouring your morning tea, write your top three tasks. The existing routine acts as an automatic trigger, so you stop depending on memory or willpower to remember the new behavior.", "3": "Make the signal for a good habit impossible to miss. Put your book on your pillow, your water bottle on your desk, your running shoes by the door. What you see tends to drive what you do, so design your surroundings accordingly.", "4": "Before bed, set out tomorrow’s workout clothes where you’ll see them first thing. This removes a decision at the moment your motivation is lowest. When the clothes are already waiting, starting becomes the easy default instead of a negotiation.", "5": "Mark an X on a calendar every day you complete your habit. The growing chain gives you visible proof of progress and a small satisfaction each day. Over time, the streak itself becomes a reason not to quit.", "6": "Everyone slips occasionally; what matters is the recovery. If you skip a day, do the habit the next day, even in a tiny version. One miss is an accident, but two misses start a new, unwanted habit.", "7": "Decide who you want to become and state it plainly: “I am someone who reads daily,” or “I keep promises to myself.” Lasting change comes from identity, so choose habits that prove that statement true.", "8": "Treat each completed habit as a vote for your new identity. You don’t need a landslide, just a majority. Finishing one small action today, like writing a paragraph, is evidence that you really are the person you describe.", "9": "Charge your phone in another room overnight and use a basic alarm clock. This protects sleep, removes late scrolling, and makes your first waking minutes your own. It is a small environmental change that quietly improves mornings, focus, and mood.", "10": "Take one tempting item out of your space: hide the snacks, delete the game, log out of a distracting site. Self-control is unreliable, but distance works. If the cue is out of sight, the craving rarely gets a chance to start.", "11": "Make unwanted behavior slightly harder. Log out after every social media session, unplug the TV, keep sweets in a high cupboard. Even a thirty-second obstacle gives your rational mind time to catch up with the impulse.", "12": "Make helpful habits nearly effortless. Keep water on your desk, a notebook open, vegetables washed and ready, tools laid out. Every step you remove between you and the action raises the odds that you will actually do it.", "13": "Pair something you need to do with something you enjoy. Listen to a favorite podcast only while exercising, or have your special coffee only while doing finances. Your brain starts craving the chore because it predicts the reward.", "14": "Replace vague plans with a precise sentence: “I will do [action] at [time] in [place].” For example, “I will study for 20 minutes at 7 p.m. at my desk.” Specificity removes doubt and makes starting automatic.", "15": "Spend five minutes each evening preparing for tomorrow’s first important task: open the document, pack the bag, write the first step. Starting becomes easy because the hardest part, getting going, was handled the night before.", "16": "Once a week, ask what worked, what didn’t, and what to adjust. Look at your tracker honestly, without guilt. Small, regular reflection lets you fix problems early and keeps your habits aligned with your real life instead of an ideal one.", "17": "Share your goals with a friend or small group who will check in regularly. Social expectation is powerful, because we hate letting others down. Choose people whose habits you admire, since we naturally adopt the norms of those around us.", "18": "Good habits often pay off late, so add a small immediate reward: check the box, say “done,” enjoy a short break. A moment of satisfaction right after the action teaches your brain that the behavior is worth repeating.", "19": "Lower the barrier so a good habit can start within twenty seconds. Place the guitar on a stand, keep the book open, pre-load the app. Tiny reductions in effort add up, because we naturally follow the path of least resistance.", "20": "Turn consistency into a game with streak counters, points, or levels. Competing against your own record is motivating and fun. Just remember the rule: if the streak breaks, restart immediately instead of abandoning the whole game.", "21": "Once a month, review each habit and ask whether it still serves who you want to become. Keep, adjust, or retire it. Habits should evolve with you, and an audit prevents running on autopilot toward outdated goals.", "22": "Each morning, choose the single task that matters most today and do it before anything else. Protecting that one priority guarantees progress on what’s essential, even when the day fills up with interruptions and smaller demands.", "23": "Write down things you will deliberately avoid: checking email first thing, agreeing to every request, working past ten. A list of boundaries is as valuable as a to-do list, because it protects your time from low-value drift.", "24": "Practice declining politely and clearly. Try: “Let me check my schedule and get back to you,” then reply thoughtfully. A pause prevents impulsive yes answers, and a kind, firm no respects both the other person and your priorities.", "25": "Score every new opportunity from 0 to 100. If it isn’t a 90 or above, decline it. This filter turns vague “maybe” answers into clear decisions and keeps your calendar for the few things that are truly excellent.", "26": "Each week, list your current commitments and remove, delegate, or postpone the lowest-value one. Regular pruning stops obligations from accumulating silently, and it frees time and energy for work that actually moves your life forward.", "27": "Treat seven to eight hours of sleep as non-negotiable. Sleep sharpens judgment, mood, and creativity, so it’s an investment rather than lost time. Set a consistent bedtime and protect it the way you’d protect an important meeting.", "28": "Spend twenty minutes daily with no screens, just thinking, journaling, or sitting quietly. This space lets you sort noise from signal, notice what matters, and make clearer decisions instead of simply reacting to whatever arrives.", "29": "Add about fifty percent extra time to your estimates for any task. Projects nearly always take longer than expected. Buffers reduce stress, absorb surprises, and let you finish calmly rather than rushing and sacrificing quality.", "30": "At day’s end, write a few lines on what truly mattered today and what was noise. Over weeks you’ll see patterns: which activities create value and which drain you. Reflection turns experience into wiser choices.", "31": "Before saying yes, ask what you’d be giving up. Every commitment costs time, energy, and attention from something else. Naming the trade-off makes choices explicit, and you’ll agree only when the exchange is genuinely worth it.", "32": "Remove five sources of clutter: email lists, notifications, groups, apps, or channels. Each small cut reduces background noise and decision fatigue. Do it in one sitting and notice how much calmer your attention feels afterward.", "33": "Spend a few minutes each week clearing your desk, phone home screen, and downloads folder. A tidy environment lowers mental friction and makes it easier to start important work, because distractions have less space to hide.", "34": "Block two hours for focused, uninterrupted work on your most important task. Silence notifications and close extra tabs. Deep concentration produces far more than scattered hours, and protecting it daily compounds into real mastery.", "35": "Hold a weekly review and planning session: look back at what happened, check your priorities, and decide the key outcomes for the coming week. This keeps your time aligned with your goals instead of being dictated by urgency.", "36": "Say no to one meeting that lacks a clear purpose or agenda. Ask what decision it serves, or request a short written update instead. Guarding your time politely teaches others to respect it and returns hours to meaningful work.", "37": "Write one clear sentence describing your core purpose this year, something both inspiring and concrete. When opportunities appear, compare them to it. A defined intent makes saying yes and no far easier and less emotional.", "38": "Take a ten-minute walk daily without your phone. Even ten minutes counts. Movement clears the mind, and boredom gives ideas room to surface. Many people solve problems and recover calm during these short, unplugged breaks.", "39": "Take one full day each week to genuinely rest: no work, minimal obligations. Recovery isn’t laziness. Rest is part of the work, restoring creativity, health, and motivation, and making your productive days stronger rather than weaker.", "40": "Notice and celebrate small steps on your essential task instead of waiting for perfection. Progress is a powerful motivator, and acknowledging it builds momentum. A brief moment of recognition keeps you energized through long projects.", "41": "Identify one app, subscription, commitment, or habit that drains you more than it gives, and remove it this week. Letting go of sunk costs frees energy. The discomfort is brief, while the relief lasts.", "42": "When a request lands, pause and ask whether it’s essential or merely urgent. Urgent things shout, while essential things shape your life. Learning to tell them apart stops you from living in permanent reaction mode.", "43": "On the day income arrives, move a fixed amount into savings before spending anything. Treating savings as a bill you owe yourself makes progress automatic and protects your future from the temptations of the present.", "44": "Once a month, review where your money went and cut one expense that gave little real value. This simple audit reveals leaks, aligns spending with priorities, and builds awareness without requiring harsh restriction.", "45": "Build savings covering three to six months of essential expenses. This cushion gives you freedom: you can handle surprises, leave a bad situation, or take opportunities without panic. Security is the quiet foundation of independence.", "46": "When your income rises, increase savings before increasing spending. Letting expenses grow with every raise keeps you permanently stretched. Holding your lifestyle steady for a while turns higher earnings into real wealth.", "47": "Avoid watching your investments every day. Short-term swings are mostly noise and trigger emotional decisions. Wealth grows through patience and time, so review periodically and otherwise let compounding do its slow work.", "48": "Write down what level of income and lifestyle would genuinely satisfy you. Without a definition of enough, the goalposts keep moving and no amount feels adequate. Knowing your limit protects you from endless comparison and risk.", "49": "Before buying, ask: does this give me more freedom, or just more things? Money’s best use is often buying control over your time. This question separates meaningful purchases from passing impulses.", "50": "Save without a specific goal, simply for options. Unallocated savings buy flexibility: the ability to change jobs, take time off, or adapt when life shifts. Optionality is an underrated return that never appears on a statement.", "51": "Delay any non-essential purchase for forty-eight hours. Most urges fade quickly. If you still want the item afterward, buy it with a clear head; if not, you’ve saved money and avoided regret.", "52": "Every three months, calculate what you own minus what you owe. Tracking the trend, not the exact number, shows whether you’re moving forward. Regular measurement builds honest awareness and motivates steady improvement.", "53": "Spend less than you earn, and remember that wealth is what you don’t see: the money not spent. Showy purchases display wealth, but savings create it. Keeping a gap between income and spending builds lasting security.", "54": "Pick one past financial mistake and write what happened and what you learned. Mistakes are expensive tuition, and wasting them compounds the loss. Documenting the lesson helps you avoid repeating the pattern and reduces shame.", "55": "Remind yourself that outcomes depend on both skill and luck or risk. Be humble about success and forgiving about failure. This perspective keeps you from overconfidence and encourages prudent planning rather than copying others blindly.", "56": "Resist measuring yourself against others’ visible spending. You see their purchases, not their debts, goals, or savings. Comparison creates needless spending and dissatisfaction, while focusing on your own plan creates calm.", "57": "Set automatic transfers for savings, investments, and recurring bills. Automation removes willpower from the equation and ensures good decisions happen even in busy or stressful weeks. Set it up once and let it run.", "58": "Avoid putting all your money into one asset, employer, or idea. Spreading risk protects you when any single bet fails. Diversification is less exciting than concentration, but it improves your odds of staying in the game.", "59": "Allocate a guilt-free amount for enjoyment each month. A budget that allows no pleasure usually collapses. Planned fun spending makes your overall plan sustainable and lets you save the rest with a clear conscience.", "60": "Before major financial decisions, ask how they will look in ten years. Long-term thinking dampens impulsive moves and highlights compounding. It reminds you that small, consistent choices today shape your future far more than dramatic gestures.", "61": "Learn one new financial concept each month, such as inflation, index funds, or taxes. Small, steady education compounds into confidence. Teaching yourself gradually is easier than cramming and improves every future decision.", "62": "Plan with room for error. Assume things can go wrong, and keep buffers in your savings, timelines, and expectations. A margin of safety lets you survive bad surprises, and that survival is what allows long-term growth.", "63": "Share one money lesson with someone younger, like a sibling, cousin, or colleague. Explaining a concept reinforces your own understanding and builds financial literacy around you. Good habits spread when they’re passed on.", "64": "A person’s name is the sweetest sound to them. Repeat it during conversation and write it down afterward. Remembering names signals respect and attention, and it quickly turns strangers into people who feel valued and seen.", "65": "Give one sincere, specific compliment every day. Skip flattery and notice something real: a clear explanation, extra effort, a kind gesture. Genuine appreciation costs nothing, brightens someone’s day, and strengthens every relationship you have.", "66": "Ask questions, then truly listen without cutting in or planning your reply. Most people rarely feel heard. Giving full attention is one of the strongest gifts you can offer, and it makes others open up and trust you.", "67": "Greet everyone warmly with a genuine smile, including family, colleagues, and clients. A smile signals goodwill before you speak and shapes the mood of the whole interaction. It’s the simplest habit with a surprisingly large effect.", "68": "Try a full day without criticizing, condemning, or complaining, and count your slips. Criticism makes people defensive and rarely changes behavior. Noticing the urge to complain trains you to respond with curiosity and constructive thinking instead.", "69": "When you’re wrong, say so quickly and plainly, before anyone else points it out. Owning an error disarms criticism, earns respect, and models honesty. A short, sincere admission usually ends conflict faster than any defense.", "70": "When you make a request, explain what’s in it for the other person. People act for their own reasons, not yours. Showing the benefit to them, honestly and clearly, turns pushing into cooperation and gets better, more willing results.", "71": "Send one message each week to an old friend or colleague, just to say hello. No agenda needed. Relationships fade through neglect, not conflict, and a small regular touch keeps your network warm and your friendships alive.", "72": "Steer conversation toward what the other person cares about. Ask about their projects, hobbies, or goals. People light up when discussing their own interests, and showing real curiosity builds rapport far faster than talking about yourself.", "73": "Deeply, sincerely, make others feel valued. Acknowledge their contribution, remember details, and show you care about their opinions. The desire to feel important is a basic human need, and meeting it honestly builds loyalty and warmth.", "74": "You can’t truly win an argument: if you lose, you lose, and if you win, you often lose the person. Stay calm, listen first, and look for common ground. Avoiding needless fights protects relationships and your own peace.", "75": "When you disagree, soften it with phrases like “You may be right, and I may be wrong; let’s look at the facts.” This lowers defenses, invites honest discussion, and keeps the conversation focused on finding truth rather than defending pride.", "76": "Start any criticism with sincere praise. Beginning with what’s working makes people receptive to what needs to change. Feedback wrapped in respect gets heard and acted on, while feedback that opens with attack gets resisted.", "77": "Point out mistakes in a gentle, indirect way, such as asking a question or suggesting an alternative instead of blaming. People accept correction more willingly when their dignity is preserved and they feel they discovered the fix themselves.", "78": "Before criticizing someone, mention a mistake of your own. This shows humility and makes the other person feel less judged. It turns correction into a shared effort to improve rather than a one-sided accusation.", "79": "Phrase instructions as questions: “Would you consider this approach?” instead of “Do this.” People feel respected and take ownership when asked, which improves cooperation, creativity, and the quality of the final result.", "80": "Never humiliate someone, especially in front of others. Give people a way to retreat with dignity after a mistake or disagreement. Preserving someone’s pride costs you little, and they will remember your kindness long after the details fade.", "81": "Notice and praise every small improvement, not only big achievements. Encouragement powers progress. People repeat what gets recognized, so frequent, honest appreciation for small steps builds confidence and lasting positive change.", "82": "Tell people about a quality you admire in them and treat them as if they have it. Most will try to live up to it. Expecting the best, honestly, often draws it out.", "83": "When helping someone improve, make the fix seem simple and within reach. Show a clear first step and express confidence in them. Encouragement works better than pressure, because people try when success feels possible.", "84": "Before reacting, honestly ask how the situation looks from the other person’s side. Understanding their motives, pressures, and feelings reduces conflict and improves decisions. Empathy is a practical skill that makes your influence both kinder and more effective.", "85": "Publicly acknowledge your boss or mentor’s contribution to your success. This is the ethical side of never outshining the master: it builds trust, keeps support strong, and shows confidence. Generosity with credit costs little and returns loyalty.", "86": "Speak less than you feel like speaking. Pause before answering, and keep your points brief. Fewer words carry more weight, reveal less to those who might misuse it, and reduce the risk of saying something you’ll regret.", "87": "Instead of debating, show your point through results. A finished project convinces more than an hour of persuasion. Let your work speak, and save your energy for demonstrating value rather than winning verbal battles.", "88": "Carry yourself with calm confidence and expect fair treatment. People tend to value you as you value yourself. Self-respect isn’t arrogance; it shows in your posture, boundaries, and standards, and it quietly shapes how others treat you.", "89": "Choose one area to improve and deliberately change how you present it: your skills, appearance, or reputation. You aren’t stuck with a fixed image. Intentional growth lets you shape your story instead of being defined by old impressions.", "90": "Before big decisions, think through the final outcome, not just the first step. Ask what happens after success, and what could go wrong. Looking ahead prevents regret, exposes hidden costs, and keeps you from being trapped by early excitement.", "91": "Before responding in a negotiation or conflict, notice what people truly want. Behind words are needs, fears, and incentives. Understanding them helps you respond wisely, protect yourself, and find solutions that actually work for everyone.", "92": "Be thoughtful about trusting blindly, even with friends. Trust is built on evidence over time, so check facts and watch consistency. Verifying isn’t cynicism; it protects relationships and prevents costly surprises from misplaced confidence.", "93": "You don’t need to reveal all your plans or justify every choice. Excessive explanation invites argument and gives others material to use against you. Share what’s useful, keep the rest private, and let your decisions stand.", "94": "Make sure your valuable work is seen, without bragging. Share outcomes, document wins, and let results reach the right people. Good work that stays invisible rarely gets rewarded, so visibility is part of doing the job well.", "95": "Create distance from chronically negative or toxic people. Moods and habits are contagious, and constant complaining drains energy. You don’t need to be unkind; simply limit exposure and surround yourself with people who lift you up.", "96": "Don’t over-message or over-contact. Occasional absence builds respect and gives people room to value your presence. Constant availability makes you easy to overlook, while thoughtful space keeps your time and attention feeling worthwhile.", "97": "Before negotiating or committing, learn about the other person: their style, goals, and track record. Not everyone responds the same way. Research and observation help you avoid bad partners and tailor your approach respectfully.", "98": "When others underestimate you, don’t rush to prove them wrong. Stay humble, keep working, and let results surprise them. Being underestimated gives freedom to learn and prepare quietly without the pressure of high expectations.", "99": "Hesitation invites doubt and lost opportunities. Once you’ve prepared, act decisively and with commitment. Bold action, grounded in careful thought, builds momentum and confidence, while half-hearted attempts often fail by lacking clear conviction.", "100": "Pay attention to what others hope for, whether recognition, security, or growth. Being sensitive to these desires helps you communicate with empathy and offer help that truly matters. Use this understanding to support people, never to exploit them.", "101": "Learn when to speak, act, wait, or walk away. Even good ideas fail at the wrong moment. Patience and observation help you choose the right time, and calm timing often beats raw effort or speed.", "102": "Be cautious about deals that seem too good to be true. Hidden costs, obligations, or strings often follow. Ask what the real price is, in money, time, or freedom, before accepting, and be fair in your own offers.", "103": "Match the other person’s energy and tone to build rapport. Calm with the calm, enthusiastic with the excited. Mirroring signals understanding and puts people at ease. Keep it genuine, since forced imitation feels fake and erodes trust.", "104": "Know when to stop after a win. Overreaching, pushing too far, or celebrating too long can undo success. Finish gracefully, secure your gains, and leave with your reputation and resources intact for the next challenge.", "105": "Stay flexible instead of rigid. Circumstances, people, and tools change, and those who adapt survive and thrive. Revisit your methods regularly, learn from new situations, and be willing to evolve without losing your core values."};
+const SKILL_REFERENCE={A:'Atomic Habits — James Clear',E:'Essentialism — Greg McKeown',M:'The Psychology of Money — Morgan Housel',F:'How to Win Friends and Influence People — Dale Carnegie',L:'The 48 Laws of Power — Robert Greene'};
+const bm=b=>[...S.mast].filter(i=>N[i].b==b).length;
+function assign(){const cd=ids.filter(i=>i&&!S.mast.has(i)&&N[i].p.some(p=>!p||S.mast.has(p)));
+ cd.sort((a,b)=>(S.ease?N[a].d-N[b].d:0)||(S.cnt[b]|0)-(S.cnt[a]|0)||bm(N[a].b)-bm(N[b].b)||N[a].d-N[b].d||a-b);
+ const pk=[],us=new Set();if(S.pin&&cd.includes(S.pin)){pk.push(S.pin);us.add(N[S.pin].b)}
+ cd.forEach(i=>{if(pk.length<3&&!us.has(N[i].b)){pk.push(i);us.add(N[i].b)}});cd.forEach(i=>{if(pk.length<3&&!pk.includes(i))pk.push(i)});
+ while(pk.length<3)pk.push(1+((R()*105)|0));
+ const an=['pour my morning coffee','brush my teeth','finish lunch','sit at my desk','get home','finish dinner'];
+ tasks.splice(0,3,...pk.map((i,k)=>({n:N[i].t,c:'After I '+an[i%6]+', I will practise this.',w:3-k,g:1,id:i,b:N[i].b,ph:S.ph[i]||(S.ph[i]={ch:0,miss:0,h:[]})})))}
+function closeDay(kind){const ms=[];tasks.forEach(t=>{if(!t.e){const q=t.ph;q.h.push(t.done?1:0);if(t.done){q.ch++;q.miss=0;S.cnt[t.id]=(S.cnt[t.id]|0)+1;if(S.cnt[t.id]>=4&&!S.mast.has(t.id)){S.mast.add(t.id);ms.push(t)}}else if(++q.miss>=2)q.ch=0}t.done=false;if(t.e)t.n=''});
+ S.ease=kind!='win';if(S.pin&&S.mast.has(S.pin))S.pin=0;assign();
+ if(ms.length){const u=ids.filter(i=>N[i].p.includes(ms[0].id)&&!S.mast.has(i)).length;setTimeout(()=>toast('Practice mastered: '+ms[0].n+(u?' ('+u+' new unlocked)':'')),2900)}}
+function coach(){const el=$('coach'),t=tasks.find(x=>!x.e&&!x.done),dl=$('pr');
+ if(dl)dl.innerHTML=ids.filter(i=>i&&!S.mast.has(i)&&N[i].p.some(p=>!p||S.mast.has(p))).map(i=>`<option value='${N[i].t}'>`).join('');
+ if(!t){el.innerHTML=`<b>All assigned practices done.</b><br><small>Each one is a vote for the person you are becoming. Close the day to bank it.</small>`;return}
+ const k=BK[t.b],g=GD[t.b];
+ el.innerHTML=`<b style='color:${k[1]}'>${k[0]}</b> · <b>${t.n}</b><br><small>Obvious: ${t.c}</small><br><small>Easy: ${S.ease?'Only the 2-minute version today. ':''}${g[0]}</small><br><small>Satisfying: tick it, then notice the star it earns.</small><br><small>Why it matters: ${g[1]}</small>`}
+function updateTreeTools(){
+ const available=ids.filter(i=>i&&!S.mast.has(i)&&!tasks.some(t=>t.id===i)).length;
+ $('tree-selection-count').textContent=available+' practices available';
+ $('tree-slots').textContent=Math.max(0,9-tasks.length)+' daily spaces left · Tap a card, then add its practice';
+ $('ovs').textContent='Mastered '+S.mast.size+' / 105 · '+available+' practices available. Tap any skill to expand its learning brief, then add it to today’s plan.';
+}
+function renderTree(){
+ $('cols').innerHTML=Object.keys(BK).map(b=>{
+  const l=ids.filter(i=>i&&N[i].b==b),m=l.filter(i=>S.mast.has(i)).length;
+  return `<section class="skill-group" data-group="${b}"><h2 style="color:${BK[b][1]}">${BK[b][0]} ${m}/${l.length} mastered</h2>`+l.map(i=>{
+   const mas=S.mast.has(i),inPlan=tasks.some(t=>t.id===i),c=S.cnt[i]|0;
+   const cls=mas?'m':inPlan?'in-plan':'a';
+   const state=mas?'Mastered':inPlan?'Already in today’s plan':'Practice';
+   const blocked=mas||inPlan||tasks.length>=9;
+   const addLabel=mas?'Mastered':inPlan?'Already in today’s plan':tasks.length>=9?'Daily plan full':'＋ Add to today’s plan';
+   return `<div class="skill-entry"><div class="skill-entry-head"><button type="button" class="nd ${cls}" style="--c:${BK[b][1]}" data-detail="${i}" aria-expanded="false"><span>${mas?'✓ ':''}${N[i].t}</span><small>${state}${c&&!mas?' · '+c+'/4 practices':''}</small></button></div></div>`;
+  }).join('')+'</section>';
+ }).join('');
+ applyTreeSearch();updateTreeTools();
+}
+function applyTreeSearch(){
+ const q=$('tree-search').value.trim().toLowerCase();
+ document.querySelectorAll('#cols .skill-group').forEach(group=>{
+  let visible=0;group.querySelectorAll('.nd').forEach(btn=>{const category=group.querySelector('h2')?.textContent||'';const hit=!q||(btn.textContent+' '+category).toLowerCase().includes(q);btn.hidden=!hit;if(hit)visible++});
+  group.hidden=visible===0;
+ });
+}
+function openTree(){renderTree();$('ov').classList.add('on');$('tree-search').focus({preventScroll:true})}
+function addPracticeToPlan(i){
+ if(!i||!N[i])return;
+ if(S.mast.has(i)){toast('This practice is already mastered');return}
+ if(tasks.some(t=>t.id===i)){toast('This practice is already in today’s plan');return}
+ if(tasks.length>=9){toast('Your daily plan is full. Complete or remove a task first.');return}
+ const ok=addTask(pr(i));
+ if(ok)toast('Added to today’s plan · '+STAR[nw]+' priority');
+}
+function toggleTreeSkill(e){
+ const add=e.target.closest('[data-add]');
+ if(add){e.preventDefault();e.stopPropagation();addPracticeToPlan(+add.dataset.add);return}
+ const detail=e.target.closest('[data-detail]');
+ if(detail){openSkillCard(+detail.dataset.detail,detail);}
+}
+// Liquid-glass detail card for a skill: open on tap, close on select/unselect.
+const skScrim=document.createElement('div');skScrim.className='sk-scrim';
+const skCard=document.createElement('div');skCard.className='sk-card';skCard.tabIndex=-1;skCard.setAttribute('role','dialog');skCard.setAttribute('aria-modal','true');
+document.body.append(skScrim,skCard);
+function closeSkillCard(){skScrim.classList.remove('on');skCard.classList.remove('on')}
+function openSkillCard(i,from){
+ const b=N[i].b,mas=S.mast.has(i),inPlan=tasks.some(t=>t.id===i),full=tasks.length>=9;
+ const label=mas?'Mastered':inPlan?'Unselect':full?'Daily plan full':'Select';
+ skCard.setAttribute('aria-label',N[i].t);
+ skCard.innerHTML=`<button type="button" class="sk-x" aria-label="Close">×</button><div class="sk-cat" style="color:${BK[b][1]}">${BK[b][0]}</div><h3>${esc(N[i].t)}</h3><span class="sk-state${inPlan?' sel':''}">${mas?'Mastered':inPlan?'In today’s plan':'Not selected'}</span><p>${esc(SKILL_BRIEFS[i])}</p><button type="button" class="sk-go${inPlan?' un':''}" data-skgo="${i}" ${mas||(!inPlan&&full)?'disabled':''}>${label}</button>`;
+ skCard.classList.remove('on');skCard.style.transformOrigin='50% 50%';
+ if(from){const r=from.getBoundingClientRect(),c=skCard.getBoundingClientRect();skCard.style.transformOrigin=(r.left+r.width/2-c.left)+'px '+(r.top+r.height/2-c.top)+'px'}
+ skScrim.classList.add('on');void skCard.offsetWidth;skCard.classList.add('on');skCard.focus({preventScroll:true});
+}
+skScrim.addEventListener('click',closeSkillCard);
+skCard.addEventListener('click',e=>{
+ if(e.target.closest('.sk-x')){closeSkillCard();return}
+ const go=e.target.closest('[data-skgo]');if(!go||go.disabled)return;
+ const i=+go.dataset.skgo,idx=tasks.findIndex(t=>t.id===i);
+ if(idx>-1){tasks.splice(idx,1);renderTasks();score();renderTree();toast('Removed from today’s plan')}
+ else addPracticeToPlan(i);
+ closeSkillCard();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&skCard.classList.contains('on')){e.stopImmediatePropagation();closeSkillCard()}},true);
+$('cols').addEventListener('click',toggleTreeSkill);
+$('tree').onclick=openTree;$('cl').onclick=()=>$('ov').classList.remove('on');
+$('tree-search').addEventListener('input',applyTreeSearch);
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))$('ov').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on')});
+const STAR=['','★','★★','★★★'],esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),AN=['pour my morning coffee','brush my teeth','finish lunch','sit at my desk','get home','finish dinner'];
+let nw=2;
+const unlocked=i=>N[i].p.some(p=>!p||S.mast.has(p)),pr=i=>({n:N[i].t,b:N[i].b,id:i,w:nw,ph:S.ph[i]||(S.ph[i]={ch:0,miss:0,h:[]})});
+function pts(){return tasks.reduce((a,t)=>a+(t.done?t.w:0),0)}
+function denom(){return Math.max(6,tasks.reduce((a,t)=>a+t.w,0))}
+function score(){const p=Math.round(pts()/denom()*100),pl=tasks.reduce((a,t)=>a+t.w,0);$('ring').style.setProperty('--p',p);$('pct').textContent=p+'%';
+ $('hint').textContent=!tasks.length?'Add tasks from the skill tree or type your own. Stars set the weight: 3 high, 2 medium, 1 low.':pl<6?'Plan at least 6 star points so a star can be earned ('+pl+' so far).':p>=70?'A star is ready. Close the day to light it.':'Reach 70% of your star points ('+Math.ceil(denom()*.7)+' of '+denom()+') to light a star.'}
+function renderTasks(){const el=$('plan');el.innerHTML='';
+ tasks.forEach((t,i)=>{const d=document.createElement('div'),bk=t.b?BK[t.b]:null;d.className='task'+(t.done?' done':'');
+  d.innerHTML=`<div class='box' tabindex='0' role='checkbox' aria-checked='${!!t.done}'>${t.done?'✓':''}</div><div class='tx'><span>${esc(t.n)}</span><small${bk?` style='color:${bk[1]}'`:''}>${bk?bk[0]+' · '+dots(t):'Your own task'}</small></div><button class='st' title='Change priority'>${STAR[t.w]}</button><button class='x' aria-label='Remove'>×</button>`;
+  const toggleTask=()=>{t.done=!t.done;renderTasks();score()};
+  const box=d.querySelector('.box');box.onclick=toggleTask;box.tabIndex=0;box.setAttribute('role','checkbox');box.setAttribute('aria-checked',String(!!t.done));
+  box.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleTask()}};
+  d.querySelector('.st').onclick=()=>{t.w=t.w%3+1;renderTasks();score()};
+  d.querySelector('.x').onclick=()=>{tasks.splice(i,1);renderTasks();score();if($('ov').classList.contains('on'))renderTree()};
+  el.appendChild(d)});coach()}
+function addTask(o){if(tasks.length>=9){toast('Nine tasks is plenty. Finish or remove one first.');return false}tasks.push(Object.assign({done:false},o));renderTasks();score();if($('ov').classList.contains('on'))renderTree();return true}
+function closeDay(kind){const ms=[];tasks.forEach(t=>{if(t.id){const q=t.ph;q.h.push(t.done?1:0);if(t.done){q.ch++;q.miss=0;S.cnt[t.id]=(S.cnt[t.id]|0)+1;if(S.cnt[t.id]>=4&&!S.mast.has(t.id)){S.mast.add(t.id);ms.push(t)}}else if(++q.miss>=2)q.ch=0}if(t.done)S.tier[t.w]++});
+ tasks.length=0;S.ease=kind!='win';
+ if(ms.length){const u=ids.filter(i=>N[i].p.includes(ms[0].id)&&!S.mast.has(i)).length;setTimeout(()=>toast('Practice mastered: '+ms[0].n+(u?' ('+u+' new unlocked)':'')),2900)}}
+function coach(){const el=$('coach'),dl=$('pr');
+ if(dl)dl.innerHTML=ids.filter(i=>i&&!S.mast.has(i)&&unlocked(i)).map(i=>`<option value='${N[i].t}'>`).join('');
+ const t=tasks.find(x=>x.id&&!x.done);
+ if(!t){el.innerHTML=tasks.length?`<b>Nothing left from the tree.</b><br><small>Finish your own tasks, then close the day to bank them.</small>`:`<b>Start here.</b><br><small>Open the skill tree and add a practice, or type your own task. Stars: 3 high, 2 medium, 1 low.</small>`;return}
+ const k=BK[t.b],g=GD[t.b];
+ el.innerHTML=`<b style='color:${k[1]}'>${k[0]}</b> · <b>${esc(t.n)}</b><br><small>Obvious: after I ${AN[t.id%6]}, I will practise this.</small><br><small>Easy: ${g[0]}</small><br><small>Satisfying: tick it, then notice the star it earns.</small><br><small>Why it matters: ${g[1]}</small>`}
+function pieHTML(){const t=S.tier,a=t[3]*3,b=t[2]*2,c=t[1],T0=a+b+c,p1=T0?a/T0*100:0,p2=T0?b/T0*100:0,bgc=T0?`conic-gradient(#ffcf7a 0 ${p1}%,#7fe3ff 0 ${p1+p2}%,#ff7ad9 0)`:'rgba(255,255,255,.1)',
+ row=(c0,l,n,p)=>`<tr><td><i style='background:${c0}'></i>${l}</td><td>${n}</td><td>${p}</td></tr>`;
+ return `<div class='chip pie'><div class='pc' style='background:${bgc}'></div><table><tr><th>Tier</th><th>Done</th><th>Stars</th></tr>${row('#ffcf7a','★★★ High',t[3],a)}${row('#7fe3ff','★★ Medium',t[2],b)}${row('#ff7ad9','★ Low',t[1],c)}<tr class='tot'><td>Total</td><td>${t[1]+t[2]+t[3]}</td><td>${T0}</td></tr></table></div>`}
+$('ns').onclick=()=>{nw=nw%3+1;$('ns').textContent=STAR[nw];if($('ov').classList.contains('on'))updateTreeTools()};
+$('na').onclick=()=>{const v=$('ni').value.trim();if(!v)return;const i=ids.find(k=>k&&N[k].t.toLowerCase()==v.toLowerCase()&&unlocked(k)&&!S.mast.has(k));if(i&&tasks.some(t=>t.id==i)){toast('Already in today’s plan');return}if(addTask(i?pr(i):{n:v,w:nw}))$('ni').value=''};
+$('ni').onkeydown=e=>{if(e.key=='Enter')$('na').click()};
+// Practices can be added directly from their expanded skill cards.
+$('end').onclick=()=>{const p=pts();resolve(!tasks.length||p==0?'none':p/denom()>=.7?'win':'part')};
+
+/* ---------- smart calendar & reminder manager ---------- */
+const CM={view:new Date(),selected:new Date(),items:[],fired:new Set()};
+const cmPad=n=>String(n).padStart(2,'0');
+const cmKey=d=>d.getFullYear()+'-'+cmPad(d.getMonth()+1)+'-'+cmPad(d.getDate());
+const cmDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function cmLoad(){try{const v=JSON.parse(localStorage.getItem('sandpiper_reminders')||'[]');CM.items=Array.isArray(v)?v:[]}catch(e){CM.items=[]}}
+function cmSave(){try{localStorage.setItem('sandpiper_reminders',JSON.stringify(CM.items))}catch(e){toast('Could not save reminders on this device')}}
+function cmRender(){
+ const y=CM.view.getFullYear(),m=CM.view.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ $('cm-month-label').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ $('cm-summary').textContent=CM.items.filter(x=>!x.done).length+' active reminder'+(CM.items.filter(x=>!x.done).length===1?'':'s');
+ const grid=$('cm-grid');grid.innerHTML=['M','T','W','T','F','S','S'].map(x=>`<div class="cm-weekday">${x}</div>`).join('');
+ for(let i=0;i<42;i++){const day=i-start+1,dt=new Date(y,m,day),key=cmKey(dt),inMonth=day>0&&day<=days,has=CM.items.some(x=>x.date===key&&!x.done),b=document.createElement('button');b.type='button';b.className='cm-day'+(!inMonth?' muted':'')+(key===cmKey(new Date())?' today':'')+(key===cmKey(CM.selected)?' selected':'')+(has?' has-reminder':'');b.textContent=dt.getDate();b.disabled=!inMonth;b.setAttribute('aria-label',dt.toDateString()+(has?', has reminders':''));b.onclick=()=>{CM.selected=dt;cmSetDate();cmRender()};grid.appendChild(b)}
+ $('cm-selected-label').textContent='Selected: '+CM.selected.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+ const list=$('cm-list'),items=CM.items.filter(x=>x.date===cmKey(CM.selected)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ list.innerHTML='';if(!items.length){list.innerHTML='<div class="cm-empty">No reminders for this day. Add one above.</div>';return}
+ items.forEach(item=>{const d=document.createElement('div');d.className='cm-reminder'+(item.done?' done':'');const info=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small'),actions=document.createElement('div');title.textContent=item.title;meta.textContent=(item.time||'09:00')+(item.done?' · Completed':' · Scheduled');info.append(title,meta);actions.className='cm-r-actions';const done=document.createElement('button');done.type='button';done.textContent=item.done?'↶':'✓';done.title=item.done?'Reopen':'Complete';done.onclick=()=>{item.done=!item.done;cmSave();cmRender()};const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Delete reminder';del.onclick=()=>{CM.items=CM.items.filter(x=>x.id!==item.id);cmSave();cmRender()};actions.append(done,del);d.append(info,actions);list.appendChild(d)})
+}
+function cmSetDate(){$('cm-date-input').value=cmKey(CM.selected)}
+$('cm-prev').onclick=()=>{CM.view=new Date(CM.view.getFullYear(),CM.view.getMonth()-1,1);cmRender()};
+$('cm-next').onclick=()=>{CM.view=new Date(CM.view.getFullYear(),CM.view.getMonth()+1,1);cmRender()};
+$('cm-date-input').onchange=()=>{if(!$('cm-date-input').value)return;CM.selected=cmDate($('cm-date-input').value);CM.view=new Date(CM.selected.getFullYear(),CM.selected.getMonth(),1);cmRender()};
+$('cm-add').onclick=()=>{const title=$('cm-title-input').value.trim(),date=$('cm-date-input').value,time=$('cm-time-input').value||'09:00';if(!title){toast('Add a reminder title first');$('cm-title-input').focus();return}if(!date){toast('Choose a reminder date');return}CM.items.push({id:'r'+Date.now()+Math.random().toString(36).slice(2,7),title,date,time,done:false,created:new Date().toISOString()});cmSave();CM.selected=cmDate(date);CM.view=new Date(CM.selected.getFullYear(),CM.selected.getMonth(),1);$('cm-title-input').value='';cmRender();toast('Reminder saved')};
+$('cm-title-input').onkeydown=e=>{if(e.key==='Enter')$('cm-add').click()};
+$('cm-notify').onclick=async()=>{if(!('Notification'in window)){toast('This browser does not support notifications');return}try{const p=await Notification.requestPermission();$('cm-notify').textContent=p==='granted'?'Notify me ✓':'Notify me';toast(p==='granted'?'Notifications enabled':'Notification permission: '+p)}catch(e){toast('Could not enable notifications')}};
+function cmCheckDue(){const now=new Date();CM.items.forEach(item=>{if(item.done)return;const due=new Date(item.date+'T'+(item.time||'09:00')+':00');if(now>=due&&!CM.fired.has(item.id)){CM.fired.add(item.id);const msg=item.title;if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Sandpiper reminder',{body:msg,tag:item.id})}catch(e){toast('Reminder: '+msg)}}else toast('Reminder: '+msg)}})}
+cmLoad();cmSetDate();cmRender();if('Notification'in window&&Notification.permission==='granted')$('cm-notify').textContent='Notify me ✓';setInterval(cmCheckDue,15000);cmCheckDue();
+
+function autoCheckin(){const n=new Date();if(n.getHours()<6)return;const key=n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate();let last=null;try{last=localStorage.getItem('sp_ci')}catch(e){}if(S.chk||last==key)return;S.chk=true;try{localStorage.setItem('sp_ci',key)}catch(e){}let p=10+Math.min(S.streak,30)*2,m;const r=R();
+ if(r<.03){S.pal=(S.pal+1)%3;p+=200;m='Legendary: your nebula changes colour.'}
+ else if(r<.12){burst(cx,cy,45,160,360);S.shock.push({t:0,x:cx,y:cy,h:45,v:500});p+=100;m='Epic: a supernova lights the sky.'}
+ else if(r<.4){S.comets.push({x:-40,y:H*(.1+R()*.5),vx:420+R()*200,vy:80+R()*120,l:5});p+=40;m='Rare: a comet crosses your sky.'}
+ else{p+=(R()*15)|0;m='Common: stardust collected.'}
+ S.pts+=p;setTimeout(()=>toast('Good morning! Check-in +'+p+' points. '+m),1200);hud()}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(rafId)cancelAnimationFrame(rafId);rafId=0;return}
+ last=performance.now();autoCheckin();if(!rafId)rafId=requestAnimationFrame(frame);
+});
+
+function drawPhen(p,i,tot){p.t+=.016;p.m=Math.min(1,(p.m||0)+.005);const em=1-Math.pow(1-p.m,3),a=Math.min(1,p.t/1.2),hw=(W>760?(W-346)/2:W/2)*.9,sl=[[0,-.5],[.8,.05],[-.8,.2],[.45,.82],[-.45,-.82]][i%5],sc=(i==tot-1?1:.55)*(.4+.6*em)*(1-(p.pull||0)*.5);let bx=sl[0]*hw*em,by=sl[1]*H*.4*em;if(p.pull){const w=p.pull*5,ca=Math.cos(w),sa=Math.sin(w),f=1-p.pull,ox=bx;bx=(ox*ca-by*sa)*f;by=(ox*sa+by*ca)*f}const x=cx+bx,y=cy+by,ang=-.9+i*.5;p.sx=x;p.sy=y;
+ glow(x,y,170*sc,285,.22*a);glow(x,y,80*sc,200,.35*a);
+ ctx.save();ctx.translate(x,y);ctx.rotate(ang);const L=(210+25*Math.sin(T*2.3))*sc;
+ for(const d of[1,-1]){const g=ctx.createLinearGradient(0,0,L*d,0);g.addColorStop(0,'hsla(190,100%,88%,'+.9*a+')');g.addColorStop(.5,'hsla(215,100%,65%,'+.35*a+')');g.addColorStop(1,'hsla(280,100%,60%,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-6*sc);ctx.lineTo(L*d,-1.5*sc);ctx.lineTo(L*d,1.5*sc);ctx.lineTo(0,6*sc);ctx.fill();
+  for(let k=0;k<14;k++){const u=(T*.5+k/14)%1;ctx.fillStyle='hsla('+(190+u*90)+',100%,80%,'+(1-u)*.8*a+')';ctx.fillRect(u*L*d,Math.sin(T*3+k*5)*u*6*sc,2,2)}}
+ ctx.rotate(Math.PI/2);
+ for(let k=0;k<3;k++){const rx=(36+k*20)*sc;ctx.strokeStyle='hsla('+(25+k*22)+',100%,70%,'+.5*a+')';ctx.lineWidth=2*sc+.5;ctx.beginPath();ctx.ellipse(0,0,rx,rx*.3,0,0,TAU);ctx.stroke();const t=T*(1.6-k*.4)+k;ctx.fillStyle='#fff';ctx.fillRect(Math.cos(t)*rx-1.5,Math.sin(t)*rx*.3-1.5,3,3)}
+ ctx.restore();glow(x,y,34*sc,45,.95*a);ctx.fillStyle='rgba(255,255,255,'+a+')';ctx.beginPath();ctx.arc(x,y,6*sc,0,TAU);ctx.fill()}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+ ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(4,5,15,.34)';ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation='lighter';nebula();drawStellarNursery();
+ bg.forEach(b=>{const a=.35+.35*Math.sin(T*(.6+b.s)+b.p);ctx.fillStyle=b.h?'hsla('+b.h+',100%,85%,'+a+')':'rgba(255,255,255,'+a+')';ctx.fillRect(b.x*W,b.y*H,b.s,b.s)});
+ if(!shoot&&R()<.004)shoot={x:R()*W,y:R()*H*.4,vx:500+R()*300,vy:150+R()*150,l:1};
+ if(shoot){shoot.x+=shoot.vx*dt;shoot.y+=shoot.vy*dt;shoot.l-=dt*1.2;const g=ctx.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.vx*.1,shoot.y-shoot.vy*.1);g.addColorStop(0,'rgba(255,255,255,'+shoot.l+')');g.addColorStop(1,'rgba(255,255,255,0)');ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(shoot.x,shoot.y);ctx.lineTo(shoot.x-shoot.vx*.1,shoot.y-shoot.vy*.1);ctx.stroke();if(shoot.l<=0)shoot=null}
+ S.phen.forEach((p,i)=>drawPhen(p,i,S.phen.length));if(S.merge)S.merge.ps.forEach((p,i)=>drawPhen(p,i,4));drawAllSmg();drawWeb();S.gal.forEach((g,i)=>drawGal(g,i));if(S.coll)S.coll.gs.forEach((g,i)=>drawGal(g,i));
+ /* physics */
+ if(S.comp){S.comp.t+=dt;if(S.comp.t>2.6){S.comp=null;S.stars.length=0;S.flash=1;addGalaxy();toast('A galaxy is born');if(S.gal.length>=4)S.coll={t:-2.5,gs:S.gal.splice(0,4)};hud()}}
+ if(S.coll){const c=S.coll;c.t+=dt;if(c.t>0){const e=Math.min(1,c.t/7);c.gs.forEach(g=>g.pull=Math.pow(e,2.4)*.97);if(e>.85&&R()<.6)burst(cx+(R()-.5)*50,cy+(R()-.5)*30,200+R()*100,3,170);
+  if(c.t>7){S.coll=null;S.phen.push({t:0});S.phenLife++;if(S.phen.length>=4)S.merge={t:-3,ps:S.phen.splice(0,4)};S.flash=1.6;burst(cx,cy,285,220,340);burst(cx,cy,45,140,220);S.shock.push({t:0,x:cx,y:cy,h:285,v:560},{t:-.2,x:cx,y:cy,h:200,v:420});toast('Four galaxies collided into a mega galaxy');hud()}}}
+ if(S.merge){const c=S.merge;c.t+=dt;if(c.t>0){const e=Math.min(1,c.t/8);c.ps.forEach(p=>p.pull=Math.pow(e,2.2)*.97);if(e>.8&&R()<.7)burst(cx+(R()-.5)*70,cy+(R()-.5)*50,R()*360,4,200);
+  if(c.t>8){S.merge=null;S.smgLvl++;if(S.smg&&S.smg.tier==1){S.smg2=mkSmg(1);S.rift={t:0}}else S.smg=mkSmg(S.smg?2:1,S.smg?S.smg.lvl+1:0);S.flash=2;burst(cx,cy,45,200,420);burst(cx,cy,300,200,360);burst(cx,cy,200,200,300);S.shock.push({t:0,x:cx,y:cy,h:45,v:700},{t:-.25,x:cx,y:cy,h:300,v:560},{t:-.5,x:cx,y:cy,h:200,v:420});toast('Four mega galaxies merged into a supermassive galaxy');hud()}}}
+ if(S.rift){S.rift.t+=dt;if(S.rift.t>9){S.rift=null;S.smg=mkSmg(2,1);S.smg2=null;S.flash=2.2;burst(cx,cy,45,220,480);burst(cx,cy,300,220,400);burst(cx,cy,190,220,340);S.shock.push({t:0,x:cx,y:cy,h:45,v:800},{t:-.2,x:cx,y:cy,h:300,v:640},{t:-.4,x:cx,y:cy,h:190,v:480});toast('Two supermassive galaxies collided into a gigantic galaxy');hud()}}
+ const h=S.hole;if(h){h.r+=((S.recover?0:h.tr)-h.r)*Math.min(1,dt*(S.recover?.6:1.2));if(S.recover&&h.r<1.5){S.hole=null;S.recover=false;burst(cx,cy,200,80,160);hud()}}
+ const K=K0*(h&&!S.recover?1.8:1),dim=S.inactive==1&&!h?.55:1,shake=S.inactive==2?1:0;
+ for(let i=S.stars.length-1;i>=0;i--){const s=S.stars[i];if(!s.born)s.born=T;
+  if(S.comp){const f=Math.min(1,S.comp.t/2.6),q=1-dt*(1.5+5*f);s.x*=q;s.y*=q;s.vx*=.9;s.vy*=.9}const d2=s.x*s.x+s.y*s.y+900,inv=1/Math.pow(d2,1.5),m=s.doom?5:1;
+  s.vx+=-K*m*s.x*inv*dt;s.vy+=-K*m*s.y*inv*dt;
+  if(s.doom){s.vx*=1-.9*dt;s.vy*=1-.9*dt}
+  if(shake){s.vx+=(R()-.5)*18*dt;s.vy+=(R()-.5)*18*dt}
+  s.x+=s.vx*dt;s.y+=s.vy*dt;
+  if(s.doom&&Math.hypot(s.x,s.y)<(h?h.r:14)+4){burst(cx,cy,25,60,200);S.stars.splice(i,1);hud()}}
+ /* constellations */
+ const n=S.stars.length;
+ const cm=Math.floor(n/7);
+ for(let k=0;k<cm;k++){if(false){ctx.strokeStyle='rgba(160,190,255,.22)';ctx.lineWidth=.8;ctx.beginPath();
+  for(let j=0;j<7;j++){const s=S.stars[k*7+j];j?ctx.lineTo(cx+s.x,cy+s.y):ctx.moveTo(cx+s.x,cy+s.y)}ctx.stroke()}
+  else{let mx=0,my=0;for(let j=0;j<7;j++){const s=S.stars[k*7+j];mx+=s.x;my+=s.y}glow(cx+mx/7,cy+my/7,11,215,.22)}}
+ if(shake){ctx.strokeStyle='rgba(190,120,255,'+(.15+.1*Math.sin(T*4))+')';ctx.lineWidth=1.5;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(cx,cy,60+((T*40+i*70)%210),0,TAU);ctx.stroke()}}
+ S.stars.forEach((s,i)=>{if(S.comp||n-1-i<21)drawStar(s,dim);else{const x=cx+s.x,y=cy+s.y;ctx.fillStyle='hsla('+s.h+',90%,82%,'+(.5*dim)+')';ctx.fillRect(x-.8,y-.8,1.6,1.6)}});
+ {const pl=Math.floor(S.life/42);if(pl)glow(cx,cy,30,42,.45);for(let i=0;i<pl;i++)planet({x:0,y:0,sz:2,o:46+i*16},i,i<Math.floor(S.life/84))}
+ if(S.comp){const f=Math.min(1,S.comp.t/2.6);glow(cx,cy,30+90*f,45,.5+.5*f);ctx.fillStyle='rgba(255,255,255,'+f+')';ctx.beginPath();ctx.arc(cx,cy,2+6*f,0,TAU);ctx.fill()}
+ if(h)drawHole(h);
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt/p.d;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;
+  ctx.fillStyle='hsla('+p.h+',100%,75%,'+p.l+')';ctx.beginPath();ctx.arc(p.x,p.y,p.s*p.l,0,TAU);ctx.fill()}
+ for(let i=S.comets.length-1;i>=0;i--){const c=S.comets[i];c.x+=c.vx*dt;c.y+=c.vy*dt;c.l-=dt;if(c.l<=0){S.comets.splice(i,1);continue}const tx=c.x-c.vx*.35,ty=c.y-c.vy*.35,g=ctx.createLinearGradient(c.x,c.y,tx,ty);g.addColorStop(0,'rgba(190,240,255,.95)');g.addColorStop(1,'rgba(120,160,255,0)');ctx.strokeStyle=g;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(tx,ty);ctx.stroke();glow(c.x,c.y,18,195,.8);if(R()<.6)parts.push({x:c.x,y:c.y,vx:(R()-.5)*20,vy:(R()-.5)*20,l:1,d:.8,h:200,s:1.5})}
+ for(let i=S.shock.length-1;i>=0;i--){const w=S.shock[i];w.t+=dt;if(w.t>1.8){S.shock.splice(i,1);continue}if(w.t<0)continue;ctx.strokeStyle='hsla('+w.h+',100%,75%,'+(1-w.t/1.8)*.8+')';ctx.lineWidth=3*(1-w.t/1.8)+.5;ctx.beginPath();ctx.arc(w.x,w.y,w.t*w.v,0,TAU);ctx.stroke()}
+ if(S.flash>0){ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(255,240,220,'+Math.min(1,S.flash)*.55+')';ctx.fillRect(0,0,W,H);S.flash-=dt*1.4}
+ rafId=requestAnimationFrame(frame)}
+tasks.length=0;renderTasks();score();hud();setTimeout(autoCheckin,600);for(let i=0;i<3;i++){S.life++;addStar()}hud();
+rafId=requestAnimationFrame(frame);
+// Drawer behaviour: the universe recedes behind the sheet and the canvas pauses while it is open.
+(()=>{const ov=$('ov');let pt=0;
+ new MutationObserver(()=>{const on=ov.classList.contains('on');document.body.classList.toggle('tree-open',on);clearTimeout(pt);
+  if(on){pt=setTimeout(()=>{if(ov.classList.contains('on')&&rafId){cancelAnimationFrame(rafId);rafId=0}},520)}
+  else if(!rafId&&!document.hidden){last=performance.now();rafId=requestAnimationFrame(frame)}
+ }).observe(ov,{attributes:true,attributeFilter:['class']});})();
+</script>
+<script src="planner-bridge.js"></script>
+</body>
+</html>

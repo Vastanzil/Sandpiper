@@ -1,0 +1,11 @@
+/* Sandpiper Desktop theme layer. Injected into the app frame by desktop.js, so it only affects the desktop view.
+   Safe to edit or replace. Colours come from the app's own tokens (--bg, --text, --accent ...): override them here to retheme. */
+:root{
+  /* --accent:#4cc2ff; --bg:#050b16;  (uncomment to retheme the desktop only) */
+}
+/* give wide windows a comfortable reading width */
+.app{max-width:1280px}
+/* desktop-friendly scrollbars */
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+/* the phone's bottom nav is hidden on wide windows already; keep tap targets pointer-friendly */
+button{cursor:pointer}
